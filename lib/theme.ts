@@ -14,7 +14,7 @@ const CHANGE_EVENT = "pa:themechange";
 const META_ID = "pa-theme-color";
 
 /** Browser bar colour: the top bar's red in each theme (--primary in globals.css). */
-export const THEME_COLOR = { light: "#ff3333", dark: "#ff6666" } as const;
+export const THEME_COLOR = { light: "#ff3333", dark: "#bb0916" } as const;
 
 const isPref = (v: unknown): v is "light" | "dark" => v === "light" || v === "dark";
 

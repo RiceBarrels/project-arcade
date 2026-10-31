@@ -132,44 +132,54 @@
 }
 
 .dark {
-  --background: oklch(0 0 0);
-  --foreground: oklch(1.0000 0 0);
-  --card: oklch(0.3211 0 0);
-  --card-foreground: oklch(1.0000 0 0);
-  --popover: oklch(0.3211 0 0);
-  --popover-foreground: oklch(1.0000 0 0);
-  --primary: oklch(0.7044 0.1872 23.1858);
-  --primary-foreground: oklch(0 0 0);
-  --secondary: oklch(0.9691 0.2005 109.6228);
-  --secondary-foreground: oklch(0 0 0);
-  --muted: oklch(0.2178 0 0);
-  --muted-foreground: oklch(0.8452 0 0);
-  --accent: oklch(0.6755 0.1765 252.2592);
-  --accent-foreground: oklch(0 0 0);
-  --destructive: oklch(1.0000 0 0);
-  --border: oklch(1.0000 0 0);
-  --input: oklch(1.0000 0 0);
-  --ring: oklch(0.7044 0.1872 23.1858);
-  --chart-1: oklch(0.7044 0.1872 23.1858);
-  --chart-2: oklch(0.9691 0.2005 109.6228);
-  --chart-3: oklch(0.6755 0.1765 252.2592);
-  --chart-4: oklch(0.7395 0.2268 142.8504);
-  --chart-5: oklch(0.6131 0.2458 328.0714);
-  --sidebar: oklch(0 0 0);
-  --sidebar-foreground: oklch(1.0000 0 0);
-  --sidebar-primary: oklch(0.7044 0.1872 23.1858);
-  --sidebar-primary-foreground: oklch(0 0 0);
-  --sidebar-accent: oklch(0.6755 0.1765 252.2592);
-  --sidebar-accent-foreground: oklch(0 0 0);
-  --sidebar-border: oklch(1.0000 0 0);
-  --sidebar-ring: oklch(0.7044 0.1872 23.1858);
-  --destructive-foreground: oklch(0 0 0);
+  /* Designed dark theme, not the light one inverted (docs/dark-mode-research.md).
+     Blue-grey surfaces step up in lightness (page, card, popover, muted);
+     borders are a lighter grey of the same hue, not white. */
+  --background: oklch(0.19 0.02 255);
+  --foreground: oklch(0.96 0.006 255);
+  --card: oklch(0.245 0.025 255);
+  --card-foreground: oklch(0.96 0.006 255);
+  --popover: oklch(0.285 0.028 255);
+  --popover-foreground: oklch(0.96 0.006 255);
+  /* Red and yellow as in the light theme, with dark ink on them. */
+  --primary: oklch(0.6489 0.2370 26.9728);
+  --primary-foreground: oklch(0.16 0.02 255);
+  --secondary: oklch(0.9680 0.2110 109.7692);
+  --secondary-foreground: oklch(0.16 0.02 255);
+  --muted: oklch(0.30 0.025 255);
+  --muted-foreground: oklch(0.78 0.025 255);
+  /* A touch darker than the light theme's blue so off-white text passes (4.7:1). */
+  --accent: oklch(0.54 0.21 262);
+  --accent-foreground: oklch(0.96 0.006 255);
+  /* The ink colour, as in the light theme (black there): error text sits on
+     the page and on cards, where no red dark enough for off-white text on it
+     reaches 4.5:1. */
+  --destructive: oklch(0.96 0.006 255);
+  --destructive-foreground: oklch(0.16 0.02 255);
+  --border: oklch(0.62 0.035 255);
+  --input: oklch(0.62 0.035 255);
+  --ring: oklch(0.88 0.17 100);
+  /* Illustration fills: the light theme's colours, all 3:1 or more on the page. */
+  --chart-1: oklch(0.6489 0.2370 26.9728);
+  --chart-2: oklch(0.9680 0.2110 109.7692);
+  --chart-3: oklch(0.5635 0.2408 260.8178);
+  --chart-4: oklch(0.7323 0.2492 142.4953);
+  --chart-5: oklch(0.5931 0.2726 328.3634);
+  --sidebar: oklch(0.245 0.025 255);
+  --sidebar-foreground: oklch(0.96 0.006 255);
+  --sidebar-primary: oklch(0.6489 0.2370 26.9728);
+  --sidebar-primary-foreground: oklch(0.16 0.02 255);
+  --sidebar-accent: oklch(0.54 0.21 262);
+  --sidebar-accent-foreground: oklch(0.96 0.006 255);
+  --sidebar-border: oklch(0.62 0.035 255);
+  --sidebar-ring: oklch(0.88 0.17 100);
   --radius: 0px;
   --font-sans: DM Sans, sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: Space Mono, monospace;
-  /* Hard shadows in the border colour: black ones would vanish on the dark page. */
-  --shadow-color: hsl(0 0% 100%);
+  /* Hard shadows in a mid blue-grey: one darker than the page can't show
+     (1.1:1 even in pure black), and white ones read as glow. 2.0:1 on the page. */
+  --shadow-color: oklch(0.40 0.035 255);
   --shadow-opacity: 1;
   --shadow-blur: 0px;
   --shadow-spread: 0px;
@@ -177,14 +187,20 @@
   --shadow-offset-y: 4px;
   --letter-spacing: 0em;
   --spacing: 0.25rem;
-  --shadow-2xs: 4px 4px 0px 0px hsl(0 0% 100% / 0.50);
-  --shadow-xs: 4px 4px 0px 0px hsl(0 0% 100% / 0.50);
-  --shadow-sm: 4px 4px 0px 0px hsl(0 0% 100% / 1.00);
-  --shadow: 4px 4px 0px 0px hsl(0 0% 100% / 1.00);
-  --shadow-md: 4px 4px 0px 0px hsl(0 0% 100% / 1.00);
-  --shadow-lg: 4px 4px 0px 0px hsl(0 0% 100% / 1.00);
-  --shadow-xl: 4px 4px 0px 0px hsl(0 0% 100% / 1.00);
-  --shadow-2xl: 4px 4px 0px 0px hsl(0 0% 100% / 1.00);
+  --shadow-2xs: 4px 4px 0px 0px oklch(0.40 0.035 255);
+  --shadow-xs: 4px 4px 0px 0px oklch(0.40 0.035 255);
+  --shadow-sm: 4px 4px 0px 0px oklch(0.40 0.035 255);
+  --shadow: 4px 4px 0px 0px oklch(0.40 0.035 255);
+  --shadow-md: 4px 4px 0px 0px oklch(0.40 0.035 255);
+  --shadow-lg: 4px 4px 0px 0px oklch(0.40 0.035 255);
+  --shadow-xl: 4px 4px 0px 0px oklch(0.40 0.035 255);
+  --shadow-2xl: 4px 4px 0px 0px oklch(0.40 0.035 255);
+}
+/* Dark only: the site's top bars (desktop header, phone title bar) are a deep
+   red band with off-white text instead of the bright red. */
+.dark :is([data-mobile-top], [data-app-scroll] > header) {
+  --primary: oklch(0.50 0.20 27);
+  --primary-foreground: oklch(0.96 0.006 255);
 }
 
 /* Dark theme: class="dark" on <html>, set before the first paint (lib/theme.ts).
