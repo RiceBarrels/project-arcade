@@ -107,10 +107,10 @@ Note: copy rule in CLAUDE.md says legal text is not invented; email wording for 
 
 Not found: any official list of translated Supabase default templates; any plan-gating details for the hook.
 
-## 5. Contact mailbox ([contact email] on the privacy page)
+## 5. Contact mailbox (the owner's personal mailbox on the privacy page)
 
 - Vercel does not host mailboxes or provide domain email (strong, Vercel DNS docs). Receiving needs MX records at a mailbox provider.
-- Recommendation: use a real, monitored address on the project domain, e.g. `contact@ricebarrel.com` (or `privacy@` / `support@`), on a different address than `no-reply@mail....`. Same registered domain keeps trust and avoids exposing a personal Gmail on the privacy page, which would tie a public legal page to a person.
+- Recommendation: use a real, monitored address on the project domain, e.g. `contact@ricebarrel.com` (or `privacy@` / `support@`), on a different address than `no-reply@mail....`. Same registered domain keeps trust and avoids exposing the owner's personal mailbox on the privacy page, which would tie a public legal page to a person.
 - Do not put MX records for the contact inbox on the sending subdomain; keep sending (`mail.` subdomain) and receiving (apex or a separate address) separate so they cannot break each other.
 - Which inbox provider (forwarding service vs. hosted mailbox, and cost): not researched; I did not read any official pricing for these. Needs a separate pass if wanted. Forwarding to an existing person's address still reveals that person on replies unless "send as" is configured.
 - Whether the legal text of the privacy page needs a particular contact form: not covered, no legal advice.
@@ -126,7 +126,7 @@ Not found: any official list of translated Supabase default templates; any plan-
 
 ## 7. Setup steps (for a non-technical owner)
 
-Decision from the user (relayed by session 31, 2026-10-20): provider Resend; sender `no-reply@project-arcade.ricebarrel.com` (the project hostname itself, not a separate `mail.` subdomain); the contact email stays a personal Gmail for now. This supersedes the `mail.` subdomain suggestion in section 3.
+Decision from the user (relayed by session 31, 2026-10-20): provider Resend; sender `no-reply@project-arcade.ricebarrel.com` (the project hostname itself, not a separate `mail.` subdomain); the contact email stays the owner's personal mailbox for now. This supersedes the `mail.` subdomain suggestion in section 3.
 
 Nothing below has been done. Every step that touches an account, DNS or Supabase is for the user to do (or to approve in the terminal of the session that does it). Evidence labels as above. I could not see a live Resend dashboard, so exact record values are "copy from the dashboard".
 
@@ -230,7 +230,7 @@ Where to put it, and the effect:
 - Requested: `_dmarc.ricebarrel.com` (Vercel Name `_dmarc`). Under DMARC's normal lookup rules (general knowledge, medium), a receiver checks `_dmarc.<exact sending domain>` first, then falls back to the parent organizational domain. So a record at `_dmarc.ricebarrel.com` applies to everything under `ricebarrel.com`: the site mail, and any other mail sent from `ricebarrel.com` or other subdomains (for example the owner's other uses of that domain). With `p=none` nothing is blocked, and it adds report mail to the `rua` address, which can be many messages per day.
 - Safer alternative (recommended): put it at `_dmarc.project-arcade.ricebarrel.com` (Vercel Name `_dmarc.project-arcade`), which covers only our sending domain and leaves the rest of `ricebarrel.com` untouched. Apply the same value.
 - Before adding either, check whether one already exists: `dig TXT _dmarc.ricebarrel.com +short`. Only one DMARC record per name may exist; do not add a second.
-- The `rua` mailbox: the user's decision. It must be able to receive; using the personal Gmail works but receives report attachments. Since the contact email stays the personal Gmail for now, this mixes reports into it; a dedicated filter or a different address is the user's call.
+- The `rua` mailbox: the user's decision. It must be able to receive; using the owner's personal mailbox works but receives report attachments. Since the contact email stays the owner's personal mailbox for now, this mixes reports into it; a dedicated filter or a different address is the user's call.
 - SPF/DKIM `pass` alone does not make DMARC pass: DMARC also needs the visible From domain to align with the SPF or DKIM domain. Sending from `no-reply@project-arcade.ricebarrel.com` with the domain verified in Resend as the same name should align (my reading; confirm in the Gmail "Show original" check in Step 5).
 
 ### Step 7. Rollback

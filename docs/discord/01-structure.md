@@ -64,7 +64,7 @@ Order matters: a role can only manage roles below it. Top to bottom:
 | 2 | `admin` | Owner only for now | Only create it if a second trusted admin is ever added. Not needed today. |
 | 3 | `moderator` | Volunteers who passed the trial | Handles reports, timeouts, kicks, bans. |
 | 4 | `trial-moderator` | New moderators, first 4 weeks | Can delete messages and time out. Cannot kick or ban. |
-| 5 | `project-arcade-bot` (only if a management bot is added) | The bot | Discord creates it with the bot's name. Must sit below `moderator` and `trial-moderator` and above every role it manages. See `mcp-setup.md` 1.4. |
+| 5 | `project-arcade-bot` (only if the posting bot is added) | The bot | Discord creates it with the bot's name. Sits below `moderator` and `trial-moderator`. It manages no roles. See `mcp-setup.md` 1.4. |
 | 6 | `content-team` | Content/announcement volunteers | Posts in `#announcements` and `#welcome`. |
 | 7 | `tech-support` | Tech support volunteers | Answers in `#help`, manages forum tags, drafts the weekly digest. |
 | 8 | `volunteer` | Every volunteer, on top of their team role | Unlocks the volunteers category. Purely access; no moderation powers. |
@@ -126,7 +126,7 @@ Notes:
 | `#announcements` | @everyone: deny Send Messages, Create Threads. content-team: allow Send Messages. |
 | `#introductions` | Slowmode 1 hour. |
 | `#help` (forum) | @everyone: allow Send Messages and Create Posts. tech-support: allow Manage Threads and Posts (this channel only, so they can apply status tags and close posts). Topic tags: members pick one, "require a tag" on. Status tags: marked moderated (only Manage Threads holders can add them). Max 20 tags per forum, 5 per post. |
-| `#contact-mods`, `#volunteer-apply` | @everyone: deny Send Messages, deny Create Public Threads, allow Create Private Threads, allow Send Messages in Threads. moderator and trial-moderator see all tickets through their Manage Threads and Posts. Nobody else has it here. If a bot is added: bot's role deny View Channels and Manage Permissions, set by the owner (`mcp-setup.md` 1.5). |
+| `#contact-mods`, `#volunteer-apply` | @everyone: deny Send Messages, deny Create Public Threads, allow Create Private Threads, allow Send Messages in Threads. moderator and trial-moderator see all tickets through their Manage Threads and Posts. Nobody else has it here. If a bot is added: bot's role deny View Channels, set by the owner (`mcp-setup.md` 1.5). |
 | volunteers category | @everyone: deny View Channels. volunteer: allow View Channels. |
 | `#content-drafts` | Only content-team and moderator can view. |
 | `#support-desk` | Only tech-support and moderator can view. |
@@ -168,7 +168,7 @@ Exempt `moderator` and `trial-moderator` from rules 4 to 7 (the owner and Manage
 
 ## 6. Bots
 
-None now. Discord's built-in AutoMod and Rules Screening cover v1. If a management bot or MCP is added, follow `mcp-setup.md`. Never give any bot Administrator.
+None now. Discord's built-in AutoMod and Rules Screening cover v1. The posting bot (`v-3/discordmcp`) follows `mcp-setup.md`. Never give any bot Administrator.
 
 ## 7. Current state to confirm with the owner
 

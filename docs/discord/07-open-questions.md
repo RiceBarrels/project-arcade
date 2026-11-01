@@ -10,8 +10,9 @@ Status: as of 2026-10-20. Session 8 never asks the owner directly; questions go 
 | Server is 18+, same as the site | `02-rules.md` rule 2, copy-en 20.1 to 20.3 |
 | Voice off for now; no Server Discovery (invite link only) | `01-structure.md` |
 | Volunteer applications inside Discord, not an outside form | `06-volunteers.md` |
-| Management via `cappyeo/discord-mcp`, pinned, stdio, preview mode, our server only | `mcp-setup.md` |
-| Bot: no Administrator, no Ban, no Kick for now. Owner bans by hand. | `mcp-setup.md` |
+| ~~Management via `cappyeo/discord-mcp`~~ replaced 2026-10-24 (next row) | - |
+| Posting bot via `v-3/discordmcp` (send and read messages only), local copy pinned to commit `39622af`, Message Content intent removed (owner, in session 8's terminal, 2026-10-24) | `mcp-setup.md` |
+| Bot: no Administrator, no Ban, no Kick, no Manage permissions. Owner bans and does all structure by hand. | `mcp-setup.md` |
 
 ## 2. Owner answers to Q1-Q12 (relayed by the coordinator, 2026-10-20)
 
@@ -20,7 +21,7 @@ All followed session 8's recommendation, except Q2, Q5 and Q8, which were the ow
 | # | Question | Owner's answer | Where it's used |
 |---|---|---|---|
 | Q1 | Discord's own age-restricted (18+) label? | **No.** The rules still say 18+. | `01-structure.md` section 5 |
-| Q2 | Contact email for ban appeals and complaints (`[contact email]` in copy-en 20.2 and 20.6) | **colinwilsonfan@gmail.com**. **This is the owner's personal Gmail, and it will appear publicly in the posted rules.** | copy-en 20.2, 20.6; `03-moderation.md` |
+| Q2 | Contact email for ban appeals and complaints (`colinwilsonfan@gmail.com` in copy-en 20.2 and 20.6) | **colinwilsonfan@gmail.com**. **This is the owner's personal Gmail, and it will appear publicly in the posted rules.** | copy-en 20.2, 20.6; `03-moderation.md` |
 | Q3 | Tell members not to use emoji? | **No.** No-emoji applies only to project content (names, tags, staff posts). | `02-rules.md` part 4 |
 | Q4 | Links to individual listings in Discord? | **Not in v1.** Home page links only. | `02-rules.md` rule 3 |
 | Q5 | Time zone for the weekly rhythm | **US Eastern (ET).** Announcements give ET with UTC alongside. | `05-weekly-ops.md`, copy-en 20.4 |
@@ -46,8 +47,8 @@ The owner did not override any item in section 3.
 - Appeals: email within 30 days, one appeal per ban, reviewed by someone not involved, answer aimed at within 14 days. Zero-tolerance bans are appealable but normally upheld (Q12). Still "needs review" in copy.
 - Safety emergencies (self-harm, threats, handoff incidents) have their own steps in `03-moderation.md`. Moderators never treat them as rule strikes.
 - 2FA is required for moderators, trial moderators and tech support.
-- Bot role sits below both moderator roles. The owner sets hard blocks so the bot can't see the ticket or staff channels (`mcp-setup.md` 1.5).
-- The MCP is installed with a lockfile (`npm install --ignore-scripts`), not run through `npx`. The token is in the Keychain with no trusted apps, so each read asks the owner. The Discord session starts with `--strict-mcp-config --permission-mode manual`. Only the owner edits the MCP config.
+- Bot role sits below both moderator roles. The owner sets hard blocks so the bot can't see the ticket, staff or volunteer channels (`mcp-setup.md` 1.5).
+- The MCP is a local clone at a pinned commit, installed with `npm ci --ignore-scripts`, not run through `npx`. The token is in the Keychain with no trusted apps, so each read asks the owner. The Discord session starts with `--strict-mcp-config --permission-mode manual`. After the first write on 2026-10-24, the MCP config changes only with the owner's approval.
 - System Messages off; `#help` gets `bug`/`idea`/`fixed` tags; P0s go through `#support-desk`; the raw digest goes only to session 8, which splits it three ways.
 - AutoMod: money and high-risk words *alert* only, invite links *block*. Specific word lists in `01-structure.md`.
 - Members keep Add Reactions. External emoji, stickers, TTS and voice messages are off.
@@ -67,8 +68,8 @@ Fact-check run on 2026-10-20 (Discord developer docs, the help center read throu
 | Onboarding minimum (official 7 channels / 5 writable; unofficial reports of 1) | Check in Server Settings > Onboarding if we ever want it |
 | Server Booster role can be cleared to zero permissions | Check after the first boost |
 | Exact permission labels on the role screen (long vs short forms) | While configuring |
-| MCP: binary name, `serve` defaults, write-mode value, per-category tool allowlist, whether ban/kick are dry-run gated, what its audit log records | Read package docs at install time (from session 4) |
-| Keychain `-T ""` makes every read ask (dialog appears when the Discord session starts) | Test once after step 13 of `mcp-setup.md` |
+| MCP: bot logs in with only the `Guilds` and `GuildMessages` intents; `read-messages` returns empty text for others' messages | First connection (`mcp-setup.md` 3.4) |
+| Keychain `-T ""` makes every read ask (dialog appears when the Discord session starts) | Test once after step 11 of `mcp-setup.md` |
 | Which permission Security Actions (Pause Invites and Pause DMs) needs in the app (the API says Manage Server) | Test with a moderator-only account after setup |
 | Current server contents: channels, roles, posted messages, member count, owner's 2FA | Step 0 of `08-setup-order.md` |
 | Similar communities' Discord setups | Session 4 found none (they use Facebook groups or their own platforms). Our design is our own, not copied from a real lending community. |

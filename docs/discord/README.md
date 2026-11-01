@@ -16,7 +16,7 @@ The real server already exists. The coordinator relayed that it still has defaul
 | `06-volunteers.md` | Volunteer call-out (ready to post), team descriptions, onboarding | Public + volunteers |
 | `07-open-questions.md` | What is undecided, unverified, or needs the owner | Owner, coordinator |
 | `08-setup-order.md` | Step-by-step build order for the owner, and the pinned staff handbook messages | Owner |
-| `mcp-setup.md` | Management bot / Discord MCP: permissions, owner steps, token rules, usage rules | Owner, session 8 |
+| `mcp-setup.md` | Posting bot / Discord MCP (`v-3/discordmcp`): permissions, owner steps, what is installed, token rules, usage rules | Owner, session 8 |
 | `changelog.md` | Log of every change made to the real server (empty so far) | Owner, session 8 |
 
 Related, written by other sessions: public wording in `docs/copy-en.md` section 20 (session 5); research and MCP comparison in `docs/discord-research.md` (session 4).

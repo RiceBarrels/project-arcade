@@ -1,3 +1,5 @@
+> Superseded 2026-11-01: the owner replaced the neo-brutalism theme with a soft tweakcn theme (see docs/PROJECT.md, Look and feel). This note is kept as a dated record; its palette and shadow advice no longer apply.
+
 # Dark theme research for project-arcade (neo-brutalism, not a colour inversion)
 
 Researched 2026-10-24 by session 4 (research). Docs only: no code changed, no git, nothing installed.
