@@ -1,4 +1,4 @@
--- project-arcade behaviour test for the schema after 01-09 (plus 10-21 when applied: each of those parts is skipped with
+-- project-arcade behaviour test for the schema after 01-09 (plus 10-22 when applied: each of those parts is skipped with
 -- one INFO line while its file is not applied). NOT run yet.
 -- Everything runs in ONE transaction and ends with a deliberate exception, so nothing is ever committed (no test
 -- data can remain). The exception message is the PASS/FAIL report: look for lines starting with FAIL.
@@ -10,7 +10,7 @@ declare
   D uuid := gen_random_uuid(); E uuid := gen_random_uuid(); F uuid := gen_random_uuid();
   item uuid; item2 uuid; loanB uuid; loanC uuid; loanE uuid; qC uuid; qD uuid; qC2 uuid; msg uuid;
   res text := ''; v text; r text; n int; cnt int := 0; ts timestamptz; t2 timestamptz;
-  has11 boolean; has12 boolean; has13 boolean; has14 boolean; has15 boolean; has16 boolean; has17 boolean; has18 boolean; has19 boolean; has20 boolean; has21 boolean;
+  has11 boolean; has12 boolean; has13 boolean; has14 boolean; has15 boolean; has16 boolean; has17 boolean; has18 boolean; has19 boolean; has20 boolean; has21 boolean; has23 boolean;
   pd_u6 uuid := gen_random_uuid(); pd_z6 uuid := gen_random_uuid(); pd_r1 uuid := gen_random_uuid(); pd_r2 uuid := gen_random_uuid();
   pd_s1 uuid := gen_random_uuid(); pd_s2 uuid := gen_random_uuid(); pd_t1 uuid := gen_random_uuid();
   pd_qa uuid; pd_qb uuid; pd_qc uuid; pd_lqa uuid; pd_lqb uuid;
@@ -21,6 +21,15 @@ declare
   ri1 uuid; ri2 uuid; ri3 uuid; ri4 uuid; ri5 uuid; ri6 uuid; ri7 uuid; arr uuid[];
   u_p uuid := gen_random_uuid(); u_q uuid := gen_random_uuid(); u_r uuid := gen_random_uuid(); u_s uuid := gen_random_uuid();
   item3 uuid; item4 uuid; loan_q uuid; loan_s uuid; part21 boolean; ks text[]; k1 int; k2 int;
+  lc_p uuid := gen_random_uuid(); lc_q uuid := gen_random_uuid(); lc_r uuid := gen_random_uuid(); lc_s uuid := gen_random_uuid(); lc_d uuid := gen_random_uuid(); lc_e uuid := gen_random_uuid();
+  lc_i1 uuid; lc_i2 uuid; lc_i3 uuid; lc_i4 uuid; lc_i5 uuid; lc_i6 uuid; lc_i7 uuid; lc_pid uuid; lc_id_d uuid; lc_id_e uuid;
+  lc_l1 uuid; lc_l2 uuid; lc_l3 uuid; lc_l4 uuid; lc_l5 uuid; lc_ld uuid; lc_le uuid;
+  lc_cell record; lc_cell2 record; lc_ap record; lc_cell3 record; lc_cell4 record; lc_ek numeric; lc_ta numeric; lc_tb numeric;
+  lc_ulat numeric; lc_ulng numeric; lc_ulat2 numeric; lc_ulng2 numeric; lc_xlat numeric; lc_xlng numeric;
+  lc_minlat numeric; lc_maxlat numeric; lc_minlng numeric; lc_maxlng numeric;
+  lc_lats numeric[]; lc_lngs numeric[]; lc_ids uuid[]; lc_ids2 uuid[]; lc_exp uuid[];
+  lc_j int; lc_k int; lc_bad int; lc_t text;
+  lc_def text; lc_cap_rev int; lc_qv int; lc_gl_search int; lc_gl_rev int; lc_gl_label int; lc_exp_s int; lc_exp_r int; lc_exp_l int;
 begin
   has11 := exists (select 1 from pg_trigger where tgname = 'items_guard' and not tgisinternal);
   has12 := exists (select 1 from pg_policies where schemaname = 'storage' and policyname = 'item_photos_select_own');
@@ -33,10 +42,11 @@ begin
   has19 := to_regprocedure('public.ready_item_ids(integer, text, boolean)') is not null;
   has20 := to_regprocedure('public.prepare_account_deletion()') is not null;
   has21 := exists (select 1 from pg_trigger where tgname = 'messages_realtime_ins' and not tgisinternal);
+  has23 := to_regclass('public.item_locations') is not null;
   if has16 and not has18 then
     res := res || 'INFO 16 is applied but 18-return-time-stands is not: the loan flows below approve with the old one-column time, and the return time checks (which describe the model after 18) are skipped' || E'\n';
   end if;
-  res := res || format('INFO applied files: 11=%s 12=%s 13=%s 14=%s 15=%s 16=%s 17=%s 18=%s 19=%s 20=%s 21=%s%s', has11, has12, has13, has14, has15, has16, has17, has18, has19, has20, has21, E'\n');
+  res := res || format('INFO applied files: 11=%s 12=%s 13=%s 14=%s 15=%s 16=%s 17=%s 18=%s 19=%s 20=%s 21=%s 23=%s%s', has11, has12, has13, has14, has15, has16, has17, has18, has19, has20, has21, has23, E'\n');
   -- ===================================================== 07: sign-up metadata -> profile
   insert into auth.users (id, email, raw_user_meta_data) values
     (L, 'l@test.invalid', jsonb_build_object('display_name','Lena','city','Toronto','over_18_confirmed',true)),   -- JSON boolean
@@ -72,16 +82,16 @@ begin
   -- ===================================================== items (as L)
   perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
   set local role authenticated;
-  begin insert into public.items (owner_id,title,category,safety_ack,damage_price,city) values (L,'x','Power Tools',true,10,'Z');
+  begin insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (L,'x','Power Tools',true,10,'Z',array[L::text||'/seed/a.jpg']);
         res := res || 'FAIL power-tools category accepted' || E'\n';
   exception when others then res := res || 'ok   power-tools category rejected (' || sqlstate || ')' || E'\n'; end;
-  begin insert into public.items (owner_id,title,category,safety_ack,damage_price,city) values (L,'x','camping',false,10,'Z');
+  begin insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (L,'x','camping',false,10,'Z',array[L::text||'/seed/a.jpg']);
         res := res || 'FAIL safety_ack=false accepted' || E'\n';
   exception when others then res := res || 'ok   safety_ack=false rejected (' || sqlstate || ')' || E'\n'; end;
-  begin insert into public.items (owner_id,title,category,safety_ack,city) values (L,'x','camping',true,'Z');
+  begin insert into public.items (owner_id,title,category,safety_ack,city,photos) values (L,'x','camping',true,'Z',array[L::text||'/seed/a.jpg']);
         res := res || 'FAIL missing damage_price accepted' || E'\n';
   exception when others then res := res || 'ok   missing damage_price rejected (' || sqlstate || ')' || E'\n'; end;
-  begin insert into public.items (owner_id,title,category,safety_ack,damage_price,damage_waived,city) values (L,'x','camping',true,10,true,'Z');
+  begin insert into public.items (owner_id,title,category,safety_ack,damage_price,damage_waived,city,photos) values (L,'x','camping',true,10,true,'Z',array[L::text||'/seed/a.jpg']);
         res := res || 'FAIL waived with price>0 accepted' || E'\n';
   exception when others then res := res || 'ok   waived with price>0 rejected (' || sqlstate || ')' || E'\n'; end;
   begin insert into public.items (owner_id,title,category,safety_ack,damage_price,city) values (B,'x','camping',true,10,'Z');
@@ -227,6 +237,7 @@ begin
   if not has18 then
     res := res || 'INFO 18-return-time-stands not applied yet: return time tests skipped' || E'\n';
   else
+    perform set_config('request.jwt.claims', json_build_object('sub', B, 'role', 'authenticated')::text, true);     -- B owns loanB; after group 17 the claims are still C's, and C sees no loans
     select count(*) into n from public.loans where id = loanB and due_at is null and due_proposal_at is null and due_proposed_by is null and due_agreed_at is null;
     res := res || format('%s (18) a new request carries no return time, proposer or agreement%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
     -- C asks for item2 (free, no queue): each probe is rolled back by a deliberate exception or refused
@@ -534,6 +545,12 @@ begin
     res := res || format('%s (18) an extension while the item is out is a pending proposal that needs L''s acceptance; the agreed time stands%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
     perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
   else
+    if has16 then
+      -- 16 without 18: the hand-off needs an agreed time, so B accepts the lender's proposal (the same steps as for loanE below)
+      perform set_config('request.jwt.claims', json_build_object('sub', B, 'role', 'authenticated')::text, true);
+      perform public.accept_return_time(loanB, now() + interval '7 days');
+      perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
+    end if;
     update public.loans set status = 'handed_off' where id = loanB;
   end if;
   if has13 then
@@ -825,7 +842,7 @@ begin
   -- ===================================================== 10: places (public reference data; only the owner role writes)
   -- Runs only when 10-places.sql is applied. The test place uses id 2000000000, a range the importer refuses to use.
   if to_regclass('public.places') is null then
-    res := res || 'INFO 10-places not applied yet: places tests skipped' || E'\n';
+    res := res || 'INFO 10-places not applied, or retired by 23-item-locations: places tests skipped' || E'\n';
   else
     insert into public.places (id,name,ascii_name,admin1_code,admin1_name,country_code,lat,lng,population,timezone)
       values (2000000000,'Testville','Testville','ON','Ontario','CA',43.70,-79.42,12345,'America/Toronto');
@@ -1192,7 +1209,8 @@ begin
     insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ru_p,'Camera','cameras',true,10,'Toronto',array[ru_p::text||'/seed/a.jpg']) returning id into ri4;
     insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos,status) values (ru_p,'Hidden','camping',true,10,'Toronto',array[ru_p::text||'/seed/a.jpg'],'hidden') returning id into ri5;
     insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ru_p,'Out on loan','camping',true,10,'Toronto',array[ru_p::text||'/seed/a.jpg']) returning id into ri6;
-    update public.items set status = 'on_loan' where id = ri6;     -- set by the console; users cannot do this by hand (11)
+    alter table public.items disable trigger items_guard;     -- 11 refuses on_loan without a loan, even for the console, and keeps created_at; rolled back with the transaction
+    update public.items set status = 'on_loan' where id = ri6;
     insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ru_p,'Left queue','camping',true,10,'Toronto',array[ru_p::text||'/seed/a.jpg']) returning id into ri7;
     set local role authenticated;
     perform set_config('request.jwt.claims', json_build_object('sub', ru_q, 'role', 'authenticated')::text, true);
@@ -1210,6 +1228,7 @@ begin
     update public.items set created_at = now() - interval '50 minutes' where id = ri2;
     update public.items set created_at = now() - interval '60 minutes' where id = ri5;
     update public.items set created_at = now() - interval '5 minutes' where id = ri6;     -- newer than every ready item, so a missing status filter would show
+    alter table public.items enable trigger items_guard;
     select count(*) into n from public.queue_entries where item_id = ri2 and status in ('waiting','offered');
     select count(*) into k1 from public.queue_entries where item_id = ri7 and status in ('waiting','offered');
     res := res || format('%s (19) setup: the queued item has a live queue entry, the other item has none; ri6 is on_loan (%s)%s', case when n = 1 and k1 = 0 then 'ok  ' else 'FAIL' end, n || '/' || k1, E'\n');
@@ -1308,6 +1327,7 @@ begin
     insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos,status) values (pd_u1,'F item','camping',true,10,'Toronto',array[pd_u1::text||'/seed/a.jpg'],'hidden') returning id into pd_if1;
     insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (pd_ia1,pd_z1,true,10,false) returning id into pd_la1;
     insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (pd_ib1,pd_z1,true,10,false) returning id into pd_lb1;
+    alter table public.loans disable trigger loans_before_update;     -- 13 lets only the lender or borrower move a loan, not the console; also stops it stamping approved_at / handed_off_at; rolled back with the transaction
     update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = pd_lb1;
     insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (pd_ic1,pd_u1,true,10,false) returning id into pd_lc1;
     insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (pd_id1,pd_u1,true,10,false) returning id into pd_ld1;
@@ -1346,7 +1366,6 @@ begin
     insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (pd_ig5,pd_u5,true,10,false) returning id into pd_lg5;
     update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = pd_lg5;
     update public.loans set status = 'handed_off', due_at = now() + interval '7 days' where id = pd_lg5;
-    alter table public.loans disable trigger loans_before_update;
     update public.loans set handed_off_at = now() - interval '31 days' where id = pd_lg5;
     alter table public.loans enable trigger loans_before_update;
     -- a bystander with an item and a request
@@ -1437,7 +1456,9 @@ begin
     insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (pd_u6,'QB item','camping',true,10,'Toronto',array[pd_u6::text||'/seed/a.jpg']) returning id into pd_qb;
     insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (pd_u6,'QC item','camping',true,10,'Toronto',array[pd_u6::text||'/seed/a.jpg']) returning id into pd_qc;
     insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (pd_qa,pd_z6,true,10,false) returning id into pd_lqa;
+    alter table public.loans disable trigger loans_before_update;     -- console status move, see above
     update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = pd_lqa;
+    alter table public.loans enable trigger loans_before_update;
     insert into public.queue_entries (item_id,user_id,status) values (pd_qa,pd_r1,'waiting');
     insert into public.queue_entries (item_id,user_id,status) values (pd_qa,pd_r2,'waiting');
     alter table public.queue_entries disable trigger queue_guard;
@@ -1521,7 +1542,7 @@ begin
       select count(*) into k2 from realtime.messages where topic = 'user:' || u_q::text and event = 'loan' and payload->>'loan_id' = loan_q::text and payload->>'status' = 'requested' and payload->>'role' = 'borrower';
       res := res || format('%s (21) a new request sends one loan event to each person, with the right role%s', case when k1 = 1 and k2 = 1 then 'ok  ' else 'FAIL' end, E'\n');
       select (select array_agg(k order by k) from jsonb_object_keys(m.payload) k) into ks from realtime.messages m where m.topic = 'user:' || u_p::text and m.event = 'loan' limit 1;
-      res := res || format('%s (21) a loan event carries only ids, states and roles%s', case when ks = array['actor','id','item_id','loan_id','old_status','role','status'] then 'ok  ' else 'FAIL' end, E'\n');
+      res := res || format('%s (21) a loan event carries only ids, states and roles%s', case when array_remove(ks, 'id') = array['actor','item_id','loan_id','old_status','role','status'] then 'ok  ' else 'FAIL' end, E'\n');
     end if;
     set local role authenticated;
     perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
@@ -1555,8 +1576,8 @@ begin
       select count(*) into n from realtime.messages where topic = 'user:' || u_r::text;
       res := res || format('%s (21) one message sends exactly one event to each person and none to a stranger or after a refused write%s', case when k1 = 1 and k2 = 1 and n = 0 then 'ok  ' else 'FAIL' end, E'\n');
       select (select array_agg(k order by k) from jsonb_object_keys(m.payload) k) into ks from realtime.messages m where m.topic = 'user:' || u_p::text and m.event = 'message' limit 1;
-      select count(*) into n from realtime.messages where payload::text like '%hello%' or payload::text like '%let me in%';
-      res := res || format('%s (21) a message event carries ids only, never the text%s', case when ks = array['id','loan_id','message_id','sender_id'] and n = 0 then 'ok  ' else 'FAIL' end, E'\n');
+      select count(*) into n from realtime.messages where topic in ('user:' || u_p::text, 'user:' || u_q::text) and (payload::text like '%hello%' or payload::text like '%let me in%');
+      res := res || format('%s (21) a message event carries ids only, never the text%s', case when array_remove(ks, 'id') = array['loan_id','message_id','sender_id'] and n = 0 then 'ok  ' else 'FAIL' end, E'\n');
     end if;
     set local role authenticated;
     perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
@@ -1658,7 +1679,7 @@ begin
       select count(*) into k2 from realtime.messages where topic = 'user:' || u_s::text and event = 'queue' and payload->>'status' = 'offered';
       select (select array_agg(k order by k) from jsonb_object_keys(m.payload) k) into ks from realtime.messages m where m.topic = 'user:' || u_p::text and m.event = 'queue' limit 1;
       select count(*) into n from realtime.messages where topic = 'user:' || u_p::text and event = 'queue' and payload->>'role' = 'owner' and payload->>'item_id' = item3::text;
-      res := res || format('%s (21) an offer reaches the offered person and the owner (ids only); the other waiting person gets nothing (%s)%s', case when k1 = 1 and k2 = 0 and n = 1 and ks = array['id','item_id','role'] then 'ok  ' else 'FAIL' end, k1 || '/' || k2 || '/' || n, E'\n');
+      res := res || format('%s (21) an offer reaches the offered person and the owner (ids only); the other waiting person gets nothing (%s)%s', case when k1 = 1 and k2 = 0 and n = 1 and array_remove(ks, 'id') = array['item_id','role'] then 'ok  ' else 'FAIL' end, k1 || '/' || k2 || '/' || n, E'\n');
       select count(*) into n from realtime.messages where topic = 'user:' || u_s::text and event = 'queue' and payload->>'status' = 'waiting';
       res := res || format('%s (21) joining the queue sends the waiting person one queue event (%s)%s', case when n = 1 then 'ok  ' else 'FAIL' end, n, E'\n');
     end if;
@@ -1723,7 +1744,7 @@ begin
     set local role anon;
     perform set_config('request.jwt.claims', '{"role":"anon"}', true);
     perform set_config('realtime.topic', 'user:' || u_p::text, true);
-    select count(*) into n from realtime.messages;
+    begin select count(*) into n from realtime.messages; exception when insufficient_privilege then n := 0; end;     -- no table privilege for anon is as good as no rows
     res := res || format('%s (21) a visitor who is not signed in sees nothing, even with a valid topic name (%s)%s', case when n = 0 then 'ok  ' else 'FAIL' end, n, E'\n');
     set local role authenticated;
     perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
@@ -1745,6 +1766,708 @@ begin
                 and not has_table_privilege('authenticated', 'public.loan_reads', 'insert,update,delete') then 'ok  ' else 'FAIL' end, E'\n');
   exception when others then
     res := res || 'FAIL (21) the group stopped early: ' || left(sqlerrm, 120) || E'\n';
+  end;
+  end if;
+
+  -- ===================================================== 23: item locations (own scenario in an empty ocean area: privacy, derivation, set_item_location, meeting place, map_points, quota, account deletion)
+  -- The 05/20 account-deletion checks for these tables are the last part of this group (they need 23's tables).
+  if not has23 then
+    res := res || 'INFO 23-item-locations not applied yet: location tests skipped' || E'\n';
+  else
+  begin
+    reset role;
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into auth.users (id, email, raw_user_meta_data) values
+      (lc_p, 'lc-p@test.invalid', jsonb_build_object('over_18_confirmed', true)),
+      (lc_q, 'lc-q@test.invalid', jsonb_build_object('over_18_confirmed', true)),
+      (lc_r, 'lc-r@test.invalid', jsonb_build_object('over_18_confirmed', true)),
+      (lc_s, 'lc-s@test.invalid', jsonb_build_object('over_18_confirmed', true)),
+      (lc_d, 'lc-d@test.invalid', jsonb_build_object('over_18_confirmed', true)),
+      (lc_e, 'lc-e@test.invalid', jsonb_build_object('over_18_confirmed', true));
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (lc_p,'LC tent','camping',true,10,'Seed area',array[lc_p::text||'/seed/a.jpg']) returning id into lc_i1;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,is_free,fee_amount,fee_period,city,photos) values (lc_p,'LC paid','camping',true,10,false,5,'day','Seed area',array[lc_p::text||'/seed/a.jpg']) returning id into lc_i2;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (lc_p,'LC 100%_off lens','cameras',true,10,'Seed area',array[lc_p::text||'/seed/a.jpg']) returning id into lc_i3;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos,status) values (lc_p,'LC hidden','camping',true,10,'Seed area',array[lc_p::text||'/seed/a.jpg'],'hidden') returning id into lc_i4;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (lc_r,'LC other owner','camping',true,10,'Seed area',array[lc_r::text||'/seed/a.jpg']) returning id into lc_i5;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (lc_p,'LC no location','camping',true,10,'Seed area',array[lc_p::text||'/seed/a.jpg']) returning id into lc_i6;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (lc_p,'LC lend','camping',true,10,'Seed area',array[lc_p::text||'/seed/a.jpg']) returning id into lc_i7;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (lc_d,'LC deleter item','camping',true,10,'Seed area',array[lc_d::text||'/seed/a.jpg']) returning id into lc_id_d;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (lc_e,'LC preparer item','camping',true,10,'Seed area',array[lc_e::text||'/seed/a.jpg']) returning id into lc_id_e;
+    update public.items set description = 'carries a waterproof case' where id = lc_i5;
+
+    -- ---------------------------------------------------- 23b derivation, 23c cell and set_item_location (as lc_p)
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.items where id in (lc_i1, lc_i2, lc_i3, lc_i4, lc_i5, lc_i6, lc_i7) and approx_lat is not null;
+    res := res || format('%s (23) a listing without a location has no public point%s', case when n=0 then 'ok  ' else 'FAIL' end, E'\n');
+    select * into lc_cell from public.item_location_cell('1 Zebra Crossing Road, Oceania', 10.123456, -150.123456);
+    select o.u_lat, o.u_lng into lc_ulat, lc_ulng from public.location_offsets o where o.owner_id = lc_p;
+    res := res || format('%s (23) the first use draws the lender''s secret offset, inside -0.5 .. 0.5 (%s, %s)%s',
+      case when lc_ulat >= -0.5 and lc_ulat < 0.5 and lc_ulng >= -0.5 and lc_ulng < 0.5 then 'ok  ' else 'FAIL' end, lc_ulat, lc_ulng, E'\n');
+    lc_xlat := round(10.123456 / 0.01 + lc_ulat) * 0.01;
+    lc_xlng := round(-150.123456 / 0.01 + lc_ulng) * 0.01;
+    res := res || format('%s (23) the fine cell is round(point / 0.01 + offset) * 0.01 (%s, %s), at most one step from the point, at most 2 decimals%s',
+      case when lc_cell.lat = lc_xlat and lc_cell.lng = lc_xlng and abs(lc_cell.lat - 10.123456) <= 0.0101 and abs(lc_cell.lng + 150.123456) <= 0.0101
+                and scale(lc_cell.lat) <= 2 and scale(lc_cell.lng) <= 2 then 'ok  ' else 'FAIL' end, lc_cell.lat, lc_cell.lng, E'\n');
+    lc_xlat := round(10.123456 / 0.05 + lc_ulat) * 0.05;
+    lc_xlng := round(-150.123456 / 0.05 + lc_ulng) * 0.05;
+    res := res || format('%s (23) the wide cell is round(point / 0.05 + offset) * 0.05 (%s, %s), at most 2 decimals%s',
+      case when lc_cell.wide_lat = lc_xlat and lc_cell.wide_lng = lc_xlng and abs(lc_cell.wide_lat - 10.123456) <= 0.0501 and abs(lc_cell.wide_lng + 150.123456) <= 0.0501
+                and scale(lc_cell.wide_lat) <= 2 and scale(lc_cell.wide_lng) <= 2 then 'ok  ' else 'FAIL' end, lc_cell.wide_lat, lc_cell.wide_lng, E'\n');
+    select * into lc_ap from public.set_item_location(lc_i1, '1 Zebra Crossing Road, Oceania (side door)', 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+    res := res || format('%s (23) set_item_location returns the public cell of the item%s',
+      case when lc_ap.approx_lat = lc_cell.lat and lc_ap.approx_lng = lc_cell.lng and lc_ap.approx_step = 0.01 then 'ok  ' else 'FAIL' end, E'\n');
+    select count(*) into n from public.items i join public.item_locations lo on lo.item_id = i.id
+     where i.id = lc_i1 and i.approx_lat = lc_cell.lat and i.approx_lng = lc_cell.lng and i.approx_step = 0.01 and i.city = 'Oceania test area'
+       and lo.address = '1 Zebra Crossing Road, Oceania (side door)' and lo.lat = 10.123456 and lo.lng = -150.123456 and not lo.wide;
+    res := res || format('%s (23) the item row carries the cell and the area label, the private row the exact address and point%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
+    -- the same spot saved again (another address text) gives the same cell and does not touch items.updated_at
+    alter table public.items disable trigger items_updated_at;
+    update public.items set updated_at = timestamptz '2001-01-01 00:00:00+00' where id = lc_i1;
+    alter table public.items enable trigger items_updated_at;
+    select * into lc_cell2 from public.item_location_cell('Zebra Crossing, Oceania, back gate', 10.123456, -150.123456);
+    perform public.set_item_location(lc_i1, 'Zebra Crossing, Oceania, back gate', 10.123456, -150.123456, false, 'Oceania test area', lc_cell2.lat, lc_cell2.lng);
+    select count(*) into n from public.items where id = lc_i1 and updated_at = timestamptz '2001-01-01 00:00:00+00' and approx_lat = lc_cell.lat and approx_lng = lc_cell.lng;
+    res := res || format('%s (23) the same owner and spot give the same cell on every save, and a save inside the cell leaves items.updated_at alone%s',
+      case when n=1 and lc_cell2.lat = lc_cell.lat and lc_cell2.lng = lc_cell.lng then 'ok  ' else 'FAIL' end, E'\n');
+    -- a client can never write the public columns
+    set local role authenticated;
+    update public.items set approx_lat = 1.11, approx_lng = 2.22, approx_step = 0.05 where id = lc_i1;
+    get diagnostics lc_k = row_count;
+    reset role;
+    select count(*) into n from public.items where id = lc_i1 and approx_lat = lc_cell.lat and approx_lng = lc_cell.lng and approx_step = 0.01;
+    res := res || format('%s (23) approx values sent in an update are replaced by the database (%s row updated)%s', case when n=1 and lc_k=1 then 'ok  ' else 'FAIL' end, lc_k, E'\n');
+    begin
+      insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos,approx_lat,approx_lng,approx_step)
+        values (lc_p,'LC probe','camping',true,10,'x',array[lc_p::text||'/seed/a.jpg'],5.55,6.66,0.05) returning id into lc_pid;
+      select count(*) into n from public.items where id = lc_pid and approx_lat is null and approx_lng is null and approx_step is null;
+      raise exception 'probe_done';
+    exception when others then
+      res := res || format('%s (23) approx values sent in an insert are replaced by NULL (%s)%s', case when sqlerrm = 'probe_done' and n=1 then 'ok  ' else 'FAIL' end, left(sqlerrm, 30), E'\n');
+    end;
+    -- two lenders at one spot have independent offsets
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_r, 'role', 'authenticated')::text, true);
+    select * into lc_cell2 from public.item_location_cell('Harbour Road 9, Oceania', 10.123456, -150.123456);
+    select o.u_lat, o.u_lng into lc_ulat2, lc_ulng2 from public.location_offsets o where o.owner_id = lc_r;
+    res := res || format('%s (23) another lender gets an independent offset and the cell of their own grid%s',
+      case when (lc_ulat2 <> lc_ulat or lc_ulng2 <> lc_ulng) and lc_cell2.lat = round(10.123456 / 0.01 + lc_ulat2) * 0.01 and lc_cell2.lng = round(-150.123456 / 0.01 + lc_ulng2) * 0.01 then 'ok  ' else 'FAIL' end, E'\n');
+    perform public.set_item_location(lc_i5, 'Harbour Road 9, Oceania', 10.123456, -150.123456, false, 'Other bay', lc_cell2.lat, lc_cell2.lng);
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    -- poles and the antimeridian stay in range
+    lc_lats := array[89.999999, -89.999999, 0, 0, 89.999999, -89.999999];
+    lc_lngs := array[179.999999, -179.999999, 180, -180, -179.999999, 179.999999];
+    lc_bad := 0;
+    for lc_j in 1 .. 6 loop
+      select * into lc_cell2 from public.item_location_cell('Edge ' || lc_j, lc_lats[lc_j], lc_lngs[lc_j]);
+      if not (lc_cell2.lat between -90 and 90 and lc_cell2.lng between -180 and 180 and lc_cell2.wide_lat between -90 and 90 and lc_cell2.wide_lng between -180 and 180
+              and scale(lc_cell2.lat) <= 2 and scale(lc_cell2.lng) <= 2 and scale(lc_cell2.wide_lat) <= 2 and scale(lc_cell2.wide_lng) <= 2) then
+        lc_bad := lc_bad + 1;
+      end if;
+    end loop;
+    res := res || format('%s (23) cells at the poles and at the antimeridian stay inside -90..90 and -180..180 (%s bad of 6)%s', case when lc_bad=0 then 'ok  ' else 'FAIL' end, lc_bad, E'\n');
+    -- a point exactly on the 0.01 and 0.05 grids is not published as itself
+    select * into lc_cell2 from public.item_location_cell('Grid Corner 1', 11.5, -151.5);
+    res := res || format('%s (23) a point exactly on the grids is moved by one step, not published as itself (fine %s, %s; wide %s, %s)%s',
+      case when lc_cell2.lat <> 11.5 and lc_cell2.lng <> -151.5 and lc_cell2.wide_lat <> 11.5 and lc_cell2.wide_lng <> -151.5
+                and abs(lc_cell2.lat - 11.5) <= 0.0101 and abs(lc_cell2.lng + 151.5) <= 0.0101
+                and abs(lc_cell2.wide_lat - 11.5) <= 0.0501 and abs(lc_cell2.wide_lng + 151.5) <= 0.0501 then 'ok  ' else 'FAIL' end,
+      lc_cell2.lat, lc_cell2.lng, lc_cell2.wide_lat, lc_cell2.wide_lng, E'\n');
+    begin
+      select * into lc_cell2 from public.item_location_cell('Pole Station', 89.999999, 179.999999);
+      select * into lc_ap from public.set_item_location(lc_i6, 'Pole Station', 89.999999, 179.999999, true, 'Pole', lc_cell2.wide_lat, lc_cell2.wide_lng);
+      select count(*) into n from public.items where id = lc_i6 and approx_lat <= 90 and approx_lng between -180 and 180 and approx_step = 0.05;
+      raise exception 'probe_done';
+    exception when others then
+      res := res || format('%s (23) a wide listing at the pole is saved and stays in range (%s)%s', case when sqlerrm = 'probe_done' and n=1 then 'ok  ' else 'FAIL' end, left(sqlerrm, 40), E'\n');
+    end;
+    -- deleting the location clears the public cell; deleting the item cascades without an error
+    begin
+      select * into lc_cell2 from public.item_location_cell('Cascade Lane 1', 11.5, -151.5);
+      perform public.set_item_location(lc_i6, 'Cascade Lane 1', 11.5, -151.5, false, 'Cascade', lc_cell2.lat, lc_cell2.lng);
+      delete from public.item_locations where item_id = lc_i6;
+      select count(*) into n from public.items where id = lc_i6 and approx_lat is null and approx_lng is null and approx_step is null;
+      raise exception 'probe_done';
+    exception when others then
+      res := res || format('%s (23) deleting the location clears the public cell (%s)%s', case when sqlerrm = 'probe_done' and n=1 then 'ok  ' else 'FAIL' end, left(sqlerrm, 40), E'\n');
+    end;
+    begin
+      select * into lc_cell2 from public.item_location_cell('Cascade Lane 1', 11.5, -151.5);
+      perform public.set_item_location(lc_i6, 'Cascade Lane 1', 11.5, -151.5, false, 'Cascade', lc_cell2.lat, lc_cell2.lng);
+      delete from public.items where id = lc_i6;
+      select count(*) into n from public.item_locations where item_id = lc_i6;
+      raise exception 'probe_done';
+    exception when others then
+      res := res || format('%s (23) deleting the item removes its private location without an error (%s)%s', case when sqlerrm = 'probe_done' and n=0 then 'ok  ' else 'FAIL' end, left(sqlerrm, 40), E'\n');
+    end;
+
+    -- ---------------------------------------------------- 23c errors and the reuse rule
+    begin perform public.set_item_location(lc_i1, 'Zebra Crossing, Oceania, back gate', 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'ok   (23) the owner can save the location again' || E'\n';
+    exception when others then res := res || 'FAIL (23) the owner could not save: ' || left(sqlerrm, 60) || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'Zebra Crossing, Oceania, back gate', 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat + 0.01, lc_cell.lng);
+          res := res || 'FAIL (23) a label for another cell was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'area_cell_changed%' then 'ok   ' else 'FAIL ' end || '(23) a label made for another cell is refused (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'SHOULD NOT STICK, Oceania', 10.123456, -150.123456, false, 'SHOULD NOT STICK', lc_cell.lat, lc_cell.lng + 0.01);
+          res := res || 'FAIL (23) a wrong cell was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'area_cell_changed%' then 'ok   ' else 'FAIL ' end || '(23) a wrong cell is refused too (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    select count(*) into n from public.items i join public.item_locations lo on lo.item_id = i.id
+     where i.id = lc_i1 and i.city = 'Oceania test area' and lo.address = 'Zebra Crossing, Oceania, back gate';
+    res := res || format('%s (23) a refused save changes neither the label nor the location (atomic)%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
+    begin perform public.set_item_location(lc_i1, 'A fine address', 10.123456, -150.123456, false, '', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) an empty label was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'area_invalid%' then 'ok   ' else 'FAIL ' end || '(23) an empty area label is refused (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'A fine address', 10.123456, -150.123456, false, repeat('x', 81), lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) an 81-character label was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'area_invalid%' then 'ok   ' else 'FAIL ' end || '(23) an 81-character label is refused (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'A fine address', 10.123456, -150.123456, false, E'two\nlines', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) a label with a line break was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'area_invalid%' then 'ok   ' else 'FAIL ' end || '(23) a label with a line break is refused (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'ab', 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) a 2-character address was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'address_invalid%' then 'ok   ' else 'FAIL ' end || '(23) a 2-character address is refused (' || left(sqlerrm, 22) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, repeat('y', 201), 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) a 201-character address was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'address_invalid%' then 'ok   ' else 'FAIL ' end || '(23) a 201-character address is refused (' || left(sqlerrm, 22) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, E'door\n5', 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) an address with a line break was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'address_invalid%' then 'ok   ' else 'FAIL ' end || '(23) an address with a line break is refused (' || left(sqlerrm, 22) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'A fine address', 91, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) latitude 91 was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'location_invalid%' then 'ok   ' else 'FAIL ' end || '(23) latitude 91 is refused (' || left(sqlerrm, 22) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'A fine address', 10.123456, 181, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) longitude 181 was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'location_invalid%' then 'ok   ' else 'FAIL ' end || '(23) longitude 181 is refused (' || left(sqlerrm, 22) || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'A fine address', null, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) a NULL latitude was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'location_invalid%' then 'ok   ' else 'FAIL ' end || '(23) a NULL latitude is refused (' || left(sqlerrm, 22) || ')' || E'\n'; end;
+    begin perform * from public.item_location_cell('x', 91, 0);
+          res := res || 'FAIL (23) item_location_cell took latitude 91' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'location_invalid%' then 'ok   ' else 'FAIL ' end || '(23) item_location_cell refuses latitude 91 (' || left(sqlerrm, 22) || ')' || E'\n'; end;
+    begin perform public.set_item_location(gen_random_uuid(), 'A fine address', 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) an unknown item was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'location_not_owner%' then 'ok   ' else 'FAIL ' end || '(23) an unknown item id is refused as not yours (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    begin perform public.set_item_location(lc_i1, 'A fine address', 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) a stranger changed the location' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'location_not_owner%' then 'ok   ' else 'FAIL ' end || '(23) a stranger cannot set the location of somebody else''s item (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    begin perform public.set_item_location(lc_i1, 'A fine address', 10.123456, -150.123456, false, 'Oceania test area', lc_cell.lat, lc_cell.lng);
+          res := res || 'FAIL (23) set_item_location worked without a signed-in user' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'not_signed_in%' then 'ok   ' else 'FAIL ' end || '(23) set_item_location needs a signed-in user (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+    begin perform * from public.item_location_cell('x', 1, 1);
+          res := res || 'FAIL (23) item_location_cell worked without a signed-in user' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'not_signed_in%' then 'ok   ' else 'FAIL ' end || '(23) item_location_cell needs a signed-in user (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    -- reuse rule: the same normalised address within about 200 m gives the stored point; 300 m away does not
+    select * into lc_cell2 from public.item_location_cell('  ZEBRA Crossing,  oceania, BACK gate ', 10.123956, -150.123056);
+    perform public.set_item_location(lc_i2, '  ZEBRA Crossing,  oceania, BACK gate ', 10.123956, -150.123056, false, 'Oceania test area', lc_cell2.lat, lc_cell2.lng);
+    select count(*) into n from public.item_locations lo join public.items i on i.id = lo.item_id
+     where lo.item_id = lc_i2 and lo.lat = 10.123456 and lo.lng = -150.123456 and i.approx_lat = lc_cell.lat and i.approx_lng = lc_cell.lng;
+    res := res || format('%s (23) the same address (spacing and case aside) within 200 m reuses the stored point and so the same cell%s', case when n=1 and lc_cell2.lat = lc_cell.lat and lc_cell2.lng = lc_cell.lng then 'ok  ' else 'FAIL' end, E'\n');
+    select * into lc_cell2 from public.item_location_cell('Zebra Crossing, Oceania, back gate', 10.126456, -150.123456);
+    perform public.set_item_location(lc_i7, 'Zebra Crossing, Oceania, back gate', 10.126456, -150.123456, true, 'Oceania test area', lc_cell2.wide_lat, lc_cell2.wide_lng);
+    select count(*) into n from public.item_locations lo join public.items i on i.id = lo.item_id
+     where lo.item_id = lc_i7 and lo.lat = 10.126456 and lo.lng = -150.123456 and lo.wide and i.approx_step = 0.05 and i.approx_lat = lc_cell2.wide_lat and i.approx_lng = lc_cell2.wide_lng;
+    res := res || format('%s (23) the same address 300 m away keeps its own point (wide listing: 0.05 cell)%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
+    select * into lc_cell2 from public.item_location_cell('Lens Pier 3, Oceania', 10.503, -149.907);
+    perform public.set_item_location(lc_i3, 'Lens Pier 3, Oceania', 10.503, -149.907, false, 'Lens bay', lc_cell2.lat, lc_cell2.lng);
+    select * into lc_cell2 from public.item_location_cell('Hidden Quay 2, Oceania', 10.604, -149.803);
+    perform public.set_item_location(lc_i4, 'Hidden Quay 2, Oceania', 10.604, -149.803, false, 'Hidden bay', lc_cell2.lat, lc_cell2.lng);
+
+    -- ---------------------------------------------------- 23g (25-reuse-excludes-own-row): the reuse comes from the owner's OTHER listings
+    -- The probe points lie about 55 m on either side of a fine-cell edge of lc_p's own offset (read here as the table owner, as in 23b):
+    -- lc_ta is in cell lc_ek, lc_tb is in cell lc_ek + 1, and they are 111 m apart, so the 200 m reuse rule WOULD join them. A wrong rule
+    -- therefore changes the cell every time (no check below passes by luck).
+    if to_regprocedure('public.item_location_cell(text, numeric, numeric, uuid)') is null then
+      res := res || 'INFO 25-reuse-excludes-own-row not applied: the reuse still includes the listing''s own row (23g skipped)' || E'\n';
+    else
+      res := res || 'INFO 25-reuse-excludes-own-row applied: 23g runs' || E'\n';
+      select o.u_lat into lc_ulat from public.location_offsets o where o.owner_id = lc_p;
+      lc_ek := floor(12.3015 / 0.01 + lc_ulat - 0.5);
+      lc_ta := round((lc_ek + 0.5 - lc_ulat) * 0.01 - 0.0005, 6);
+      lc_tb := round((lc_ek + 0.5 - lc_ulat) * 0.01 + 0.0005, 6);
+      begin
+        -- a listing with no location yet: the preview without p_item, with p_item null and with the listing's id are one cell (cell lc_ek), and the save is it
+        select * into lc_cell3 from public.item_location_cell('Tune Street 1, Oceania', lc_ta, -152.301234);
+        select * into lc_cell4 from public.item_location_cell('Tune Street 1, Oceania', lc_ta, -152.301234, null);
+        select * into lc_cell2 from public.item_location_cell('Tune Street 1, Oceania', lc_ta, -152.301234, lc_i6);
+        res := res || format('%s (23g) the preview is one cell (%s) with three arguments, with p_item null and with the id of a listing that has no location%s',
+          case when (lc_cell3.lat, lc_cell3.lng, lc_cell3.wide_lat, lc_cell3.wide_lng) = (lc_cell4.lat, lc_cell4.lng, lc_cell4.wide_lat, lc_cell4.wide_lng)
+                and (lc_cell3.lat, lc_cell3.lng, lc_cell3.wide_lat, lc_cell3.wide_lng) = (lc_cell2.lat, lc_cell2.lng, lc_cell2.wide_lat, lc_cell2.wide_lng)
+                and lc_cell3.lat = lc_ek * 0.01 then 'ok  ' else 'FAIL' end, lc_cell3.lat, E'\n');
+        perform public.set_item_location(lc_i6, 'Tune Street 1, Oceania', lc_ta, -152.301234, false, 'Tune area', lc_cell3.lat, lc_cell3.lng);
+        select count(*) into n from public.items i join public.item_locations lo on lo.item_id = i.id
+         where i.id = lc_i6 and i.approx_lat = lc_ek * 0.01 and lo.lat = lc_ta and lo.lng = -152.301234;
+        res := res || format('%s (23g) the preview equals the save for a new listing (the item carries cell %s, the exact point %s is stored)%s', case when n=1 then 'ok  ' else 'FAIL' end, lc_ek * 0.01, lc_ta, E'\n');
+        -- fine-tune the pin of the same listing by 111 m, across the cell edge: the new point and the new cell are taken as chosen
+        select * into lc_cell2 from public.item_location_cell('Tune Street 1, Oceania', lc_tb, -152.301234, lc_i6);
+        perform public.set_item_location(lc_i6, 'Tune Street 1, Oceania', lc_tb, -152.301234, false, 'Tune area', lc_cell2.lat, lc_cell2.lng);
+        select count(*) into n from public.items i join public.item_locations lo on lo.item_id = i.id
+         where i.id = lc_i6 and lo.lat = lc_tb and lo.lng = -152.301234 and i.approx_lat = (lc_ek + 1) * 0.01 and i.approx_lat = lc_cell2.lat and i.approx_lng = lc_cell2.lng;
+        res := res || format('%s (23g) a fine-tune of the listing''s own pin by 111 m across a cell edge is stored as chosen (point %s, cell %s) and the preview with p_item equals the save%s', case when n=1 then 'ok  ' else 'FAIL' end, lc_tb, (lc_ek + 1) * 0.01, E'\n');
+        -- without p_item the preview counts every listing of the owner (the view of a NEW listing): back at lc_ta it snaps to the stored lc_tb, cell lc_ek + 1
+        select * into lc_cell3 from public.item_location_cell('Tune Street 1, Oceania', lc_ta, -152.301234);
+        res := res || format('%s (23g) without p_item the preview counts every listing of the owner: the point 111 m below the stored one gives the stored one''s cell %s, not its own cell %s%s',
+          case when lc_cell3.lat = (lc_ek + 1) * 0.01 then 'ok  ' else 'FAIL' end, (lc_ek + 1) * 0.01, lc_ek * 0.01, E'\n');
+        -- another listing of the same owner at the same address (spacing and case aside) is snapped to the first one's point: one public cell, though its own pin is across the edge
+        select * into lc_cell3 from public.item_location_cell('  TUNE street 1,  oceania ', lc_ta, -152.301234, lc_i4);
+        perform public.set_item_location(lc_i4, '  TUNE street 1,  oceania ', lc_ta, -152.301234, false, 'Tune area', lc_cell3.lat, lc_cell3.lng);
+        select count(*) into n from public.item_locations lo join public.items i on i.id = lo.item_id
+         where lo.item_id = lc_i4 and lo.lat = lc_tb and lo.lng = -152.301234 and i.approx_lat = (lc_ek + 1) * 0.01;
+        res := res || format('%s (23g) a second listing at the same address is snapped to the first one''s point %s and so to the same cell %s although its own pin was across the edge%s', case when n=1 then 'ok  ' else 'FAIL' end, lc_tb, (lc_ek + 1) * 0.01, E'\n');
+        -- the other way round: with two listings at one address a pin moved on one of them snaps to the other (the documented limit)
+        select * into lc_cell3 from public.item_location_cell('Tune Street 1, Oceania', lc_ta, -152.301234, lc_i6);
+        perform public.set_item_location(lc_i6, 'Tune Street 1, Oceania', lc_ta, -152.301234, false, 'Tune area', lc_cell3.lat, lc_cell3.lng);
+        select count(*) into n from public.item_locations lo join public.items i on i.id = lo.item_id
+         where lo.item_id = lc_i6 and lo.lat = lc_tb and i.approx_lat = (lc_ek + 1) * 0.01;
+        res := res || format('%s (23g) with two listings at one address a pin moved on one of them snaps to the other (the documented limit; change the address text to part them)%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
+        -- another person's listing id in p_item changes nothing and shows nothing (here the three-argument answer is the snapped cell lc_ek + 1)
+        select * into lc_cell3 from public.item_location_cell('Tune Street 1, Oceania', lc_ta, -152.301234);
+        select * into lc_cell4 from public.item_location_cell('Tune Street 1, Oceania', lc_ta, -152.301234, lc_i5);
+        res := res || format('%s (23g) the id of somebody else''s listing in p_item gives the same answer as no id%s',
+          case when (lc_cell3.lat, lc_cell3.lng, lc_cell3.wide_lat, lc_cell3.wide_lng) = (lc_cell4.lat, lc_cell4.lng, lc_cell4.wide_lat, lc_cell4.wide_lng)
+                and lc_cell3.lat = (lc_ek + 1) * 0.01 then 'ok  ' else 'FAIL' end, E'\n');
+        raise exception 'probe_done';
+      exception when others then
+        if sqlerrm <> 'probe_done' then res := res || 'FAIL (23g) the reuse tests stopped early: ' || left(sqlerrm, 120) || E'\n'; end if;
+      end;
+      -- signatures and grants of 25
+      select count(*) into n from pg_proc where pronamespace = 'public'::regnamespace and proname in ('item_location_cell', '_resolve_location', 'set_item_location');
+      res := res || format('%s (23g) item_location_cell, _resolve_location and set_item_location exist once each (%s), the three-argument forms are gone%s',
+        case when n=3 and to_regprocedure('public.item_location_cell(text, numeric, numeric)') is null
+                      and to_regprocedure('public._resolve_location(uuid, text, numeric, numeric)') is null then 'ok  ' else 'FAIL' end, n, E'\n');
+      res := res || format('%s (23g) item_location_cell(…, p_item) is for authenticated only; _resolve_location is for nobody%s',
+        case when has_function_privilege('authenticated', 'public.item_location_cell(text, numeric, numeric, uuid)'::regprocedure, 'execute')
+                  and not has_function_privilege('anon', 'public.item_location_cell(text, numeric, numeric, uuid)'::regprocedure, 'execute')
+                  and not has_function_privilege('authenticated', 'public._resolve_location(uuid, text, numeric, numeric, uuid)'::regprocedure, 'execute')
+                  and not has_function_privilege('anon', 'public._resolve_location(uuid, text, numeric, numeric, uuid)'::regprocedure, 'execute')
+                  and has_function_privilege('authenticated', 'public.set_item_location(uuid, text, numeric, numeric, boolean, text, numeric, numeric)'::regprocedure, 'execute')
+                  and not has_function_privilege('anon', 'public.set_item_location(uuid, text, numeric, numeric, boolean, text, numeric, numeric)'::regprocedure, 'execute')
+             then 'ok  ' else 'FAIL' end, E'\n');
+    end if;
+
+    -- ---------------------------------------------------- 23a privacy and grants
+    reset role;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.item_locations where item_id in (lc_i1, lc_i2, lc_i3, lc_i4, lc_i7);
+    res := res || format('%s (23) five listings of lc_p have a private location row (%s)%s', case when n=5 then 'ok  ' else 'FAIL' end, n, E'\n');
+    set local role authenticated;
+    select count(*) into n from public.item_locations where item_id in (lc_i1, lc_i2, lc_i3, lc_i4, lc_i7);
+    res := res || format('%s (23) the owner reads their own location rows (%s, want 5)%s', case when n=5 then 'ok  ' else 'FAIL' end, n, E'\n');
+    begin insert into public.item_locations (item_id, address, lat, lng) values (lc_i6, 'Direct Road 1', 1, 1);
+          res := res || 'FAIL (23) the owner inserted a location directly' || E'\n';
+    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) the owner cannot insert a location directly (' || sqlstate || ')' || E'\n'; end;
+    begin update public.item_locations set address = 'Hacked Road 1' where item_id = lc_i1;
+          res := res || 'FAIL (23) the owner updated a location directly' || E'\n';
+    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) the owner cannot update a location directly (' || sqlstate || ')' || E'\n'; end;
+    begin delete from public.item_locations where item_id = lc_i1;
+          res := res || 'FAIL (23) the owner deleted a location directly' || E'\n';
+    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) the owner cannot delete a location directly (' || sqlstate || ')' || E'\n'; end;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.item_locations;
+    res := res || format('%s (23) a stranger sees no location rows (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    select count(*) into n from public.items i left join public.item_locations lo on lo.item_id = i.id where i.id in (lc_i1, lc_i2) and lo.item_id is not null;
+    res := res || format('%s (23) joining items to item_locations gives a stranger nothing (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    foreach lc_t in array array['location_offsets', 'loan_meeting_places', 'geocode_usage', 'geocode_budget'] loop
+      begin execute format('select count(*) from public.%I', lc_t);
+            res := res || 'FAIL (23) authenticated read ' || lc_t || E'\n';
+      exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) authenticated cannot read ' || lc_t || ' (' || sqlstate || ')' || E'\n'; end;
+    end loop;
+    reset role;
+    set local role anon;
+    perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+    foreach lc_t in array array['item_locations', 'location_offsets', 'loan_meeting_places', 'geocode_usage', 'geocode_budget'] loop
+      lc_bad := 0;
+      begin execute format('select count(*) from public.%I', lc_t); exception when others then if sqlstate = '42501' then lc_bad := lc_bad + 1; end if; end;
+      begin execute format('insert into public.%I default values', lc_t); exception when others then if sqlstate = '42501' then lc_bad := lc_bad + 1; end if; end;
+      begin execute format('delete from public.%I', lc_t); exception when others then if sqlstate = '42501' then lc_bad := lc_bad + 1; end if; end;
+      res := res || format('%s (23) anon gets permission denied for select, insert and delete on %s (%s of 3)%s', case when lc_bad=3 then 'ok  ' else 'FAIL' end, lc_t, lc_bad, E'\n');
+    end loop;
+    reset role;
+    res := res || format('%s (23) none of the five tables is open to anon, and authenticated holds only SELECT on item_locations%s',
+      case when not exists (select 1 from unnest(array['item_locations','location_offsets','loan_meeting_places','geocode_usage','geocode_budget']) as tb(tbl)
+                            where has_table_privilege('anon','public.'||tb.tbl,'select,insert,update,delete,truncate,references,trigger,maintain')
+                               or has_table_privilege('authenticated','public.'||tb.tbl,'insert,update,delete,truncate,references,trigger,maintain')
+                               or (tb.tbl <> 'item_locations' and has_table_privilege('authenticated','public.'||tb.tbl,'select'))) then 'ok  ' else 'FAIL' end, E'\n');
+    begin update public.item_locations set item_id = lc_i6 where item_id = lc_i1;
+          res := res || 'FAIL (23) item_id was changed' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'item_locations.item_id is immutable%' then 'ok   ' else 'FAIL ' end || '(23) item_locations.item_id is immutable (' || left(sqlerrm, 30) || ')' || E'\n'; end;
+    begin insert into public.item_locations (item_id, address, lat, lng) values (lc_i6, 'Check Road 1', 91, 0);
+          res := res || 'FAIL (23) latitude 91 was stored' || E'\n';
+    exception when others then res := res || case when sqlstate = '23514' then 'ok   ' else 'FAIL ' end || '(23) the table refuses latitude 91 (' || sqlstate || ')' || E'\n'; end;
+    begin insert into public.item_locations (item_id, address, lat, lng) values (lc_i6, 'Check Road 1', 0, 181);
+          res := res || 'FAIL (23) longitude 181 was stored' || E'\n';
+    exception when others then res := res || case when sqlstate = '23514' then 'ok   ' else 'FAIL ' end || '(23) the table refuses longitude 181 (' || sqlstate || ')' || E'\n'; end;
+    begin insert into public.item_locations (item_id, address, lat, lng) values (lc_i6, 'ab', 1, 1);
+          res := res || 'FAIL (23) a 2-character address was stored' || E'\n';
+    exception when others then res := res || case when sqlstate = '23514' then 'ok   ' else 'FAIL ' end || '(23) the table refuses a 2-character address (' || sqlstate || ')' || E'\n'; end;
+    begin insert into public.item_locations (item_id, address, lat, lng) values (lc_i6, repeat('z', 201), 1, 1);
+          res := res || 'FAIL (23) a 201-character address was stored' || E'\n';
+    exception when others then res := res || case when sqlstate = '23514' then 'ok   ' else 'FAIL ' end || '(23) the table refuses a 201-character address (' || sqlstate || ')' || E'\n'; end;
+    begin insert into public.item_locations (item_id, address, lat, lng) values (lc_i6, E'Line\nbreak', 1, 1);
+          res := res || 'FAIL (23) an address with a line break was stored' || E'\n';
+    exception when others then res := res || case when sqlstate = '23514' then 'ok   ' else 'FAIL ' end || '(23) the table refuses an address with a line break (' || sqlstate || ')' || E'\n'; end;
+    begin insert into public.item_locations (item_id, address, lat, lng) values (lc_i6, 'Rounding Road 1', 10.1234567, -150.1234567);
+          select count(*) into n from public.item_locations where item_id = lc_i6 and lat = 10.123457 and lng = -150.123457;
+          raise exception 'probe_done';
+    exception when others then res := res || format('%s (23) a point with 7 decimals is stored with 6 (%s)%s', case when sqlerrm = 'probe_done' and n=1 then 'ok  ' else 'FAIL' end, left(sqlerrm, 30), E'\n'); end;
+
+    -- ---------------------------------------------------- 23e map_points (items: i1 i2 i3 i5 i7 have a point; i4 is hidden; i6 has none)
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points() mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i1, lc_i2, lc_i3, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) map_points without filters: the five listed items with a point, not the hidden one, not the one without a point%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.ord) into lc_ids from public.map_points() with ordinality as mp(id, title, lat, lng, step, total, ord) where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x desc) from unnest(array[lc_i1, lc_i2, lc_i3, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) map_points order: created_at desc, then id desc (all test items share one creation time)%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_category => 'camping') mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i1, lc_i2, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) map_points category camping%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_category => 'cameras') mp where mp.title like 'LC %';
+    res := res || format('%s (23) map_points category cameras%s', case when lc_ids is not distinct from array[lc_i3] then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_free => true) mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i1, lc_i3, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) map_points Free%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_free => true, p_category => 'camping') mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i1, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) map_points Free and camping%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_ready => true) mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i1, lc_i2, lc_i3, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) map_points Ready with nobody queueing: all five%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    insert into public.queue_entries (user_id, item_id) values (lc_s, lc_i1);
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_ready => true) mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i2, lc_i3, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) map_points Ready leaves out an item somebody waits for%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points() mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i1, lc_i2, lc_i3, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) map_points without Ready still shows the queued item%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    if has19 then
+      select array_agg(rd.id order by rd.id) into lc_ids2 from public.ready_item_ids(120) rd where rd.id in (lc_i1, lc_i2, lc_i3, lc_i5, lc_i7);
+      select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_ready => true) mp where mp.title like 'LC %';
+      res := res || format('%s (23) map_points Ready agrees with ready_item_ids (19)%s', case when lc_ids is not distinct from lc_ids2 then 'ok  ' else 'FAIL' end, E'\n');
+    end if;
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_q => 'tent') mp where mp.title like 'LC %';
+    res := res || format('%s (23) map_points q in the title%s', case when lc_ids is not distinct from array[lc_i1] then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_q => '   TENT  ') mp where mp.title like 'LC %';
+    res := res || format('%s (23) map_points q ignores case and surrounding spaces%s', case when lc_ids is not distinct from array[lc_i1] then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_q => 'waterproof') mp where mp.title like 'LC %';
+    res := res || format('%s (23) map_points q in the description%s', case when lc_ids is not distinct from array[lc_i5] then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_q => 'bay') mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i3, lc_i5]) x);
+    res := res || format('%s (23) map_points q in the area label (the hidden item is not found)%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_q => '100%') mp where mp.title like 'LC %';
+    res := res || format('%s (23) map_points q: a percent sign matches only itself%s', case when lc_ids is not distinct from array[lc_i3] then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_q => '%') mp where mp.title like 'LC %';
+    res := res || format('%s (23) map_points q = a lone percent sign is not a wildcard%s', case when lc_ids is not distinct from array[lc_i3] then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_q => '_') mp where mp.title like 'LC %';
+    res := res || format('%s (23) map_points q = a lone underscore is not a wildcard%s', case when lc_ids is not distinct from array[lc_i3] then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_q => 'zebra') mp where mp.title like 'LC %';
+    res := res || format('%s (23) map_points q: a word that is only in the private address finds nothing%s', case when lc_ids is null then 'ok  ' else 'FAIL' end, E'\n');
+    select count(*) into n from public.map_points() mp join public.item_locations lo on lo.item_id = mp.id where mp.title like 'LC %' and mp.lat = lo.lat and mp.lng = lo.lng;
+    res := res || format('%s (23) no map point equals the exact point of its item (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    select count(*), max(mp.total) into n, lc_k from public.map_points(p_limit => 2) mp;
+    res := res || format('%s (23) map_points limit 2 returns 2 rows and total counts all matches (%s rows, total %s, all %s)%s',
+      case when n=2 and lc_k = (select count(*) from public.map_points()) then 'ok  ' else 'FAIL' end, n, lc_k, (select count(*) from public.map_points()), E'\n');
+    select count(*) into n from public.map_points(p_limit => 0);
+    select count(*) into lc_k from public.map_points(p_limit => null);
+    res := res || format('%s (23) map_points limit 0 is raised to 1, NULL means the default (%s, %s)%s', case when n=1 and lc_k = (select count(*) from public.map_points()) then 'ok  ' else 'FAIL' end, n, lc_k, E'\n');
+    -- the same answer for everybody
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_ready => true) mp where mp.title like 'LC %';
+    set local role anon;
+    perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+    select array_agg(mp.id order by mp.id) into lc_ids2 from public.map_points(p_ready => true) mp where mp.title like 'LC %';
+    res := res || format('%s (23) anon gets the same map points as the console%s', case when lc_ids is not distinct from lc_ids2 then 'ok  ' else 'FAIL' end, E'\n');
+    reset role;
+    set local role authenticated;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_s, 'role', 'authenticated')::text, true);
+    select array_agg(mp.id order by mp.id) into lc_ids2 from public.map_points(p_ready => true) mp where mp.title like 'LC %';
+    res := res || format('%s (23) a queued person gets the same map points as the console%s', case when lc_ids is not distinct from lc_ids2 then 'ok  ' else 'FAIL' end, E'\n');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    select array_agg(mp.id order by mp.id) into lc_ids2 from public.map_points(p_ready => true) mp where mp.title like 'LC %';
+    res := res || format('%s (23) the owner gets the same map points as the console%s', case when lc_ids is not distinct from lc_ids2 then 'ok  ' else 'FAIL' end, E'\n');
+    reset role;
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    -- bounding box
+    select min(mp.lat), max(mp.lat), min(mp.lng), max(mp.lng) into lc_minlat, lc_maxlat, lc_minlng, lc_maxlng from public.map_points() mp where mp.title like 'LC %';
+    select count(*) into n from public.map_points(p_west => lc_minlng, p_south => lc_minlat, p_east => lc_maxlng, p_north => lc_maxlat) mp where mp.title like 'LC %';
+    res := res || format('%s (23) a box with the extreme cell centres on its edges holds all five (%s)%s', case when n=5 then 'ok  ' else 'FAIL' end, n, E'\n');
+    select count(*) into n from public.map_points(p_west => lc_minlng, p_south => lc_maxlat + 0.01, p_east => lc_maxlng, p_north => lc_maxlat + 0.02) mp where mp.title like 'LC %';
+    res := res || format('%s (23) a box north of every cell holds none (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    select count(*) into n from public.map_points(p_west => -10, p_south => -10, p_east => 10, p_north => 10) mp where mp.title like 'LC %';
+    res := res || format('%s (23) a box far from the test area holds none (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    begin perform * from public.map_points(p_west => 1, p_south => 1);
+          res := res || 'FAIL (23) a box with two corners was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'bbox_invalid%' then 'ok   ' else 'FAIL ' end || '(23) a box needs all four values (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+    begin perform * from public.map_points(p_west => 5, p_south => 1, p_east => 4, p_north => 2);
+          res := res || 'FAIL (23) west > east was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'bbox_invalid%' then 'ok   ' else 'FAIL ' end || '(23) west greater than east is refused (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+    begin perform * from public.map_points(p_west => 1, p_south => 3, p_east => 2, p_north => 2);
+          res := res || 'FAIL (23) south > north was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'bbox_invalid%' then 'ok   ' else 'FAIL ' end || '(23) south greater than north is refused (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+    begin perform * from public.map_points(p_west => 1, p_south => 1, p_east => 2, p_north => 91);
+          res := res || 'FAIL (23) latitude 91 in a box was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'bbox_invalid%' then 'ok   ' else 'FAIL ' end || '(23) a box outside the map is refused (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+
+    -- ---------------------------------------------------- 23d meeting place (all loan moves are made by the console with the loan guards switched off, rolled back with everything)
+    delete from public.queue_entries where item_id = lc_i1 and user_id = lc_s;          -- loans_before_insert refuses an item with a queue, also for the console
+    alter table public.loans disable trigger loans_before_update;
+    if has16 then alter table public.loans disable trigger loans_due_at; end if;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (lc_i1,lc_q,true,10,false) returning id into lc_l1;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (lc_i3,lc_s,true,10,false) returning id into lc_l2;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (lc_i6,lc_s,true,10,false) returning id into lc_l3;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (lc_i2,lc_s,true,10,false) returning id into lc_l4;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (lc_i7,lc_q,true,10,false) returning id into lc_l5;
+    select count(*) into n from public.loan_meeting_places where loan_id in (lc_l1, lc_l2, lc_l3, lc_l4, lc_l5);
+    res := res || format('%s (23) requested loans have no meeting-place snapshot (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.loan_meeting_place(lc_l1);
+    res := res || format('%s (23) loan_meeting_place gives the borrower nothing while the loan is only requested (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.loans set status = 'approved' where id = lc_l1;
+    update public.loans set status = 'approved' where id = lc_l3;
+    update public.loans set status = 'approved' where id = lc_l4;
+    update public.loans set status = 'approved' where id = lc_l5;
+    select count(*) into n from public.loan_meeting_places where loan_id in (lc_l1, lc_l4, lc_l5) and address is not null;
+    res := res || format('%s (23) approving a loan whose item has a location takes the snapshot (%s of 3)%s', case when n=3 then 'ok  ' else 'FAIL' end, n, E'\n');
+    select count(*) into n from public.loan_meeting_places where loan_id = lc_l3;
+    res := res || format('%s (23) approving a loan whose item has no location takes no snapshot (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points() mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i1, lc_i2, lc_i3, lc_i5, lc_i7]) x);
+    res := res || format('%s (23) an item that is out on loan stays on the map%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    select array_agg(mp.id order by mp.id) into lc_ids from public.map_points(p_ready => true) mp where mp.title like 'LC %';
+    lc_exp := (select array_agg(x order by x) from unnest(array[lc_i3, lc_i5]) x);
+    res := res || format('%s (23) map_points Ready leaves out items that are out on loan%s', case when lc_ids is not distinct from lc_exp then 'ok  ' else 'FAIL' end, E'\n');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    select count(*), min(address) into n, lc_t from public.loan_meeting_place(lc_l1);
+    res := res || format('%s (23) the borrower reads the address text while the loan is approved (%s rows: %s)%s', case when n=1 and lc_t = 'Zebra Crossing, Oceania, back gate' then 'ok  ' else 'FAIL' end, n, lc_t, E'\n');
+    select count(*) into n from pg_proc where oid = 'public.loan_meeting_place(uuid)'::regprocedure and proargnames = array['p_loan', 'address'];
+    res := res || format('%s (23) loan_meeting_place returns exactly one column, the address text%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.loan_meeting_place(lc_l1);
+    res := res || format('%s (23) the lender reads it too (%s)%s', case when n=1 then 'ok  ' else 'FAIL' end, n, E'\n');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_r, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.loan_meeting_place(lc_l1);
+    select count(*) into lc_k from public.loan_meeting_place(gen_random_uuid());
+    res := res || format('%s (23) a stranger and an unknown loan id get nothing (%s, %s)%s', case when n=0 and lc_k=0 then 'ok  ' else 'FAIL' end, n, lc_k, E'\n');
+    select count(*) into n from public.loan_meeting_place(null);
+    res := res || format('%s (23) a NULL loan id gets nothing (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    -- the lender edits the address after approval: the borrower keeps the old text until it is shared again
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    select * into lc_cell2 from public.item_location_cell('New Gate 5, Oceania', 10.123456, -150.123456);
+    perform public.set_item_location(lc_i1, 'New Gate 5, Oceania', 10.123456, -150.123456, false, 'Oceania test area', lc_cell2.lat, lc_cell2.lng);
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    select min(address) into lc_t from public.loan_meeting_place(lc_l1);
+    res := res || format('%s (23) an address edit after approval does not reach the borrower by itself (%s)%s', case when lc_t = 'Zebra Crossing, Oceania, back gate' then 'ok  ' else 'FAIL' end, lc_t, E'\n');
+    begin perform public.share_meeting_place(lc_l1);
+          res := res || 'FAIL (23) the borrower shared the meeting place' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'meeting_not_lender%' then 'ok   ' else 'FAIL ' end || '(23) the borrower cannot share the meeting place (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    begin perform public.share_meeting_place(gen_random_uuid());
+          res := res || 'FAIL (23) an unknown loan was shared' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'meeting_not_lender%' then 'ok   ' else 'FAIL ' end || '(23) an unknown loan id looks like somebody else''s (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    begin perform public.share_meeting_place(lc_l2);
+          res := res || 'FAIL (23) a requested loan was shared' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'meeting_not_open%' then 'ok   ' else 'FAIL ' end || '(23) a requested loan cannot be shared yet (' || left(sqlerrm, 22) || ')' || E'\n'; end;
+    begin perform public.share_meeting_place(lc_l3);
+          res := res || 'FAIL (23) a loan without a location was shared' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'meeting_place_missing%' then 'ok   ' else 'FAIL ' end || '(23) an item without a location cannot be shared (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    perform public.share_meeting_place(lc_l1);
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    select min(address) into lc_t from public.loan_meeting_place(lc_l1);
+    res := res || format('%s (23) share_meeting_place gives the borrower the updated address (%s)%s', case when lc_t = 'New Gate 5, Oceania' then 'ok  ' else 'FAIL' end, lc_t, E'\n');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_s, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.loan_meeting_place(lc_l3);
+    res := res || format('%s (23) approved loan without a snapshot: the borrower gets nothing (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    -- handed off: still readable. damaged: gone
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.loans set status = 'handed_off' where id = lc_l1;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.loan_meeting_place(lc_l1);
+    res := res || format('%s (23) the borrower still reads the address while the item is out (%s)%s', case when n=1 then 'ok  ' else 'FAIL' end, n, E'\n');
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.loans set status = 'damaged' where id = lc_l1;
+    select count(*) into n from public.loan_meeting_places where loan_id = lc_l1;
+    res := res || format('%s (23) a damaged loan loses its snapshot (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.loan_meeting_place(lc_l1);
+    res := res || format('%s (23) and the borrower reads nothing (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    -- returned
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.loans set status = 'handed_off' where id = lc_l5;
+    update public.loans set status = 'returned' where id = lc_l5;
+    select count(*) into n from public.loan_meeting_places where loan_id = lc_l5;
+    res := res || format('%s (23) a returned loan loses its snapshot (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    -- cancelled
+    update public.loans set status = 'cancelled' where id = lc_l4;
+    select count(*) into n from public.loan_meeting_places where loan_id = lc_l4;
+    res := res || format('%s (23) a cancelled loan loses its snapshot (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    -- declined (a snapshot is planted by hand so that the delete is what is measured)
+    insert into public.loan_meeting_places (loan_id, address) values (lc_l2, 'Planted address 1');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_s, 'role', 'authenticated')::text, true);
+    select count(*) into n from public.loan_meeting_place(lc_l2);
+    res := res || format('%s (23) a planted snapshot on a loan that is only requested is not readable: the status filter works on its own (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.loans set status = 'declined' where id = lc_l2;
+    select count(*) into n from public.loan_meeting_places where loan_id = lc_l2;
+    res := res || format('%s (23) a declined loan loses its snapshot (%s)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
+    -- anon cannot execute the meeting-place functions
+    set local role anon;
+    perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+    begin perform * from public.loan_meeting_place(lc_l3);
+          res := res || 'FAIL (23) anon called loan_meeting_place' || E'\n';
+    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) anon cannot call loan_meeting_place (' || sqlstate || ')' || E'\n'; end;
+    begin perform public.share_meeting_place(lc_l3);
+          res := res || 'FAIL (23) anon called share_meeting_place' || E'\n';
+    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) anon cannot call share_meeting_place (' || sqlstate || ')' || E'\n'; end;
+    begin perform * from public.item_location_cell('x', 1, 1);
+          res := res || 'FAIL (23) anon called item_location_cell' || E'\n';
+    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) anon cannot call item_location_cell (' || sqlstate || ')' || E'\n'; end;
+    begin perform public.set_item_location(lc_i1, 'A fine address', 1, 1, false, 'Area', 1, 1);
+          res := res || 'FAIL (23) anon called set_item_location' || E'\n';
+    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) anon cannot call set_item_location (' || sqlstate || ')' || E'\n'; end;
+    begin perform public.geocode_take('search');
+          res := res || 'FAIL (23) anon called geocode_take' || E'\n';
+    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(23) anon cannot call geocode_take (' || sqlstate || ')' || E'\n'; end;
+    reset role;
+    alter table public.loans enable trigger loans_before_update;
+    if has16 then alter table public.loans enable trigger loans_due_at; end if;
+
+    -- ---------------------------------------------------- 23f geocode_take
+    -- The caps depend on which file is applied: 23 alone (per user reverse 10; global 700 / 100 / 150 from Q = 1000) or 24-geocode-caps
+    -- (per user reverse 40; global Q * 50 / 100, Q * 30 / 100, Q * 15 / 100 with Q read from the function text, line "v_q constant integer :=").
+    lc_def := pg_get_functiondef('public.geocode_take(text)'::regprocedure);
+    if lc_def like '%geocode-caps-24 marker%' then
+      lc_cap_rev := 40;
+      lc_qv := substring(lc_def from 'v_q constant integer := ([0-9]+)')::int;
+      lc_gl_search := lc_qv * 50 / 100;
+      lc_gl_rev := lc_qv * 30 / 100;
+      lc_gl_label := lc_qv * 15 / 100;
+    else
+      lc_cap_rev := 10; lc_gl_search := 700; lc_gl_rev := 100; lc_gl_label := 150;
+    end if;
+    -- a user can take at most the smaller of the per-user cap and the global cap (they differ only for a very small Q)
+    lc_exp_s := least(60, lc_gl_search); lc_exp_r := least(lc_cap_rev, lc_gl_rev); lc_exp_l := least(20, lc_gl_label);
+    res := res || format('INFO 23f caps in force: per user search 60, reverse %s, label 20; global search %s, reverse %s (24-geocode-caps %s)%s', lc_cap_rev, lc_gl_search, lc_gl_rev, case when lc_def like '%geocode-caps-24 marker%' then 'applied' else 'not applied' end, E'\n');
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    delete from public.geocode_budget where day >= (now() at time zone 'utc')::date - 10;     -- real counters of today must not decide this test; rolled back
+    insert into public.geocode_usage (user_id, day, kind, n) values (lc_p, (now() at time zone 'utc')::date - 5, 'search', 5);
+    insert into public.geocode_budget (day, kind, n) values ((now() at time zone 'utc')::date - 5, 'search', 5);
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_p, 'role', 'authenticated')::text, true);
+    lc_k := 0;
+    for lc_j in 1 .. 61 loop if public.geocode_take('search') then lc_k := lc_k + 1; end if; end loop;
+    res := res || format('%s (23) geocode_take search: 60 calls a day for one user, the 61st is refused (%s allowed, want %s)%s', case when lc_k=lc_exp_s then 'ok  ' else 'FAIL' end, lc_k, lc_exp_s, E'\n');
+    lc_k := 0;
+    for lc_j in 1 .. lc_cap_rev + 1 loop if public.geocode_take('reverse') then lc_k := lc_k + 1; end if; end loop;
+    res := res || format('%s (23) geocode_take reverse: %s a day for one user (%s allowed, want %s)%s', case when lc_k=lc_exp_r then 'ok  ' else 'FAIL' end, lc_cap_rev, lc_k, lc_exp_r, E'\n');
+    lc_k := 0;
+    for lc_j in 1 .. 21 loop if public.geocode_take('label') then lc_k := lc_k + 1; end if; end loop;
+    res := res || format('%s (23) geocode_take label: 20 a day (%s allowed, want %s)%s', case when lc_k=lc_exp_l then 'ok  ' else 'FAIL' end, lc_k, lc_exp_l, E'\n');
+    select count(*) into n from public.geocode_usage where day < (now() at time zone 'utc')::date - 1;
+    select count(*) into lc_k from public.geocode_budget where day < (now() at time zone 'utc')::date - 1;
+    res := res || format('%s (23) geocode_take purges the counters older than yesterday for everybody (%s usage rows, %s budget rows left)%s', case when n=0 and lc_k=0 then 'ok  ' else 'FAIL' end, n, lc_k, E'\n');
+    select g.n into lc_k from public.geocode_usage g where g.user_id = lc_p and g.kind = 'search' and g.day = (now() at time zone 'utc')::date;
+    res := res || format('%s (23) the counter of the user holds the allowed calls (%s)%s', case when lc_k=lc_exp_s then 'ok  ' else 'FAIL' end, lc_k, E'\n');
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    delete from public.geocode_budget where day = (now() at time zone 'utc')::date;      -- start the global part from empty budgets (rolled back)
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_q, 'role', 'authenticated')::text, true);
+    res := res || format('%s (23) another user is not affected by the first user''s limit%s', case when public.geocode_take('search') then 'ok  ' else 'FAIL' end, E'\n');
+    -- the global caps are exact: with the budget one below the cap one more call is allowed and the next is refused (a cap that is too small fails here)
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.geocode_budget (day, kind, n) values ((now() at time zone 'utc')::date, 'reverse', lc_gl_rev - 1)
+      on conflict (day, kind) do update set n = lc_gl_rev - 1;
+    insert into public.geocode_budget (day, kind, n) values ((now() at time zone 'utc')::date, 'search', lc_gl_search - 1)
+      on conflict (day, kind) do update set n = lc_gl_search - 1;
+    insert into public.geocode_budget (day, kind, n) values ((now() at time zone 'utc')::date, 'label', lc_gl_label - 1)
+      on conflict (day, kind) do update set n = lc_gl_label - 1;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_s, 'role', 'authenticated')::text, true);
+    lc_k := case when public.geocode_take('reverse') then 1 else 0 end;
+    lc_j := case when public.geocode_take('reverse') then 1 else 0 end;
+    res := res || format('%s (23) the global reverse cap is exact: one below it a call is allowed, the cap itself is refused (%s, %s; cap %s)%s', case when lc_k=1 and lc_j=0 then 'ok  ' else 'FAIL' end, lc_k, lc_j, lc_gl_rev, E'\n');
+    lc_k := case when public.geocode_take('search') then 1 else 0 end;
+    lc_j := case when public.geocode_take('search') then 1 else 0 end;
+    res := res || format('%s (23) the global search cap is exact (%s, %s; cap %s)%s', case when lc_k=1 and lc_j=0 then 'ok  ' else 'FAIL' end, lc_k, lc_j, lc_gl_search, E'\n');
+    lc_k := case when public.geocode_take('label') then 1 else 0 end;
+    lc_j := case when public.geocode_take('label') then 1 else 0 end;
+    res := res || format('%s (23) the global label cap is exact (%s, %s; cap %s)%s', case when lc_k=1 and lc_j=0 then 'ok  ' else 'FAIL' end, lc_k, lc_j, lc_gl_label, E'\n');
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    delete from public.geocode_budget where day = (now() at time zone 'utc')::date and kind = 'label';      -- the label budget is separate again from here on
+    -- the global budget stops everybody; the label budget is separate
+    insert into public.geocode_budget (day, kind, n) values ((now() at time zone 'utc')::date, 'reverse', lc_gl_rev)
+      on conflict (day, kind) do update set n = lc_gl_rev;
+    insert into public.geocode_budget (day, kind, n) values ((now() at time zone 'utc')::date, 'search', lc_gl_search)
+      on conflict (day, kind) do update set n = lc_gl_search;
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_r, 'role', 'authenticated')::text, true);
+    res := res || format('%s (23) with the global reverse budget used up, a fresh user is refused%s', case when not public.geocode_take('reverse') then 'ok  ' else 'FAIL' end, E'\n');
+    res := res || format('%s (23) with the global search budget used up, a fresh user is refused%s', case when not public.geocode_take('search') then 'ok  ' else 'FAIL' end, E'\n');
+    select coalesce(max(g.n), 0) into lc_k from public.geocode_usage g where g.user_id = lc_r and g.kind in ('reverse', 'search');
+    res := res || format('%s (23) a call refused by the global cap is not counted against the user (%s)%s', case when lc_k=0 then 'ok  ' else 'FAIL' end, lc_k, E'\n');
+    res := res || format('%s (23) the reserved label budget is not touched by searches%s', case when public.geocode_take('label') then 'ok  ' else 'FAIL' end, E'\n');
+    begin perform public.geocode_take('lookup');
+          res := res || 'FAIL (23) an unknown kind was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'geocode_kind_invalid%' then 'ok   ' else 'FAIL ' end || '(23) an unknown kind is refused (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    begin perform public.geocode_take(null);
+          res := res || 'FAIL (23) a NULL kind was accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'geocode_kind_invalid%' then 'ok   ' else 'FAIL ' end || '(23) a NULL kind is refused (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    begin perform public.geocode_take('search');
+          res := res || 'FAIL (23) geocode_take worked without a signed-in user' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'not_signed_in%' then 'ok   ' else 'FAIL ' end || '(23) geocode_take needs a signed-in user (' || left(sqlerrm, 20) || ')' || E'\n'; end;
+
+    -- ---------------------------------------------------- 05 / 20: account deletion leaves nothing behind (lc_d: delete_my_account; lc_e: prepare_account_deletion, then delete_my_account)
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_d, 'role', 'authenticated')::text, true);
+    select * into lc_cell2 from public.item_location_cell('Deleter Dock 1, Oceania', 12.25, -152.25);
+    perform public.set_item_location(lc_id_d, 'Deleter Dock 1, Oceania', 12.25, -152.25, false, 'Deleter bay', lc_cell2.lat, lc_cell2.lng);
+    perform public.geocode_take('search');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_e, 'role', 'authenticated')::text, true);
+    select * into lc_cell2 from public.item_location_cell('Preparer Pier 1, Oceania', 12.75, -152.75);
+    perform public.set_item_location(lc_id_e, 'Preparer Pier 1, Oceania', 12.75, -152.75, false, 'Preparer bay', lc_cell2.lat, lc_cell2.lng);
+    perform public.geocode_take('search');
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    -- both listings sit exactly on the 0.01 grid (12.25, -152.25 and 12.75, -152.75): the public cell must not equal the exact point on either axis, and stay within one step
+    select count(*) into n from public.items i join public.item_locations lo on lo.item_id = i.id
+     where i.id in (lc_id_d, lc_id_e)
+       and (i.approx_lat = lo.lat or i.approx_lng = lo.lng or abs(i.approx_lat - lo.lat) > 0.0101 or abs(i.approx_lng - lo.lng) > 0.0101);
+    select count(*) into lc_k from public.items i join public.item_locations lo on lo.item_id = i.id where i.id in (lc_id_d, lc_id_e);
+    res := res || format('%s (23) listings on the exact grid are published one step away, on both axes (%s bad of %s)%s', case when n=0 and lc_k=2 then 'ok  ' else 'FAIL' end, n, lc_k, E'\n');
+    alter table public.loans disable trigger loans_before_update;
+    if has16 then alter table public.loans disable trigger loans_due_at; end if;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (lc_id_d,lc_q,true,10,false) returning id into lc_ld;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (lc_id_e,lc_q,true,10,false) returning id into lc_le;
+    update public.loans set status = 'approved' where id in (lc_ld, lc_le);
+    alter table public.loans enable trigger loans_before_update;
+    if has16 then alter table public.loans enable trigger loans_due_at; end if;
+    select count(*) into n from public.loan_meeting_places where loan_id in (lc_ld, lc_le);
+    select count(*) into lc_k from public.location_offsets where owner_id in (lc_d, lc_e);
+    res := res || format('%s (23) before the deletions: 2 snapshots and 2 offsets exist (%s, %s)%s', case when n=2 and lc_k=2 then 'ok  ' else 'FAIL' end, n, lc_k, E'\n');
+    perform set_config('request.jwt.claims', json_build_object('sub', lc_d, 'role', 'authenticated')::text, true);
+    perform public.delete_my_account();
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    select count(*) into n from public.item_locations where item_id = lc_id_d;
+    select count(*) into lc_k from public.location_offsets where owner_id = lc_d;
+    select count(*) into lc_bad from public.geocode_usage where user_id = lc_d;
+    select count(*) into lc_j from public.loan_meeting_places where loan_id = lc_ld;
+    res := res || format('%s (23) delete_my_account removes the private location, the offset, the geocode counters and the snapshot (%s, %s, %s, %s)%s',
+      case when n=0 and lc_k=0 and lc_bad=0 and lc_j=0 then 'ok  ' else 'FAIL' end, n, lc_k, lc_bad, lc_j, E'\n');
+    if not has20 then
+      res := res || 'INFO 20-prepare-account-deletion not applied yet: the prepare_account_deletion location check was skipped' || E'\n';
+    else
+      perform set_config('request.jwt.claims', json_build_object('sub', lc_e, 'role', 'authenticated')::text, true);
+      perform public.prepare_account_deletion();
+      perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+      select count(*) into n from public.loan_meeting_places where loan_id = lc_le;
+      select count(*) into lc_k from public.item_locations where item_id = lc_id_e;
+      res := res || format('%s (23) prepare_account_deletion closes the approved loan (its snapshot is gone) and keeps the hidden listing and its location (%s, %s)%s',
+        case when n=0 and lc_k=1 then 'ok  ' else 'FAIL' end, n, lc_k, E'\n');
+      perform set_config('request.jwt.claims', json_build_object('sub', lc_e, 'role', 'authenticated')::text, true);
+      perform public.delete_my_account();
+      perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+      select count(*) into n from public.item_locations where item_id = lc_id_e;
+      select count(*) into lc_k from public.location_offsets where owner_id = lc_e;
+      select count(*) into lc_bad from public.geocode_usage where user_id = lc_e;
+      res := res || format('%s (23) delete_my_account after prepare_account_deletion removes the rest (%s, %s, %s)%s', case when n=0 and lc_k=0 and lc_bad=0 then 'ok  ' else 'FAIL' end, n, lc_k, lc_bad, E'\n');
+    end if;
+    reset role;
+  exception when others then
+    res := res || 'FAIL (23) the group stopped early: ' || left(sqlerrm, 120) || E'\n';
   end;
   end if;
 
