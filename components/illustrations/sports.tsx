@@ -6,15 +6,6 @@ const HANDLE = { x: -7, y: 20, width: 14, height: 32, rx: 5 };
 const SKIRT = "M84 94 H116 L107 118 H93 Z";
 const CORK = "M92 118 H108 V121 A8 8 0 0 1 92 121 Z";
 
-function RacketShadow({ transform }: { transform: string }) {
-  return (
-    <g transform={transform} className="fill-foreground" stroke="none">
-      <ellipse {...HEAD} />
-      <rect {...HANDLE} />
-    </g>
-  );
-}
-
 function Racket({ transform, headClassName }: { transform: string; headClassName: string }) {
   return (
     <g transform={transform}>
@@ -29,10 +20,6 @@ function Racket({ transform, headClassName }: { transform: string; headClassName
 export function SportsIllustration(props: IllustrationProps) {
   return (
     <Illustration {...props}>
-      <RacketShadow transform="translate(106 76) rotate(45)" />
-      <RacketShadow transform="translate(106 76) rotate(-45)" />
-      <path d={SKIRT} transform="translate(6 6)" className="fill-foreground" stroke="none" />
-      <path d={CORK} transform="translate(6 6)" className="fill-foreground" stroke="none" />
       <Racket transform="translate(100 70) rotate(45)" headClassName="fill-chart-1" />
       <Racket transform="translate(100 70) rotate(-45)" headClassName="fill-chart-3" />
       <path d={SKIRT} className="fill-background" />

@@ -14,6 +14,40 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    date: "2026-11-04",
+    heading: msg("Meeting places, a map and items near you"),
+    bullets: [
+      msg("Every listing now has a meeting place. Move the map under the pin, tap Use this spot, then add the house number if it helps. Others see only a rough area until you approve their request."),
+      msg("The map shows items by rough area. If you allow location, it opens on your area, and a new Near you row on the home page shows items close by."),
+      msg("The home page now asks for your location when it opens. Say no and everything else still works. Your location stays on your device."),
+      msg("When your location is known, lists of results open sorted by Nearest, and each card shows about how far away it is."),
+      msg("On a phone, listing an item now goes one question at a time, with a check of everything at the end. Tap Back or swipe back to change an answer."),
+      msg("You can cancel your own request until the item is handed over."),
+    ],
+  },
+  {
+    // Shipped with the entry above (docs/copy-en.md section 26: the real ship date at release).
+    date: "2026-11-04",
+    heading: msg("A new Lending page and return times"),
+    bullets: [
+      msg("There is a new Lending page. It shows what is ready to hand over, what is out on loan, and your listings."),
+      msg("You can now edit a listing after you publish it, including its photos."),
+      msg("Every loan now has a return time. The lender proposes it when approving, and the borrower accepts it or suggests another. Either of you can propose a new time later."),
+      msg("Requests now open as a conversation, and you answer them there. Typing opens once the lender approves."),
+    ],
+  },
+  {
+    date: "2026-11-04",
+    heading: msg("Now in alpha: lend and borrow for real"),
+    bullets: [
+      msg("The site is now in alpha: listing, requests, queues, messages, returns and reports now really work. Expect a few rough edges."),
+      msg("List your gear with photos. Location details are removed from photos before they are uploaded."),
+      msg("Lenders can now approve, decline and hand items over, and take down, relist or delete their listings."),
+      msg("There's a map of the items, and when you list gear you add a meeting place. Others only see the rough area."),
+      msg("The language switcher now opens a menu that works the same on every device."),
+    ],
+  },
+  {
     // Shipped 2026-10-23 together with SITE_ACCESS_PASSWORD (docs/copy-en.md section 26).
     date: "2026-10-23",
     heading: msg("Private beta access"),
@@ -28,7 +62,7 @@ export const CHANGELOG: readonly Release[] = [
     bullets: [
       msg("Choose a System, Light or Dark theme with the theme button or in your settings."),
       msg("The site is now also in Japanese, so it comes in 12 languages."),
-      msg("The site stays out of search engines while we are in pre-alpha."),
+      msg("The site stays out of search engines while we are in alpha."),
       msg("The check-your-email page now tells you which address our emails come from."),
       msg("When you delete your account, typing DELETE now also works with full-width letters."),
     ],

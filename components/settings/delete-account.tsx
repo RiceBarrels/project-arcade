@@ -31,12 +31,10 @@ import {
   KEPT_LIST,
   DELETE_MISMATCH,
   DELETE_TEXT,
-  OPEN_LOANS_WARNING,
+  OPEN_LOANS,
+  type OpenLoansKind,
   PREVIEW_ONLY,
 } from "@/components/settings/shared";
-
-const dangerButton =
-  "bg-destructive text-destructive-foreground hover:bg-destructive/85 focus-visible:ring-destructive/40";
 
 function DeleteList({ className }: { className?: string }) {
   const t = useT();
@@ -47,7 +45,7 @@ function DeleteList({ className }: { className?: string }) {
         [KEPT_HEADING, KEPT_LIST],
       ].map(([heading, lines]) => (
         <div key={heading as string}>
-          <p className="font-black">{t(heading as string)}</p>
+          <p className="font-bold">{t(heading as string)}</p>
           <ul className="list-disc space-y-1 ps-5">
             {(lines as string[]).map((line) => (
               <li key={line}>{t(line)}</li>
@@ -61,10 +59,12 @@ function DeleteList({ className }: { className?: string }) {
 
 function OpenLoansWarning({
   id,
+  kind,
   ref,
   alert,
 }: {
   id: string;
+  kind: OpenLoansKind;
   ref?: React.Ref<HTMLParagraphElement>;
   alert?: boolean;
 }) {
@@ -75,25 +75,29 @@ function OpenLoansWarning({
       ref={ref}
       role={alert ? "alert" : undefined}
       tabIndex={alert ? -1 : undefined}
-      className="flex items-start gap-2 rounded-lg border-2 border-border bg-secondary p-3 text-sm font-bold text-secondary-foreground outline-none"
+      className="flex items-start gap-2 rounded-lg border border-border bg-secondary p-3 text-sm font-bold text-secondary-foreground outline-none"
     >
       <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-      <span>{t(OPEN_LOANS_WARNING)}</span>
+      <span>{t(OPEN_LOANS[kind])}</span>
     </p>
   );
 }
 
-// Danger zone. Writes are off (WRITES_ENABLED): the dialog validates the
-// confirm word, closes, and the preview notice replaces the button. When
-// enabled it calls the deleteMyAccount Server Action (removes item-photos/<uid>/,
-// rpc('delete_my_account'), signs out, redirects to /<locale>?account=deleted).
+// Danger zone. The dialog calls the deleteMyAccount Server Action (takes the
+// listings down, removes item-photos/<uid>/, rpc('delete_my_account'), signs out, redirects to
+// /<locale>?account=deleted). With WRITES_ENABLED off it validates the confirm
+// word, closes, and the preview notice replaces the button.
 // The error state holds an English source string (msg), translated when shown.
-export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
+export function DeleteAccount({ loanBlock }: { loanBlock: OpenLoansKind | null }) {
   const t = useT();
-  const [blocked, setBlocked] = useState(loanInProgress);
+  // Which open-loans warning applies; null when nothing blocks deletion.
+  const [blocked, setBlocked] = useState<OpenLoansKind | null>(loanBlock);
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
+  // What already happened when a delete stopped part-way (listings taken down, photos removed).
+  // Kept on the page, not only in the dialog, so closing the dialog doesn't hide it.
+  const [aftermath, setAftermath] = useState("");
   const [preview, setPreview] = useState(false);
   const [pending, startTransition] = useTransition();
   const showPreviewAfterClose = useRef(false);
@@ -138,13 +142,15 @@ export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
         error: DELETE_ERROR,
       }));
       if (!res) return; // redirected
-      if (res.loanInProgress) {
-        // The open-loans warning shows in the dialog; don't repeat it as an error.
-        setBlocked(true);
-        setError("");
+      if (res.loanBlock) {
+        // The open-loans warning shows in the dialog; don't repeat it as an error,
+        // but do say when photos were already removed (that can't be undone).
+        setBlocked(res.loanBlock);
+        setError(res.aftermath ?? "");
       } else {
         setError(res.error);
       }
+      if (res.aftermath) setAftermath(res.aftermath);
       setResultTick((n) => n + 1);
     });
   }
@@ -153,10 +159,15 @@ export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
     <div className="space-y-4">
       <p className="font-medium">{t(DELETE_TEXT)}</p>
       <DeleteList />
-      {blocked && <OpenLoansWarning id={warningId} />}
+      {blocked && <OpenLoansWarning id={warningId} kind={blocked} />}
+      {aftermath && (
+        <p role="status" className="rounded-lg bg-secondary p-3 font-medium text-secondary-foreground">
+          {t(aftermath)}
+        </p>
+      )}
 
       {preview ? (
-        <FocusStatus className="rounded-lg border-2 border-border bg-secondary p-4 font-bold text-secondary-foreground shadow">
+        <FocusStatus className="rounded-lg border border-border bg-secondary p-4 font-bold text-secondary-foreground shadow">
           {t(PREVIEW_ONLY)}
         </FocusStatus>
       ) : (
@@ -164,8 +175,8 @@ export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
           <AlertDialogTrigger asChild>
             <Button
               size="lg"
-              className={dangerButton}
-              disabled={blocked}
+              variant="destructive"
+              disabled={blocked !== null}
               aria-describedby={blocked ? warningId : undefined}
             >
               <TriangleAlert aria-hidden /> {t("Delete my account")}
@@ -191,8 +202,8 @@ export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
               }}
             >
               <AlertDialogHeader className="place-items-start text-start">
-                <AlertDialogTitle className="flex items-center gap-2 text-xl font-black">
-                  <span className="inline-flex size-8 items-center justify-center rounded-md border-2 border-border bg-destructive text-destructive-foreground">
+                <AlertDialogTitle className="flex items-center gap-2 text-xl font-bold">
+                  <span className="inline-flex size-8 items-center justify-center rounded-md bg-destructive text-destructive-foreground">
                     <TriangleAlert aria-hidden className="size-4" />
                   </span>
                   {t("Delete your account?")}
@@ -202,7 +213,8 @@ export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <DeleteList />
-              {blocked && <OpenLoansWarning id={`${warningId}-dialog`} ref={resultRef} alert />}
+              {/* Focus goes to the error when both show (photos removed and a loan in the way). */}
+              {blocked && <OpenLoansWarning id={`${warningId}-dialog`} kind={blocked} ref={error ? undefined : resultRef} alert />}
 
               <div className="space-y-2">
                 <Label htmlFor={confirmId} className="font-bold">
@@ -220,7 +232,7 @@ export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
                   autoCapitalize="characters"
                   autoCorrect="off"
                   spellCheck={false}
-                  disabled={pending || blocked}
+                  disabled={pending || blocked !== null}
                   aria-invalid={mismatch}
                   aria-describedby={[mismatch ? mismatchId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}
                 />
@@ -237,7 +249,7 @@ export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
                   ref={resultRef}
                   role="alert"
                   tabIndex={-1}
-                  className="rounded-lg border-2 border-border bg-background p-3 text-sm font-bold text-destructive outline-none"
+                  className="rounded-lg border border-border bg-background p-3 text-sm font-bold text-destructive outline-none"
                 >
                   {t(error)}
                 </p>
@@ -245,7 +257,7 @@ export function DeleteAccount({ loanInProgress }: { loanInProgress: boolean }) {
 
               <AlertDialogFooter className="mx-0 mb-0 rounded-lg border-0 bg-transparent p-0">
                 <AlertDialogCancel disabled={pending}>{t("Cancel")}</AlertDialogCancel>
-                <Button type="submit" className={dangerButton} disabled={!matches || blocked || pending}>
+                <Button type="submit" variant="destructive" disabled={!matches || blocked !== null || pending}>
                   {pending ? t("Deleting…") : t("Delete my account")}
                 </Button>
               </AlertDialogFooter>

@@ -13,8 +13,8 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
 const CHANGE_EVENT = "pa:themechange";
 const META_ID = "pa-theme-color";
 
-/** Browser bar colour: the top bar's red in each theme (--primary in globals.css). */
-export const THEME_COLOR = { light: "#ff3333", dark: "#bb0916" } as const;
+/** Browser bar colour: the page background the top bars sit on (--background in globals.css, light and dark). */
+export const THEME_COLOR = { light: "#fffdf2", dark: "#1e1d16" } as const;
 
 const isPref = (v: unknown): v is "light" | "dark" => v === "light" || v === "dark";
 
@@ -40,7 +40,7 @@ export function readThemePref(): ThemePref {
   }
 }
 
-/** Puts the theme on <html>: class="dark", data-theme-pref (header icon) and the theme-color meta. */
+/** Puts the theme on <html>: class="dark", data-theme-pref (for the CSS-picked icon and label in the footer menu and the Settings row) and the theme-color meta. */
 export function applyTheme(pref: ThemePref = readThemePref()) {
   const dark = pref === "dark" || (pref === "system" && matchMedia(DARK_QUERY).matches);
   const root = document.documentElement;

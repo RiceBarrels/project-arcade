@@ -13,7 +13,6 @@ export function PartyIllustration(props: IllustrationProps) {
       <path d="M24 136 H176" />
       <path d="M50 116 L74 136 M74 116 L50 136" />
       <path d="M126 116 L150 136 M150 116 L126 136" />
-      <rect x={40} y={110} width={132} height={12} rx={3} className="fill-foreground" stroke="none" />
       <rect x={34} y={104} width={132} height={12} rx={3} className="fill-background" />
 
       <rect x={66} y={84} width={68} height={20} rx={4} className="fill-chart-1" />

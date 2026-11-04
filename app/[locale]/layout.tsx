@@ -3,12 +3,13 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { fontVariables } from "../fonts";
+import { LOCALE_FONT_CSS } from "@/lib/font-faces";
 import { SiteAnalytics } from "@/components/analytics";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeSync } from "@/components/theme";
 import { BottomNav, BottomNavBar } from "@/components/mobile/bottom-nav";
-import { MobileTopBar } from "@/components/mobile/mobile-top-bar";
+import { TopBar } from "@/components/mobile/top-bar";
 import { NavEffects } from "@/components/mobile/nav-effects";
 import { Onboarding } from "@/components/mobile/onboarding";
 import { getCurrentUser } from "@/lib/data/session";
@@ -26,11 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t(SITE_DESCRIPTION),
     // Pages set their own; this covers the home page.
     alternates: await alternates("/"),
-    // Pre-alpha: no indexing (lib/site.ts). Pages don't set robots, so this applies everywhere.
+    // Alpha: no indexing (lib/site.ts). Pages don't set robots, so this applies everywhere.
     robots: { index: ALLOW_SEARCH_INDEXING, follow: ALLOW_SEARCH_INDEXING },
     // Home-screen install (app/manifest.ts is linked automatically). "default"
     // status bar: iOS keeps its own bar above the page, so the clock stays readable
-    // over both the red top bar and the white back bar.
+    // over the top bar (the page background in each theme).
     appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
     icons: {
       icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
@@ -45,7 +46,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  // Browser / installed-app status bar colour: the top bar's red in each theme.
+  // Browser / installed-app status bar colour: the top bar's, the page background in each theme (lib/theme.ts).
   // These follow the device setting; THEME_SCRIPT adds one for a manual choice.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
@@ -65,12 +66,22 @@ export default async function RootLayout({
   // Backstop for the proxy check: unknown locales never render.
   if (!isLocale(locale)) notFound();
   const info = LOCALE_INFO[locale];
+  const t = await getT();
+  // Chinese, Japanese and Korean: their own face's stylesheet, on their pages only (app/fonts.ts).
+  const fontCss = LOCALE_FONT_CSS[locale];
   return (
     // suppressHydrationWarning: THEME_SCRIPT adds class="dark" and data-theme-pref
     // before hydration (lib/theme.ts); React keeps them.
     <html lang={info.htmlLang} dir={info.dir} className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {fontCss && <link rel="stylesheet" href={fontCss} precedence="default" />}
+        {/* Development only: tweakcn.com's website preview needs this script
+            to restyle the site in its iframe. Never in a production build: it
+            is a third-party script the privacy page does not cover. */}
+        {process.env.NODE_ENV === "development" && (
+          <script async crossOrigin="anonymous" src="https://tweakcn.com/live-preview.min.js" />
+        )}
       </head>
       {/* Phones: app layout. The body is exactly one screen tall and never
           scrolls; the top bar and the fixed bottom bar stay put and only the
@@ -78,13 +89,14 @@ export default async function RootLayout({
           bits like sr-only headings stay inside it). md and up: a normal page. */}
       <body className="flex min-h-full flex-col bg-background text-foreground max-md:h-dvh max-md:overflow-hidden">
         <I18nProvider locale={locale} messages={getClientMessages(locale)}>
-          <MobileTopBar />
+          <TopBar queueLabel={t("My queue")} />
           <div
             data-app-scroll=""
             className="relative flex flex-1 flex-col max-md:mb-(--bottom-nav-h) max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain"
           >
             <SiteHeader />
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-8 md:pt-8">{children}</main>
+            {/* Phones, while the listing form's steps are on screen (components/listing/wizard.tsx): no bottom space, the steps fill the screen. */}
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-8 md:pt-8 max-md:[html[data-listing-steps]_&]:pb-0">{children}</main>
             <SiteFooter />
           </div>
           <Suspense fallback={<BottomNavBar active={null} />}>

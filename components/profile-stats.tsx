@@ -16,9 +16,9 @@ export async function ProfileStatsGrid({ stats }: { stats: ProfileStats }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {cells.map((c) => (
-        <div key={c.label} className="rounded-lg border-2 border-border bg-card p-3 text-center shadow-xs">
-          <dt className="text-xs font-bold uppercase">{c.label}</dt>
-          <dd className="text-3xl font-black">{c.value}</dd>
+        <div key={c.label} className="rounded-lg border border-border bg-card p-3 text-center shadow-xs">
+          <dt className="text-xs font-bold">{c.label}</dt>
+          <dd className="text-3xl font-bold">{c.value}</dd>
           <dd className="text-xs">{c.hint}</dd>
         </div>
       ))}

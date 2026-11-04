@@ -11,8 +11,9 @@ const ICONS: Record<string, LucideIcon> = {
   party: PartyPopper,
 };
 
-// Decorative: always shown next to the category name.
+// Decorative: always shown next to the category name. No size of its own: the
+// component it sits in (button, badge, select item) sizes its icons.
 export function CategoryIcon({ slug, className }: { slug: string; className?: string }) {
   const Icon = ICONS[slug] ?? Package;
-  return <Icon aria-hidden className={className ?? "size-4"} />;
+  return <Icon aria-hidden className={className} />;
 }

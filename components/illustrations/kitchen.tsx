@@ -8,11 +8,6 @@ export function KitchenIllustration(props: IllustrationProps) {
       <path d="M100 30 q-7 -4 0 -8 q7 -4 0 -8" />
       <path d="M66 44 q-7 -4 0 -8 q7 -4 0 -8" />
       <path d="M134 44 q-7 -4 0 -8 q7 -4 0 -8" />
-      <path
-        d="M56 76 H156 V118 Q156 134 140 134 H72 Q56 134 56 118 Z"
-        className="fill-foreground"
-        stroke="none"
-      />
       <rect x={28} y={80} width={26} height={14} rx={7} className="fill-chart-2" />
       <rect x={146} y={80} width={26} height={14} rx={7} className="fill-chart-2" />
       <path

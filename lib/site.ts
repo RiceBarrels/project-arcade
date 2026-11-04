@@ -3,10 +3,10 @@ import { msg } from "@/i18n/msg";
 // Site name chosen by the owner; shown with a small stage label under it in the header.
 // Brand words stay in English in every language.
 export const SITE_NAME = "project-arcade";
-export const SITE_STAGE = "pre-alpha";
+export const SITE_STAGE = "alpha";
 export const SITE_URL = "https://project-arcade.ricebarrel.com";
 /**
- * Pre-alpha: the site is public but not announced, so search engines are asked
+ * Alpha: the site is public but not announced, so search engines are asked
  * not to index or crawl it (layout metadata, global-not-found, app/robots.ts).
  * Flip to true at the public launch (docs/PROJECT.md, "Before going public").
  */

@@ -2,27 +2,32 @@
 
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, Gift, LayoutGrid } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
+import { buttonVariants } from "@/components/ui/button";
 import { useT } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
 import { Link } from "@/i18n/link";
-import { categories, getCategory } from "@/lib/domain";
+import { activeChip, chipHref, paramsFromSearch, type CatalogueParams } from "@/components/catalogue/params";
+import { categories } from "@/lib/domain";
 
 // Desktop header row 2: every category (lib/domain; blocked ones are never in
-// the list), linking to the browse page filtered by it. One line only: when
-// the labels don't fit (long languages, narrow windows) the row scrolls
-// sideways, with arrow buttons at the edge that has more. On /browse the
-// current category is marked and the current search is kept.
+// the list), linking to the catalogue on the home page filtered by it. One
+// line only: when the labels don't fit (long languages, narrow windows) the
+// row scrolls sideways, with arrow buttons at the edge that has more. After
+// "All" come the two quick filters (Free, Ready to borrow; /?free=1 / ?ready=1),
+// as on the phone home page. On the home page the current choice is marked
+// and the links keep the current search and List / Map tab
+// (components/catalogue/params.ts, chipHref).
 
-/** null: not on /browse, so nothing is marked. "": all categories. */
+/** null: not on the home page, so nothing is marked. "": All. "~free" / "~ready": a quick filter. */
 type Active = string | null;
 
 export function CategoryNav() {
   const t = useT();
   return (
     <nav aria-label={t("Categories")}>
-      <Suspense fallback={<Row active={null} q="" />}>
+      <Suspense fallback={<Row current={null} />}>
         <CurrentCategory />
       </Suspense>
     </nav>
@@ -33,21 +38,12 @@ function CurrentCategory() {
   const t = useT();
   const pathname = usePathname();
   const params = useSearchParams();
-  if (pathname !== localePath("/browse", t.locale)) return <Row active={null} q="" />;
-  const category = params.get("category") ?? "";
-  const q = (params.get("q") ?? "").trim().slice(0, 80);
-  return <Row active={getCategory(category) ? category : ""} q={q} />;
+  if (pathname !== localePath("/", t.locale)) return <Row current={null} />;
+  return <Row current={paramsFromSearch(params)} />;
 }
 
-function href(category: string, q: string) {
-  const sp = new URLSearchParams();
-  if (category) sp.set("category", category);
-  if (q) sp.set("q", q);
-  const s = sp.toString();
-  return `/browse${s ? `?${s}` : ""}`;
-}
-
-function Row({ active, q }: { active: Active; q: string }) {
+function Row({ current }: { current: CatalogueParams | null }) {
+  const active: Active = current ? activeChip(current) : null;
   const t = useT();
   const scroller = useRef<HTMLUListElement>(null);
   const [more, setMore] = useState({ start: false, end: false });
@@ -91,10 +87,26 @@ function Row({ active, q }: { active: Active; q: string }) {
     if (!s) return;
     const rtl = getComputedStyle(s).direction === "rtl";
     const step = s.clientWidth * 0.75;
-    s.scrollBy({ left: (towardEnd !== rtl ? 1 : -1) * step, behavior: "smooth" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    s.scrollBy({ left: (towardEnd !== rtl ? 1 : -1) * step, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const items = [{ slug: "", name: t("All") }, ...categories.map((c) => ({ slug: c.slug, name: t(c.name) }))];
+  const items = [
+    { slug: "", name: t("All") },
+    { slug: "~free", name: t("Free") },
+    { slug: "~ready", name: t("Ready to borrow") },
+    ...categories.map((c) => ({ slug: c.slug, name: t(c.name) })),
+  ];
+  const icon = (slug: string) =>
+    slug === "" ? (
+      <LayoutGrid aria-hidden />
+    ) : slug === "~free" ? (
+      <Gift aria-hidden />
+    ) : slug === "~ready" ? (
+      <CircleCheck aria-hidden />
+    ) : (
+      <CategoryIcon slug={slug} />
+    );
 
   return (
     <div className="relative">
@@ -103,19 +115,15 @@ function Row({ active, q }: { active: Active; q: string }) {
         className="flex gap-2 overflow-x-auto overscroll-x-contain px-1 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((c) => {
-          const current = active === c.slug;
+          const marked = active === c.slug;
           return (
             <li key={c.slug || "all"} className="shrink-0">
               <Link
-                href={href(c.slug, active === null ? "" : q)}
-                aria-current={current ? "page" : undefined}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border-2 px-3 text-sm font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/60 ${
-                  current
-                    ? "border-border bg-primary text-primary-foreground shadow-xs"
-                    : "border-transparent hover:border-border hover:bg-card hover:shadow-xs"
-                }`}
+                href={chipHref(c.slug, current)}
+                aria-current={marked ? "page" : undefined}
+                className={buttonVariants({ variant: marked ? "default" : "ghost", size: "sm" })}
               >
-                {c.slug ? <CategoryIcon slug={c.slug} /> : <LayoutGrid aria-hidden className="size-4" />}
+                {icon(c.slug)}
                 {c.name}
               </Link>
             </li>
@@ -137,11 +145,9 @@ function EdgeButton({ side, onClick }: { side: "start" | "end"; onClick: () => v
       tabIndex={-1}
       aria-hidden
       onClick={onClick}
-      className={`absolute top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg border-2 border-border bg-background text-foreground shadow-xs hover:translate-y-[calc(-50%+2px)] hover:shadow-none ${
-        side === "start" ? "start-0" : "end-0"
-      }`}
+      className={`${buttonVariants({ variant: "outline", size: "icon-sm" })} absolute inset-y-0 my-auto ${side === "start" ? "start-0" : "end-0"}`}
     >
-      <Icon className="size-5 rtl:-scale-x-100" strokeWidth={2.5} />
+      <Icon className="rtl:-scale-x-100" />
     </button>
   );
 }

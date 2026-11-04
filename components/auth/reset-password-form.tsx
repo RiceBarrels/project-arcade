@@ -10,7 +10,7 @@ export function ResetPasswordForm() {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(updatePassword, {});
   return (
-    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border-4 border-border bg-card p-4 shadow sm:p-6">
+    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
       <input type="hidden" name="locale" value={t.locale} />
       <TextField
         name="password"

@@ -25,17 +25,6 @@ export function StepBrowseIllustration(props: IllustrationProps) {
         width={14}
         height={32}
         rx={5}
-        transform="translate(158 103) rotate(-45)"
-        className="fill-foreground"
-        stroke="none"
-      />
-      <circle cx={145} cy={90} r={26} className="fill-foreground" stroke="none" />
-      <rect
-        x={-7}
-        y={0}
-        width={14}
-        height={32}
-        rx={5}
         transform="translate(152 97) rotate(-45)"
         className="fill-chart-1"
       />

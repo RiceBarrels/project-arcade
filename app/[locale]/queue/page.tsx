@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { BodyHeader, BodyHeaderDescription, BodyHeaderTitle } from "@/components/body-header";
+import { TopBar } from "@/components/mobile/top-bar";
 import { QueueList, type QueueRow } from "@/components/queue-list";
 import { localePath } from "@/i18n/config";
 import { alternates, getLocale, getT } from "@/i18n/server";
@@ -15,10 +17,12 @@ export default async function QueuePage() {
   const t = await getT();
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-4xl font-black uppercase">{t("My queue")}</h1>
-        <p>{t("Your place in line for each item. First come, first served.")}</p>
-      </div>
+      {/* Phones: opened from Home's queue button or the Me page, so a back-bar page. */}
+      <TopBar back fallback="/profile" />
+      <BodyHeader>
+        <BodyHeaderTitle>{t("My queue")}</BodyHeaderTitle>
+        <BodyHeaderDescription>{t("Your place in line for each item. First come, first served.")}</BodyHeaderDescription>
+      </BodyHeader>
       <Suspense fallback={<p className="font-bold">{t("Loading your queue…")}</p>}>
         <MyQueue />
       </Suspense>
@@ -27,8 +31,8 @@ export default async function QueuePage() {
 }
 
 async function MyQueue() {
-  await requireUser(localePath("/queue", await getLocale()));
-  const entries = await getMyQueue();
+  const user = await requireUser(localePath("/queue", await getLocale()));
+  const entries = await getMyQueue(user.id);
   const rows: QueueRow[] = entries.flatMap((q) =>
     q.item
       ? [{
@@ -38,6 +42,7 @@ async function MyQueue() {
           position: q.position,
           lineLength: q.line_length,
           msLeft: q.ms_left,
+          claimed: q.claimed,
         }]
       : [],
   );

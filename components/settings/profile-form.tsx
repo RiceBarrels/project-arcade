@@ -20,9 +20,9 @@ import {
   type ProfileValues,
 } from "@/components/settings/shared";
 
-// Profile editor. Writes are off (WRITES_ENABLED): validates, then shows the
-// preview notice. When enabled it calls the updateProfile Server Action, which
-// re-reads the session and updates public.profiles for that user only.
+// Profile editor. Calls the updateProfile Server Action, which re-reads the
+// session and updates public.profiles for that user only. With WRITES_ENABLED
+// off it validates, then shows the preview notice.
 // Errors and notices hold English source strings (msg) and are translated when shown.
 export function ProfileForm({ initial }: { initial: ProfileValues }) {
   const t = useT();
@@ -127,7 +127,7 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
       </Field>
 
       {formError && (
-        <p role="alert" className="rounded-lg border-2 border-border bg-background p-3 text-sm font-bold text-destructive">
+        <p role="alert" className="rounded-lg border border-border bg-background p-3 text-sm font-bold text-destructive">
           {t(formError)}
         </p>
       )}
@@ -139,7 +139,7 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
         {notice && (
           <FocusStatus
             key={notice.n}
-            className="rounded-lg border-2 border-border bg-secondary px-3 py-2 text-sm font-bold text-secondary-foreground shadow-xs"
+            className="rounded-lg border border-border bg-secondary px-3 py-2 text-sm font-bold text-secondary-foreground shadow-xs"
           >
             {t(notice.text)}
           </FocusStatus>

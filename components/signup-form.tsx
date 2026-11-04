@@ -18,7 +18,7 @@ export function SignupForm() {
   const f = state.fields ?? {};
 
   return (
-    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border-4 border-border bg-card p-4 shadow sm:p-6">
+    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
       <input type="hidden" name="locale" value={t.locale} />
       <TextField name="display_name" label={t("Display name")} autoComplete="nickname" maxLength={60} error={f.display_name} required />
       <TextField name="city" label={t("City (optional)")} autoComplete="address-level2" maxLength={80} error={f.city} />
@@ -55,7 +55,7 @@ export function SignupForm() {
         {pending ? t("Creating account…") : t("Create account")}
       </Button>
       <p className="text-sm font-bold">
-        <Link href="/login" className="inline-flex min-h-11 md:min-h-10 items-center underline underline-offset-4">
+        <Link href="/login" className="inline-flex items-center underline underline-offset-4">
           {t("Already have an account? Sign in")}
         </Link>
       </p>

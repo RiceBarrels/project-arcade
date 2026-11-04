@@ -6,8 +6,6 @@ export function StepQueueIllustration(props: IllustrationProps) {
     <Illustration {...props}>
       <path d="M16 128 H184" />
 
-      <rect x={154} y={100} width={32} height={28} rx={3} className="fill-foreground" stroke="none" />
-      <rect x={150} y={90} width={40} height={12} rx={3} className="fill-foreground" stroke="none" />
       <rect x={148} y={94} width={32} height={34} rx={3} className="fill-chart-2" />
       <rect x={144} y={84} width={40} height={12} rx={3} className="fill-chart-2" />
       <path d="M164 96 V128" strokeWidth={4} />

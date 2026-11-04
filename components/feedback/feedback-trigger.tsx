@@ -5,12 +5,13 @@ import { ChevronRight, MessageSquareText } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/link";
 import { FeedbackDialog } from "./feedback-dialog";
+import { buttonVariants } from "@/components/ui/button";
 
 export type FeedbackVariant = "footer" | "me";
 
 const STYLE: Record<FeedbackVariant, string> = {
-  footer: "inline-flex min-h-11 items-center px-2 font-bold underline underline-offset-4 md:min-h-10",
-  me: "flex min-h-14 w-full items-center gap-3 border-b-2 border-border px-4 py-2 text-start outline-none last:border-b-0 focus-visible:bg-muted",
+  footer: buttonVariants({ variant: "ghost" }),
+  me: "flex min-h-14 w-full items-center gap-3 border-b border-border px-4 py-2 text-start outline-none last:border-b-0 focus-visible:inset-ring-2 focus-visible:inset-ring-ring",
 };
 
 function Content({ variant }: { variant: FeedbackVariant }) {
@@ -20,7 +21,7 @@ function Content({ variant }: { variant: FeedbackVariant }) {
     <>
       <MessageSquareText aria-hidden className="size-5 shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="block font-black">{t("Send feedback")}</span>
+        <span className="block font-bold">{t("Send feedback")}</span>
         <span className="block text-sm">{t("Found a bug or have an idea?")}</span>
       </span>
       <ChevronRight aria-hidden className="size-5 shrink-0 rtl:-scale-x-100" />

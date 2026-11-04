@@ -32,10 +32,12 @@ export async function createClient() {
 /**
  * Cookie-less client for public reads (catalogue, public profiles) inside
  * "use cache" scopes. Runs as the anon role, so RLS shows only public rows.
+ * It has no auth client at all (accessToken: never a user token, so requests
+ * carry the publishable key, as anon): otherwise supabase-js would start one
+ * and look for a session before every request, reading the clock, which
+ * Cache Components refuses while a page is prerendered.
  */
 export function createPublicClient() {
   const { url, key } = supabaseEnv();
-  return createPlainClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
+  return createPlainClient(url, key, { accessToken: async () => null });
 }

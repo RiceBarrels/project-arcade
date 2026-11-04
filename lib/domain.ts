@@ -48,7 +48,10 @@ export interface Item {
   damage_price: number;
   damage_waived: boolean;
   currency: string;
+  /** The public area label ("Yorkville, Toronto"), or older free text for a listing without a meeting address (approx null). */
   city: string;
+  /** The public area cell (supabase/23), or null while the listing has no meeting address. Never the exact point. */
+  approx: { lat: number; lng: number; step: 0.01 | 0.05 } | null;
   photos: string[];
   status: ItemStatus;
   created_at: string;
@@ -78,6 +81,14 @@ export interface Loan {
   damage_price: number;
   damage_waived: boolean;
   requested_at: string;
+  /** The AGREED return time, ISO (supabase/18); null until both people agreed once. Written by the database only. */
+  due_at: string | null;
+  /** When due_at was agreed; null exactly when due_at is null. */
+  due_agreed_at: string | null;
+  /** The pending proposal, ISO, or null. The only time the app writes. It never removes the agreed due_at. */
+  due_proposal_at: string | null;
+  /** Who made the pending proposal (set by the database); null when nothing is pending or that account was deleted. */
+  due_proposed_by: string | null;
 }
 
 /** public.profile_stats(). borrowed_damaged is not in the schema yet (requested from the database session). */
@@ -148,8 +159,18 @@ export function damageLabel(item: Pick<Item, "damage_price" | "damage_waived"> &
   return item.damage_waived ? t("No charge if damaged") : t.money(item.damage_price, item.currency);
 }
 
-/** Public URL of a file in the item-photos bucket (bucket is public-read). */
+/**
+ * A stored photo path the app will show: <owner uuid>/<name>[/<name>[/<name>]],
+ * each name plain characters with dots only inside (no "..", no leading dot),
+ * at most 200 characters. The same rule items_guard enforces (supabase/11).
+ */
+const PHOTO_PATH_SAFE = /^[0-9a-f-]{36}(\/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*){1,3}$/;
+export const isPhotoPath = (path: unknown): path is string =>
+  typeof path === "string" && path.length <= 200 && PHOTO_PATH_SAFE.test(path);
+
+/** Public URL of a file in the item-photos bucket (bucket is public-read), or null for a path that breaks the rule. */
 export function photoPublicUrl(path: string) {
+  if (!isPhotoPath(path)) return null;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   return `${base}/storage/v1/object/public/item-photos/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
@@ -169,8 +190,63 @@ export function safeNextPath(next: string | null | undefined, fallback = "/en") 
 }
 
 /**
- * Writes (requests, listings, queue changes, reports, messages, account edits)
- * stay disabled until the database session's fixes are reviewed and the user
- * approves. Forms still validate, then show a "preview only" notice.
+ * Writes (listings and photos, requests, queue changes, return checks,
+ * reports, messages, feedback, profile edits, account deletion), for every
+ * signed-in user. Set to false to go back to preview mode: forms still
+ * validate, then show a "preview only" notice and nothing is sent.
  */
-export const WRITES_ENABLED = false;
+export const WRITES_ENABLED = true;
+
+// ---- Return time (loans, supabase/16 and 18) --------------------------------
+// Instants (timestamptz): the browser builds them from the local date and time
+// the person picked and sends them as ISO (UTC); they are shown in each
+// viewer's own time zone (DueAt, components/request-form.tsx). The lender
+// proposes one when approving (due_proposal_at); the other person accepts it
+// (accept_return_time), and the database moves it into due_at, the agreed
+// time. Later either person can propose a new time: it waits beside the
+// agreed one, which stays in force until the other person accepts the new
+// one. The handoff needs an agreed time that is still ahead.
+
+/**
+ * The one return time a list shows: the agreed time when there is one,
+ * otherwise the pending proposal (as item_return_time does for the public page).
+ */
+export function listedReturnTime(loan: Pick<Loan, "due_at" | "due_proposal_at">): { at: string | null; agreed: boolean } {
+  return loan.due_at ? { at: loan.due_at, agreed: true } : { at: loan.due_proposal_at, agreed: false };
+}
+
+/** Whether the other person's proposal is waiting for this viewer (also when the proposer's account was deleted). */
+export function proposalWaitingFor(loan: Pick<Loan, "due_proposal_at" | "due_proposed_by">, viewerId: string) {
+  return loan.due_proposal_at !== null && loan.due_proposed_by !== viewerId;
+}
+
+/** The return can be at most this many days ahead. */
+export const DUE_MAX_DAYS = 30;
+const DUE_MAX_MS = DUE_MAX_DAYS * 86_400_000;
+// Clock drift between the browser that checked the time and the server.
+const DUE_SLACK_MS = 5 * 60_000;
+
+/** Milliseconds of an ISO timestamp, or null. */
+function dueMs(iso: unknown) {
+  if (typeof iso !== "string" || iso.length > 40) return null;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/** Why a picked return time can't be used ("past" / "far"), or null when it is later than now and at most 30 days ahead. */
+export function dueAtProblem(iso: string, now: number): "past" | "far" | null {
+  const ms = dueMs(iso);
+  if (ms === null || ms <= now) return "past";
+  return ms > now + DUE_MAX_MS ? "far" : null;
+}
+
+/**
+ * Server-side check of a return time (same rule as the database, supabase/16,
+ * with a few minutes of slack at the far end for clock drift). The ISO string
+ * to store, or null.
+ */
+export function dueAtAllowed(iso: unknown, now: number) {
+  const ms = dueMs(iso);
+  if (ms === null || ms <= now || ms > now + DUE_MAX_MS + DUE_SLACK_MS) return null;
+  return new Date(ms).toISOString();
+}

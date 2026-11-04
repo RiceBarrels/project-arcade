@@ -30,7 +30,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
   ru: { htmlLang: "ru", intl: "ru", dir: "ltr", nativeName: "Русский", short: "RU" },
 };
 
-/** "/browse" -> "/zh/browse"; "/" -> "/zh". Leaves already-prefixed, /auth and external links alone. */
+/** "/lending" -> "/zh/lending"; "/" -> "/zh". Leaves already-prefixed, /auth and external links alone. */
 export function localePath(p: string, locale: Locale) {
   if (!p.startsWith("/") || p.startsWith("//")) return p;
   const first = p.split(/[/?#]/)[1] ?? "";

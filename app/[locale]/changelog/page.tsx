@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CalendarDays, Hourglass } from "lucide-react";
+import { BodyHeader, BodyHeaderDescription, BodyHeaderTitle } from "@/components/body-header";
 import { alternates, getT } from "@/i18n/server";
 import { CHANGELOG } from "@/content/changelog";
 import { SITE_NAME } from "@/lib/site";
@@ -17,14 +18,14 @@ export default async function ChangelogPage() {
   const t = await getT();
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-4xl font-black uppercase">{t("What's new")}</h1>
-        <p className="font-medium">
-          {t.rich("{site} is a non-profit and still in pre-alpha. Here is what we've changed so far.", { site: <bdi>{SITE_NAME}</bdi> })}
-        </p>
-      </header>
+      <BodyHeader>
+        <BodyHeaderTitle>{t("What's new")}</BodyHeaderTitle>
+        <BodyHeaderDescription className="font-medium">
+          {t.rich("{site} is a non-profit and still in alpha. Here is what we've changed so far.", { site: <bdi>{SITE_NAME}</bdi> })}
+        </BodyHeaderDescription>
+      </BodyHeader>
       {CHANGELOG.length === 0 ? (
-        <p className="rounded-lg border-4 border-border bg-card p-5 font-bold text-card-foreground shadow">
+        <p className="rounded-lg border bg-card p-5 font-bold text-card-foreground shadow-sm">
           {t("Nothing to show yet. Check back soon.")}
         </p>
       ) : (
@@ -33,23 +34,23 @@ export default async function ChangelogPage() {
             <li key={`${release.date}-${i}`}>
               <article
                 aria-labelledby={`release-${i}`}
-                className="space-y-3 rounded-lg border-4 border-border bg-card p-5 text-card-foreground shadow sm:p-6"
+                className="space-y-3 rounded-lg border bg-card p-5 text-card-foreground shadow-sm sm:p-6"
               >
                 {release.date ? (
                   <time
                     dateTime={release.date}
-                    className="inline-flex items-center gap-1.5 rounded-md border-2 border-border bg-secondary px-2.5 py-1 text-sm font-black text-secondary-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-sm font-semibold text-secondary-foreground"
                   >
                     <CalendarDays aria-hidden className="size-4 shrink-0" />
                     {t.date(release.date, { year: "numeric", month: "long", day: "numeric" })}
                   </time>
                 ) : (
-                  <p className="inline-flex items-center gap-1.5 rounded-md border-2 border-border bg-primary px-2.5 py-1 text-sm font-black text-primary-foreground">
+                  <p className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-sm font-semibold text-primary-foreground">
                     <Hourglass aria-hidden className="size-4 shrink-0" />
                     {t("Coming soon")}
                   </p>
                 )}
-                <h2 id={`release-${i}`} className="text-2xl font-black">
+                <h2 id={`release-${i}`} className="text-2xl font-bold">
                   {t(release.heading)}
                 </h2>
                 <ul className="space-y-2">

@@ -9,7 +9,7 @@ import { FEEDBACK_ERRORS, FEEDBACK_MAX, FEEDBACK_TYPES, REPLY_MAX, type Feedback
 // Stores one piece of feedback for the signed-in user. A Server Action is a
 // public endpoint, so it re-reads the session and re-validates everything.
 // The account email is never read or stored here; a reply contact is only
-// what the person typed. Refuses while WRITES_ENABLED is false (the dialog
+// what the person typed. Refuses when WRITES_ENABLED is false (the dialog
 // shows the preview notice instead of calling it). Errors are English source
 // strings (msg in shared.ts) that the dialog translates.
 
@@ -47,8 +47,7 @@ export async function sendFeedback(input: {
   if (message.length > FEEDBACK_MAX) return { ok: false, error: FEEDBACK_ERRORS.tooLong, field: "message" };
 
   const supabase = await createClient();
-  // Column names follow the feedback table planned in supabase/08-feedback.sql;
-  // check them against that file before turning writes on.
+  // Columns: public.feedback in supabase/08-feedback.sql.
   const { error } = await supabase.from("feedback").insert({
     user_id: user.id,
     kind: type,
@@ -58,8 +57,8 @@ export async function sendFeedback(input: {
     user_agent: shortUserAgent((await headers()).get("user-agent")),
   });
   if (error) {
-    // A rate-limit trigger in the database would raise this; anything else is generic.
-    if (/rate|too many/i.test(error.message)) return { ok: false, error: FEEDBACK_ERRORS.tooMany };
+    // feedback_rate_limit (supabase/08) raises feedback_rate_limited; anything else is generic.
+    if (error.message?.includes("feedback_rate_limited")) return { ok: false, error: FEEDBACK_ERRORS.tooMany };
     return { ok: false, error: FEEDBACK_ERRORS.failed };
   }
   return { ok: true };

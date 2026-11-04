@@ -4,11 +4,6 @@ import { Illustration, type IllustrationProps } from "./frame";
 export function GearGenericIllustration(props: IllustrationProps) {
   return (
     <Illustration {...props}>
-      <polygon
-        points="36,60 56,42 146,42 146,108 126,126 36,126"
-        className="fill-foreground"
-        stroke="none"
-      />
       <rect x={30} y={54} width={90} height={66} className="fill-chart-2" />
       <polygon points="30,54 120,54 140,36 50,36" className="fill-chart-2" />
       <polygon points="120,54 140,36 140,102 120,120" className="fill-chart-2" />

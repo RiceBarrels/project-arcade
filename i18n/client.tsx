@@ -30,12 +30,12 @@ export function I18nProvider({
   );
 }
 
-/** const t = useT(); t("Browse"). */
+/** const t = useT(); t("Lending"). */
 export const useT = () => useContext(I18nContext);
 
 export const useLocale = (): Locale => useContext(I18nContext).locale;
 
-/** (p) => p with this page's locale in front: lp("/browse") -> "/zh/browse". */
+/** (p) => p with this page's locale in front: lp("/lending") -> "/zh/lending". */
 export function useLocalePath() {
   const locale = useLocale();
   return (p: string) => localePath(p, locale);

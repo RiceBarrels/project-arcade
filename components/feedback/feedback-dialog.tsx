@@ -34,8 +34,9 @@ import {
 
 // Send feedback dialog (docs/copy-en.md 19); a bottom sheet on phones like every
 // Dialog. Signed-in members only: FeedbackEntry links signed-out visitors to
-// /login instead of rendering this. Writes are off (WRITES_ENABLED), so a valid
-// submit shows the preview notice and nothing is stored. `error` and `done` hold
+// /login instead of rendering this. Sends through sendFeedback; with
+// WRITES_ENABLED off a valid submit shows the preview notice and nothing is
+// stored. `error` and `done` hold
 // English source strings (msg) and are translated when shown.
 // `children` is the trigger. Without one (the desktop account menu opens it
 // from a menu item), pass `open`/`onOpenChange`, and `returnFocus` for where
@@ -125,7 +126,7 @@ export function FeedbackDialog({
             <DialogHeader>
               <DialogTitle>{t("Send feedback")}</DialogTitle>
               <DialogDescription>
-                {t.rich("{site} is pre-alpha, so your notes really help. Tell us what's broken, confusing, or missing.", {
+                {t.rich("{site} is in alpha, so your notes really help. Tell us what's broken, confusing, or missing.", {
                   site: <bdi>{SITE_NAME}</bdi>,
                 })}
               </DialogDescription>
@@ -138,7 +139,7 @@ export function FeedbackDialog({
               className="flex flex-wrap gap-x-5 gap-y-1"
             >
               {FEEDBACK_TYPES.map((k) => (
-                <label key={k} className="flex min-h-11 cursor-pointer items-center gap-2 font-bold md:min-h-10">
+                <label key={k} className="flex cursor-pointer items-center gap-2 py-2 font-bold">
                   <RadioGroupItem value={k} /> {t(TYPE_LABEL[k])}
                 </label>
               ))}

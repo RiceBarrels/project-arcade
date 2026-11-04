@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import { BackBar } from "@/components/mobile/back-bar";
+import { BodyHeader, BodyHeaderDescription, BodyHeaderTitle } from "@/components/body-header";
+import { TopBar } from "@/components/mobile/top-bar";
 import { LOCALE_INFO, localePath } from "@/i18n/config";
 import { Link } from "@/i18n/link";
 import { getT } from "@/i18n/server";
@@ -84,9 +85,9 @@ function inline(text: string): ReactNode {
 }
 
 const BOX: Record<string, string> = {
-  draft: "rounded-lg border-4 border-border bg-destructive p-4 font-bold text-destructive-foreground",
-  summary: "rounded-lg border-2 border-border bg-accent p-4 font-medium text-accent-foreground shadow-xs",
-  note: "rounded-lg border-2 border-border bg-card p-4 font-medium shadow-xs",
+  draft: "rounded-lg bg-destructive p-4 font-bold text-destructive-foreground",
+  summary: "rounded-lg bg-accent p-4 font-medium text-accent-foreground shadow-xs",
+  note: "rounded-lg border bg-card p-4 font-medium shadow-xs",
 };
 
 function renderBlock(b: Block, key: number, inSection: boolean): ReactNode {
@@ -144,7 +145,7 @@ export async function LegalPage({ name, doc }: { name: LegalName; doc: LegalDoc 
     const s = section;
     content.push(
       <section key={content.length} className="space-y-2">
-        <h2 className="text-2xl font-black">{inline(s.title)}</h2>
+        <h2 className="text-2xl font-bold">{inline(s.title)}</h2>
         {s.body.map((b, j) => renderBlock(b, j, true))}
       </section>,
     );
@@ -162,9 +163,9 @@ export async function LegalPage({ name, doc }: { name: LegalName; doc: LegalDoc 
   const info = LOCALE_INFO[doc.locale];
   return (
     <article className="mx-auto max-w-3xl space-y-6">
-      <BackBar title={doc.title} />
+      <TopBar back />
       {t.locale !== "en" && (
-        <p role="note" className="rounded-lg border-2 border-border bg-secondary p-4 font-bold text-secondary-foreground shadow-xs">
+        <p role="note" className="rounded-lg bg-secondary p-4 font-bold text-secondary-foreground shadow-xs">
           {fallback
             ? t("This page isn't available in your language yet, so it's shown in English.")
             : t.rich("This is an unofficial translation. If it differs from the <link>English version</link>, the English version applies.", {
@@ -178,10 +179,10 @@ export async function LegalPage({ name, doc }: { name: LegalName; doc: LegalDoc 
       )}
       <div lang={fallback ? info.htmlLang : undefined} dir={fallback ? info.dir : undefined} className="space-y-6">
         {top.map((b, j) => renderBlock(b, j, false))}
-        <header className="space-y-2">
-          <h1 className="text-4xl font-black uppercase">{doc.title}</h1>
-          <p className="text-sm font-medium">{t("Last updated: {date}", { date: t.date(doc.updated) })}</p>
-        </header>
+        <BodyHeader>
+          <BodyHeaderTitle>{doc.title}</BodyHeaderTitle>
+          <BodyHeaderDescription className="text-sm font-medium">{t("Last updated: {date}", { date: t.date(doc.updated) })}</BodyHeaderDescription>
+        </BodyHeader>
         {content.map((c, j) => (
           <Fragment key={j}>{c}</Fragment>
         ))}

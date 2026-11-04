@@ -24,22 +24,55 @@ export const DELETED_LIST = [
   msg("Your place in any queues"),
   msg("Your pending and approved requests (they'll be closed automatically)"),
   msg("The text of messages you sent (replaced with \"[message removed]\")"),
+  msg("The notes you wrote when requesting items"),
 ];
 export const KEPT_HEADING = msg("What will be kept (no longer linked to you)");
 export const KEPT_LIST = [
-  msg("Borrowing records: item name, dates, damage price, damage notes and status"),
+  msg(
+    "Borrowing records: item name, dates, damage price, damage notes and status. If you still hold a borrowed item, the record stays open so the lender can close it, without your name.",
+  ),
   msg("Messages the other person sent in your conversations"),
   msg("Reports"),
 ];
 export const OPEN_LOANS_WARNING = msg(
   "You have items that are currently handed off. Finish those loans before deleting your account.",
 );
+/** Why deletion is blocked: the variant from the pre-check, or "any" when only the database said so. */
+export const OPEN_LOANS = {
+  lender: OPEN_LOANS_WARNING,
+  borrower: msg(
+    "You are borrowing an item that was handed off less than 30 days ago. Return it, or try again once 30 days have passed since the handoff.",
+  ),
+  any: msg(
+    "A loan is still in progress. Lenders can delete their account once their items are back. Borrowers can delete theirs 30 days after the handoff.",
+  ),
+};
+export type OpenLoansKind = keyof typeof OPEN_LOANS;
 // The word people type; not translated (the confirm label and hint name it literally).
 export const DELETE_CONFIRM_WORD = "DELETE";
 /** True when the typed word is DELETE. NFKC first, so full-width ＤＥＬＥＴＥ from a Japanese or Chinese keyboard counts. */
 export const isDeleteWord = (typed: unknown) => typeof typed === "string" && typed.normalize("NFKC") === DELETE_CONFIRM_WORD;
 export const DELETE_MISMATCH = msg("Type DELETE exactly as shown to continue.");
 export const DELETE_ERROR = msg("Couldn't delete your account. Please try again.");
+// A delete that stopped part-way, after prepare_account_deletion (pre-G SQL 20) ran:
+// it closed open requests and loans and took the listings down. Safe to try again.
+/** No photos removed; the user had listings. */
+export const DELETE_PREPARED_ERROR = msg(
+  "Your account wasn't deleted. Any open requests and loans were closed, and your listings are taken down. It's safe to try again.",
+);
+/** No photos removed; the user had no listings. */
+export const DELETE_PREPARED_NO_LISTINGS_ERROR = msg("Your account wasn't deleted. Any open requests and loans were closed. It's safe to try again.");
+/** Photos were removed too (that can't be undone). */
+export const DELETE_PREPARED_PHOTOS_ERROR = msg(
+  "Your account wasn't deleted. Any open requests and loans were closed, and your listings are taken down without their photos. It's safe to try again. To relist a listing, add photos to it first.",
+);
+// The older path (before that function exists) closes no loans: it only takes available listings down.
+/** Listings taken down, no photos removed. */
+export const DELETE_RETRY_ERROR = msg("Your account wasn't deleted yet. Your listings are taken down for now, so it's safe to try again.");
+/** Photos removed too. */
+export const DELETE_RETRY_PHOTOS_ERROR = msg(
+  "Your account wasn't deleted yet. Your listings are taken down and their photos were removed. It's safe to try again. To relist a listing, add photos to it first.",
+);
 
 export const LIMITS = { display_name: 60, city: 80, bio: 500 } as const;
 

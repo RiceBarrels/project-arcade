@@ -23,8 +23,8 @@ export default async function CheckEmailPage() {
         </>
       }
     >
-      <section className="space-y-3 rounded-lg border-4 border-border bg-card p-4 shadow sm:p-6">
-        <h2 className="text-xl font-black">{t("Didn't get it?")}</h2>
+      <section className="space-y-3 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
+        <h2 className="text-xl font-bold">{t("Didn't get it?")}</h2>
         <EmailOnlyForm
           kind="resend"
           button={t("Resend email")}

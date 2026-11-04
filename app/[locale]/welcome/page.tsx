@@ -14,8 +14,8 @@ export default async function WelcomePage() {
   return (
     <AuthShell title={t("Email verified")} intro={t("You're in. Start browsing, or list your first item.")}>
       <div className="flex flex-wrap gap-3">
-        <Button asChild size="lg"><Link href="/browse">{t("Browse the catalogue")}</Link></Button>
-        <Button asChild size="lg" variant="outline"><Link href="/list">{t("List your gear")}</Link></Button>
+        <Button asChild size="lg"><Link href="/">{t("Browse the catalogue")}</Link></Button>
+        <Button asChild size="lg" variant="outline"><Link href="/lending/new">{t("List your gear")}</Link></Button>
       </div>
     </AuthShell>
   );

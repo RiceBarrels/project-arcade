@@ -48,7 +48,7 @@ export async function getLocale(): Promise<Locale> {
 
 const translator = cache((locale: Locale) => createTranslator(locale, MESSAGES[locale]));
 
-/** Translator for this page's locale: const t = await getT(); t("Browse"). */
+/** Translator for this page's locale: const t = await getT(); t("Lending"). */
 export async function getT(): Promise<Translator> {
   return translator(await getLocale());
 }
@@ -72,7 +72,7 @@ export const getClientMessages = cache((locale: Locale): Messages => {
 
 /**
  * hreflang links for a page (every language plus x-default, which Google needs
- * as a complete set) and its canonical URL. `path` has no locale: "/browse".
+ * as a complete set) and its canonical URL. `path` has no locale: "/lending".
  */
 export async function alternates(path: string): Promise<Metadata["alternates"]> {
   const locale = await getLocale();

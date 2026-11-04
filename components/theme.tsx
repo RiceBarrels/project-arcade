@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useSyncExternalStore } from "react";
-import { Monitor, Moon, Sun, SunMoon } from "lucide-react";
+import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,8 +10,8 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { buttonVariants } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useT } from "@/i18n/client";
 import { msg } from "@/i18n/msg";
 import { applyTheme, keepThemeMeta, readThemePref, setThemePref, subscribeTheme, THEME_PREFS, type ThemePref } from "@/lib/theme";
@@ -25,12 +25,20 @@ const HINT: Record<ThemePref, string> = {
   dark: msg("Dark always uses the dark theme."),
 };
 const ICON = { system: Monitor, light: Sun, dark: Moon };
-/** Footer button order. */
-const NEXT: Record<ThemePref, ThemePref> = { system: "light", light: "dark", dark: "system" };
 
 /** The stored choice. Renders as "system" until hydrated (the server can't know it). */
 function useThemePref() {
   return useSyncExternalStore(subscribeTheme, readThemePref, () => "system" as const);
+}
+
+const noSubscribe = () => () => {};
+/**
+ * false in the server render and during hydration, true after. Until then the
+ * stored choice isn't known: show no choice rather than a wrong one (the CSS
+ * from <html data-theme-pref> covers what's visible).
+ */
+function useHydrated() {
+  return useSyncExternalStore(noSubscribe, () => true, () => false);
 }
 
 /**
@@ -66,39 +74,56 @@ function CurrentIcon({ className }: { className: string }) {
   );
 }
 
-const HEADER_FACE =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 border-border bg-background px-2.5 text-foreground shadow-xs transition-transform outline-none hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none focus-visible:ring-3 focus-visible:ring-ring/60 aria-expanded:translate-x-0.5 aria-expanded:translate-y-0.5 aria-expanded:shadow-none md:min-h-10 md:min-w-10";
+/**
+ * The current choice in words, for the Settings row and the footer menu.
+ * Shown by CSS from <html data-theme-pref> (like CurrentIcon), so it is right
+ * on the first paint; screen readers get the same words from the stored choice.
+ */
+export function CurrentThemeLabel({ className = "" }: { className?: string }) {
+  const t = useT();
+  const pref = useThemePref();
+  const hydrated = useHydrated();
+  return (
+    <span className={className}>
+      <span aria-hidden className="[[data-theme-pref=dark]_&]:hidden [[data-theme-pref=light]_&]:hidden">
+        {t(LABEL.system)}
+      </span>
+      <span aria-hidden className="hidden [[data-theme-pref=light]_&]:inline">
+        {t(LABEL.light)}
+      </span>
+      <span aria-hidden className="hidden [[data-theme-pref=dark]_&]:inline">
+        {t(LABEL.dark)}
+      </span>
+      {hydrated && <span className="sr-only">{t(LABEL[pref])}</span>}
+    </span>
+  );
+}
 
 /**
- * Desktop header: the button opens a small menu with the three choices
- * (docs/copy-en.md section 27). Picking one applies it and closes the menu;
- * Escape and clicking outside close it too.
+ * Footer entry, laid out like the footer language menu: the current choice,
+ * opening a menu with the three (docs/copy-en.md sections 24 and 27). Picking
+ * one applies it and closes the menu. The full choice is the Appearance page.
  */
 export function ThemeMenu() {
   const t = useT();
   const pref = useThemePref();
+  const hydrated = useHydrated();
   const id = useId();
-  const state = t("Theme: {theme}", { theme: t(LABEL[pref]) });
   return (
     <DropdownMenu modal={false}>
-      <TooltipProvider delayDuration={300}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <button type="button" aria-label={t("Change theme")} aria-describedby={`${id}-state`} className={HEADER_FACE}>
-                <CurrentIcon className="size-4" />
-              </button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={6} className="border-2 border-border text-sm font-bold">
-            {state}
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <span id={`${id}-state`} hidden>
-        {state}
-      </span>
-      <DropdownMenuContent align="end" sideOffset={8} aria-labelledby={`${id}-h`} className="w-72">
+      <DropdownMenuTrigger asChild>
+        {/* Named "Theme: {choice}" (the visible text is the choice). */}
+        <button
+          type="button"
+          aria-label={hydrated ? t("Theme: {theme}", { theme: t(LABEL[pref]) }) : t("Theme")}
+          className={buttonVariants({ variant: "ghost" })}
+        >
+          <CurrentIcon className="size-4" />
+          <CurrentThemeLabel />
+          <ChevronDown aria-hidden className="size-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={8} collisionPadding={8} aria-labelledby={`${id}-h`} className="w-72">
         <DropdownMenuLabel id={`${id}-h`}>{t("Theme")}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={pref} onValueChange={(v) => setThemePref(v as ThemePref)}>
           {THEME_PREFS.map((p) => {
@@ -113,10 +138,10 @@ export function ThemeMenu() {
               >
                 <Icon aria-hidden className="mt-0.5 size-4" />
                 <span className="min-w-0">
-                  <span id={`${id}-${p}-l`} className="block font-black">
+                  <span id={`${id}-${p}-l`} className="block font-semibold">
                     {t(LABEL[p])}
                   </span>
-                  <span id={`${id}-${p}-d`} className="mt-0.5 block font-medium">
+                  <span id={`${id}-${p}-d`} className="mt-0.5 block">
                     {t(HINT[p])}
                   </span>
                 </span>
@@ -129,81 +154,42 @@ export function ThemeMenu() {
   );
 }
 
-/** Footer icon button that steps System → Light → Dark. */
-export function ThemeToggle() {
+/**
+ * The Appearance page's list: the three choices as one radio group, applied
+ * at once (nothing reloads, so arrow keys may switch as they move), the
+ * current one marked with a check, like the Language page.
+ */
+export function ThemeChoices() {
   const t = useT();
   const pref = useThemePref();
-  const stateId = useId();
-  const state = t("Theme: {theme}", { theme: t(LABEL[pref]) });
-  return (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            aria-label={t("Change theme")}
-            aria-describedby={stateId}
-            onClick={() => setThemePref(NEXT[pref])}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/60 md:min-h-10 md:min-w-10"
-          >
-            <CurrentIcon className="size-4" />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={6} className="border-2 border-border text-sm font-bold">
-          {state}
-        </TooltipContent>
-      </Tooltip>
-      <span id={stateId} hidden>
-        {state}
-      </span>
-    </TooltipProvider>
-  );
-}
-
-/** Settings and the phone "Me" page: the three choices as one radio group. */
-export function AppearanceSettings({ className = "" }: { className?: string }) {
-  const t = useT();
-  const pref = useThemePref();
+  const hydrated = useHydrated();
   const id = useId();
+  // Nothing selected until the stored choice is known (a reload with Dark saved must not flash System).
+  const current = hydrated ? pref : "";
   return (
-    <section aria-labelledby={`${id}-h`} className={`rounded-lg border-4 border-border bg-card p-5 text-card-foreground shadow sm:p-6 ${className}`}>
-      <h2 id={`${id}-h`} className="flex items-center gap-2 text-2xl font-black">
-        <SunMoon aria-hidden className="size-6" /> {t("Appearance")}
-      </h2>
-      <p className="mt-1 mb-4 text-sm">{t("Choose how the site looks on this device.")}</p>
-      <RadioGroup
-        aria-label={t("Theme")}
-        value={pref}
-        onValueChange={(v) => setThemePref(v as ThemePref)}
-        className="gap-3 sm:grid-cols-3"
-      >
-        {THEME_PREFS.map((p) => {
-          const Icon = ICON[p];
-          return (
-            <label
-              key={p}
-              htmlFor={`${id}-${p}`}
-              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border-2 border-border bg-background p-3 text-foreground shadow-xs has-focus-visible:ring-3 has-focus-visible:ring-ring/60 has-[[data-state=checked]]:bg-secondary has-[[data-state=checked]]:text-secondary-foreground"
-            >
-              <RadioGroupItem
-                id={`${id}-${p}`}
-                value={p}
-                aria-labelledby={`${id}-${p}-l`}
-                aria-describedby={`${id}-${p}-d`}
-                className="mt-0.5 border-2 border-border"
-              />
-              <span className="min-w-0">
-                <span id={`${id}-${p}-l`} className="flex items-center gap-1.5 font-black">
-                  <Icon aria-hidden className="size-4 shrink-0" /> {t(LABEL[p])}
-                </span>
-                <span id={`${id}-${p}-d`} className="mt-0.5 block text-sm">
-                  {t(HINT[p])}
-                </span>
+    <RadioGroup aria-label={t("Theme")} value={current} onValueChange={(v) => setThemePref(v as ThemePref)} className="gap-3">
+      {THEME_PREFS.map((p) => {
+        const Icon = ICON[p];
+        return (
+          <label
+            key={p}
+            htmlFor={`${id}-${p}`}
+            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border bg-card px-4 py-3 text-card-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-[[data-state=checked]]:border-primary"
+          >
+            <RadioGroupItem id={`${id}-${p}`} value={p} aria-labelledby={`${id}-${p}-l`} aria-describedby={`${id}-${p}-d`} />
+            <Icon aria-hidden className="size-5 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span id={`${id}-${p}-l`} className="block text-lg font-semibold">
+                {t(LABEL[p])}
               </span>
-            </label>
-          );
-        })}
-      </RadioGroup>
-    </section>
+              <span id={`${id}-${p}-d`} className="block text-sm text-muted-foreground">
+                {t(HINT[p])}
+              </span>
+            </span>
+            {current === p && <Check aria-hidden className="size-5 shrink-0 text-primary" />}
+          </label>
+        );
+      })}
+    </RadioGroup>
   );
 }

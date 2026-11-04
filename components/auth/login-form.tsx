@@ -11,7 +11,7 @@ export function LoginForm({ next }: { next?: string }) {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(signIn, {});
   return (
-    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border-4 border-border bg-card p-4 shadow sm:p-6">
+    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
       <input type="hidden" name="locale" value={t.locale} />
       <input type="hidden" name="next" value={next ?? ""} />
       <TextField name="email" label={t("Email")} type="email" autoComplete="email" required />
@@ -19,7 +19,7 @@ export function LoginForm({ next }: { next?: string }) {
       <FormError message={state.error} />
       {state.fields?.unverified && (
         <p className="text-sm">
-          <Link href="/check-email" className="inline-flex min-h-11 md:min-h-10 items-center font-bold underline underline-offset-4">
+          <Link href="/check-email" className="inline-flex items-center font-bold underline underline-offset-4">
             {t("Resend verification email")}
           </Link>
         </p>
@@ -28,10 +28,10 @@ export function LoginForm({ next }: { next?: string }) {
         {pending ? t("Signing in…") : t("Sign in")}
       </Button>
       <div className="flex flex-wrap justify-between gap-2 text-sm font-bold">
-        <Link href="/forgot-password" className="inline-flex min-h-11 md:min-h-10 items-center underline underline-offset-4">
+        <Link href="/forgot-password" className="inline-flex items-center underline underline-offset-4">
           {t("Forgot your password?")}
         </Link>
-        <Link href="/signup" className="inline-flex min-h-11 md:min-h-10 items-center underline underline-offset-4">
+        <Link href="/signup" className="inline-flex items-center underline underline-offset-4">
           {t("New here? Create an account")}
         </Link>
       </div>

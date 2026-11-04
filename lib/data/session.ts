@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { DEFAULT_LOCALE, localeOfPath, localePath } from "@/i18n/config";
 import type { Profile } from "@/lib/domain";
 import { createClient } from "@/lib/supabase/server";
@@ -22,8 +23,16 @@ export interface CurrentUser {
  * The verified user (getClaims checks the JWT signature) plus their own
  * profile row, or null when signed out. Never returns the email address.
  * Deduplicated per request with React cache().
+ *
+ * Request time only (connection()): Supabase checks the session's expiry
+ * against the clock (Date.now() inside auth-js), and Cache Components refuses
+ * a clock read while prerendering, also in the cookie-aware prefetch shell that
+ * partialPrefetching renders. So everything that depends on who is signed in
+ * streams in at request time, and later clock reads in the data layer
+ * (getMyQueue, loanBlock) are request time too.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  await connection();
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const sub = data?.claims?.sub;
@@ -43,6 +52,18 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     return { id: sub, display_name: "Member", city: null, bio: null, over_18_confirmed: false, created_at: new Date(0).toISOString() };
   }
   return profile;
+});
+
+/**
+ * The verified user's id only (getClaims, no profile read), or null when
+ * signed out. For calls made many times a minute (app/api/geocode/route.ts).
+ */
+export const getCurrentUserId = cache(async (): Promise<string | null> => {
+  await connection();
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  return typeof sub === "string" ? sub : null;
 });
 
 /**

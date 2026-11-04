@@ -19,7 +19,6 @@ export function StepBorrowIllustration(props: IllustrationProps) {
       <rect x={58} y={88} width={28} height={14} rx={7} className="fill-chart-3" />
       <rect x={114} y={88} width={28} height={14} rx={7} className="fill-chart-1" />
 
-      <rect x={82} y={82} width={48} height={40} rx={3} className="fill-foreground" stroke="none" />
       <rect x={76} y={76} width={48} height={40} rx={3} className="fill-chart-2" />
       <rect x={94} y={76} width={12} height={40} className="fill-background" />
     </Illustration>

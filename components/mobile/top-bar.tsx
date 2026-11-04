@@ -1,0 +1,260 @@
+"use client";
+
+import { useId, useLayoutEffect, useRef } from "react";
+import { ArrowLeft, ListOrdered } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { canGoBackInApp, clearNavDirection, markStepBack, setNavDirection, visibleBackBar } from "@/components/mobile/nav-effects";
+import { useRouter, useT } from "@/i18n/client";
+import { Link } from "@/i18n/link";
+import { SITE_NAME, SITE_STAGE } from "@/lib/site";
+
+/**
+ * The phone top bar (hidden from md up), one bar for every page, like an
+ * app's navigation bar. No border; the same height and background on every
+ * page, so in page transitions only what is inside it moves (globals.css,
+ * Page transitions): the bar itself never moves or changes size.
+ *
+ * - Without `back` (the layout renders it): the site name at the start, and
+ *   on the home page only (it renders [data-home-top]) the green "My queue"
+ *   pill at the end (folded to its icon while Home's search is docked here,
+ *   components/catalogue/home-search.tsx). In the flow above the content area.
+ * - With `back` (a page renders it, for pages opened from a tab: item,
+ *   settings...): a round back button in the site name's place, and the
+ *   page's `title` if it has no BodyHeader (a BodyHeader docks its own title
+ *   here when it scrolls under the bar, components/body-header.tsx). Fixed,
+ *   with a same-height spacer in the flow; while it is on the page the layout
+ *   hides its own bar and the bottom tab bar (globals.css, [data-back-bar]).
+ *
+ * Back goes through history when the entry before this one is a page of this
+ * site (nav-effects.tsx tracks the depth), otherwise to `fallback`: the parent
+ * or "/", never off the site and never a Back press that does nothing.
+ * Pads itself under the status bar / notch when installed to the home screen.
+ */
+export function TopBar({
+  back = false,
+  fallback = "/",
+  title,
+  queueLabel,
+}: {
+  back?: boolean;
+  fallback?: string;
+  title?: string;
+  queueLabel?: string;
+}) {
+  const homeBar = useQueueFit(queueLabel);
+  if (!back) {
+    return (
+      <div ref={homeBar} data-mobile-top="" className="shrink-0 md:hidden">
+        <BarFrame>
+          {/* Makes way (rises and fades) when a BodyHeader title docks in its place (globals.css, Motion). */}
+          <Link href="/" data-bar-logo="" className="flex items-center self-stretch [view-transition-name:bar-logo]">
+            <span className="flex flex-col items-start leading-none">
+              <bdi className="text-lg font-bold whitespace-nowrap">{SITE_NAME}</bdi>
+              <span className="mt-1 text-xs text-muted-foreground">{SITE_STAGE}</span>
+            </span>
+          </Link>
+          {/* Home only: "My queue" as a green pill (the theme's accent), its icon at the start. It folds to
+              the icon while Home's search is docked in the bar (globals.css, Home search docking), and when
+              its label has no room beside the site name (useQueueFit); its name stays the visible label
+              either way. Before that is measured (the server's page) it may shrink, its label ending with an
+              ellipsis, but never below its 44px circle. */}
+          {queueLabel && (
+            <Button
+              asChild
+              data-bar-queue=""
+              className="ms-auto hidden min-w-11 shrink bg-accent text-accent-foreground hover:bg-accent/80 [view-transition-name:bar-queue] [body:has([data-home-top]:not([style*='display:_none']_*))_&]:inline-flex"
+            >
+              <Link href="/queue">
+                <ListOrdered aria-hidden data-icon="inline-start" />
+                <span data-bar-queue-label="">
+                  <span>{queueLabel}</span>
+                </span>
+              </Link>
+            </Button>
+          )}
+        </BarFrame>
+      </div>
+    );
+  }
+  return (
+    <div data-back-bar="" className="-mt-6 mb-4 h-(--top-bar-h) md:hidden">
+      <BarFrame className="fixed inset-x-0 top-0 z-40">
+        <BackButton fallback={fallback} />
+        {title && <BarTitle>{title}</BarTitle>}
+      </BarFrame>
+    </div>
+  );
+}
+
+/**
+ * "My queue" shows only its icon when the bar has no room for its label
+ * beside the site name (a long label at 320px: ja, vi, ru, zh-Hant), as when
+ * Home's search is docked (globals.css, Home search docking): measured here,
+ * data-queue-fold. Already in its state on the frame the pill first shows
+ * (data-queue-ready switches its motion on two frames later).
+ */
+function useQueueFit(label?: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const pill = ref.current?.querySelector<HTMLElement>("[data-bar-queue]");
+    const logo = ref.current?.querySelector<HTMLElement>("[data-bar-logo]");
+    const row = logo?.parentElement;
+    if (!pill || !logo || !row) return;
+    let ready = 0;
+    let shown = false;
+    const check = () => {
+      if (!pill.getClientRects().length) {
+        shown = false; // not Home
+        return;
+      }
+      // The pill with its label, as a still copy out of the flow: the bar's own may be folded or moving.
+      const copy = pill.cloneNode(true) as HTMLElement;
+      for (const el of [copy, ...copy.querySelectorAll<HTMLElement>("[data-bar-queue-label]")]) {
+        for (const name of ["data-bar-queue", "data-bar-queue-label", "data-queue-fold", "data-queue-ready"]) el.removeAttribute(name);
+      }
+      copy.inert = true;
+      Object.assign(copy.style, { position: "absolute", visibility: "hidden", display: "inline-flex", whiteSpace: "nowrap", viewTransitionName: "none" });
+      row.append(copy);
+      const full = copy.getBoundingClientRect().width;
+      copy.remove();
+      const cs = getComputedStyle(row);
+      const room = row.clientWidth - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd) - parseFloat(cs.columnGap);
+      if (!shown) {
+        // Just shown (first load, or back on Home): no motion into its state.
+        shown = true;
+        pill.removeAttribute("data-queue-ready");
+        cancelAnimationFrame(ready);
+        ready = requestAnimationFrame(() => (ready = requestAnimationFrame(() => pill.setAttribute("data-queue-ready", ""))));
+      }
+      pill.toggleAttribute("data-queue-fold", logo.getBoundingClientRect().width + full > room);
+    };
+    check();
+    // The row (screen width), the site name (its font arriving) and the pill (hidden -> shown).
+    const resize = new ResizeObserver(check);
+    for (const el of [row, logo, pill]) resize.observe(el);
+    return () => {
+      cancelAnimationFrame(ready);
+      resize.disconnect();
+    };
+  }, [label]);
+  return ref;
+}
+
+/**
+ * The bar's box: background, safe-area padding, and one row of the bar's
+ * height. Also used, without a background, by BodyHeader for what it docks,
+ * so docked items line up with the bar's own.
+ */
+export function BarFrame({
+  className = "",
+  transparent = false,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & { transparent?: boolean }) {
+  return (
+    <div
+      className={`pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] ${
+        transparent ? "pointer-events-none" : "bg-background [view-transition-name:top-bar]"
+      } ${className}`}
+      {...props}
+    >
+      <div className="flex h-14 items-center gap-3 px-4">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * A title in the bar. Its own view-transition name for each page (and a
+ * shared class for the CSS), so the old page's title leaves with the old page
+ * and the new one arrives with the new page, even when both have one. It runs
+ * in the page's direction. A title's own direction (dir="auto" for user text,
+ * an item or a person's name; never for a UI sentence) goes on the element
+ * that cuts it short, so text in the other direction loses its end, not its
+ * start: this element for a plain title, the inner button for a docked
+ * BodyHeader title (body-header.tsx).
+ */
+export function BarTitle({ children, className = "", ...props }: React.ComponentProps<"p">) {
+  const name = `bar-title-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <p
+      style={{ viewTransitionName: name }}
+      className={`min-w-0 flex-1 truncate font-semibold [view-transition-class:bar-item] ltr:text-left rtl:text-right ${className}`}
+      {...props}
+    >
+      {children}
+    </p>
+  );
+}
+
+function BackButton({ fallback }: { fallback: string }) {
+  const router = useRouter();
+  const t = useT();
+
+  function goBack() {
+    // A step of a step-by-step form (the listing form on phones: same-page
+    // history entries it pushed with { __paStep }): back one step, with no page
+    // slide; the form plays its own step slide for a Back from our button.
+    const state = window.history.state;
+    if (state?.__paStep != null) {
+      markStepBack();
+      window.history.back();
+      return;
+    }
+    // The form reloaded on a later step: it starts over on this entry, which keeps how many step entries
+    // sit below it (__paStepDepth). Those are stale, so Back passes them and the form's own entry, to the
+    // page before the form (F31).
+    // Accepted gap: this button is the only Back that knows. The browser's or the system's own Back on the
+    // restarted first step still lands on one of those old step entries.
+    const stale = typeof state?.__paStepDepth === "number" && state.__paStepDepth > 0 ? state.__paStepDepth : 0;
+    const back = () => (stale ? window.history.go(-(stale + 1)) : router.back());
+    if (!canGoBackInApp(stale)) {
+      setNavDirection("back");
+      router.push(fallback);
+      return;
+    }
+    // Next restores the previous page from its cache on history.back(), outside
+    // a React transition, so <ViewTransition> doesn't fire. Wrap it in a plain
+    // document view transition instead (globals.css: data-nav="back-root"; a
+    // short cross-fade under Reduce Motion).
+    const canAnimate =
+      typeof document.startViewTransition === "function" && window.matchMedia("(width < 48rem)").matches;
+    if (!canAnimate) {
+      back();
+      return;
+    }
+    const token = setNavDirection("back-root");
+    const leaving = visibleBackBar();
+    const vt = document.startViewTransition(
+      () =>
+        new Promise<void>((resolve) => {
+          // The new picture is taken when this resolves, so wait until the page
+          // we go back to is really on screen (this page's bar hidden or gone;
+          // a fixed delay after popstate is too short on a slow phone, and the
+          // tab page's bars would then just appear afterwards). Rendering is
+          // paused in here (no requestAnimationFrame), so poll with timers, and
+          // never hold the screen frozen for long.
+          const started = Date.now();
+          const check = () => {
+            if (visibleBackBar() !== leaving || Date.now() - started > 600) resolve();
+            else setTimeout(check, 16);
+          };
+          back();
+          setTimeout(check, 16);
+        }),
+    );
+    vt.finished.finally(() => clearNavDirection(token));
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="secondary"
+      size="icon"
+      onClick={goBack}
+      aria-label={t("Back")}
+      className="rounded-full [view-transition-name:bar-back]"
+    >
+      <ArrowLeft aria-hidden className="size-5 rtl:-scale-x-100" />
+    </Button>
+  );
+}

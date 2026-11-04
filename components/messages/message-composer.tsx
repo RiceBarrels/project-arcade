@@ -12,9 +12,10 @@ import { WRITES_ENABLED } from "@/lib/domain";
 import { createClient } from "@/lib/supabase/client";
 import { MESSAGE_MAX } from "./types";
 
-// Composer for one loan's thread. Writes are off (WRITES_ENABLED), so a valid
-// submit only shows the preview notice and keeps the text. With writes on it
-// inserts into public.messages (RLS: sender_id must be auth.uid(), loan open).
+// Composer for one loan's thread. It inserts into public.messages (RLS:
+// sender_id must be auth.uid(), loan approved or later). With WRITES_ENABLED
+// off (or on the sample thread) a valid submit only shows the preview notice
+// and keeps the text.
 // senderId is the session user rendered by the server; it is not trusted, since
 // the messages_insert policy rejects any sender_id other than auth.uid().
 export function MessageComposer({
@@ -67,7 +68,15 @@ export function MessageComposer({
         .insert({ loan_id: loanId, sender_id: senderId, body: text });
       setPending(false);
       if (insertError) {
-        setError(msg("Couldn't send your message. Please try again."));
+        // Limits from supabase/13: 30 messages an hour, 300 per conversation.
+        const m = insertError.message ?? "";
+        setError(
+          m.includes("message_rate_limited")
+            ? msg("You've sent a lot of messages in the last hour. Please wait a bit and try again.")
+            : m.includes("thread_full")
+              ? msg("This conversation has reached its message limit.")
+              : msg("Couldn't send your message. Please try again."),
+        );
         textareaRef.current?.focus();
         return;
       }
@@ -83,7 +92,7 @@ export function MessageComposer({
   const describedBy = [countId, error ? errorId : null].filter(Boolean).join(" ");
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-2 rounded-lg border-2 border-border bg-card p-3 text-card-foreground shadow-xs sm:p-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-2 rounded-lg border border-border bg-card p-3 text-card-foreground shadow-xs sm:p-4">
       <Label htmlFor={fieldId} className="sr-only">
         {t("Message")}
       </Label>
@@ -120,7 +129,7 @@ export function MessageComposer({
       {previewShown > 0 && (
         <FocusStatus
           key={previewShown}
-          className="rounded-lg border-2 border-border bg-secondary p-3 font-bold text-secondary-foreground"
+          className="rounded-lg border border-border bg-secondary p-3 font-bold text-secondary-foreground"
         >
           {t("Preview only: nothing was sent or saved yet.")}
         </FocusStatus>

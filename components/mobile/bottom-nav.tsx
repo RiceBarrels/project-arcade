@@ -1,18 +1,20 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { House, ListOrdered, Plus, Search, UserRound, type LucideIcon } from "lucide-react";
+import { cn } from "cn";
 import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/link";
 import { activeTab, TABS, type TabKey } from "@/lib/nav";
+import { TAB_ICONS } from "./tab-icons";
 
-const ICONS: Record<TabKey, LucideIcon> = {
-  home: House,
-  browse: Search,
-  list: Plus,
-  queue: ListOrdered,
-  me: UserRound,
-};
+/** A tab tapped whose page hasn't arrived by then (a navigation that never completed) stops showing as current. */
+const CHOICE_MS = 10_000;
+/** How long a tapped tab's icon is marked for its animation (longer than any of them: globals.css, Bottom nav). */
+const POP_MS = 600;
+
+/** The current tab's icon colour: the accessible primary (3:1 on the secondary pill; plain primary is 2:1). */
+const CURRENT_ICON = "text-primary-strong";
 
 /** Phone-only tab bar (hidden from md up). Rendered in the layout so it is in the static shell. */
 export function BottomNav() {
@@ -21,48 +23,116 @@ export function BottomNav() {
 
 /**
  * The bar itself, like a native app's tab bar: fixed to the bottom of the
- * screen, five equal cells, the current tab shown as a raised yellow block,
- * and every cell pressing in when tapped. Also used as the Suspense fallback
- * (no active tab) and on the 404 page. Height is fixed (h-16 + 2px border +
- * home indicator) and mirrored by --bottom-nav-h in globals.css.
+ * screen, four equal cells. The current tab sits on a pill in the secondary
+ * colour, its label in the pill's own text colour; the other tabs are muted.
+ * The pill is one piece that slides to the tab chosen (globals.css, Bottom
+ * nav), the moment it is tapped: the tab shows as current at once, and the
+ * page follows when it has loaded. A cell pressed shows the pill's shape in
+ * the muted colour, and presses in (press in globals.css); its icon plays
+ * its own short animation (tab-icons.tsx), once per tap: never on load, and
+ * not again when the bar comes back after a page without it. Also used as the
+ * Suspense fallback (no current tab, no pill) and on the 404 page. Height is
+ * fixed (h-16 + 1px border + home indicator) and mirrored by --bottom-nav-h
+ * in globals.css. Not shown on pages whose TopBar has a back button
+ * (globals.css), which take its place.
  */
 export function BottomNavBar({ active }: { active: TabKey | null }) {
   const t = useT();
+  // The tab just tapped, shown as current until the page changes. Any change
+  // of the current tab ends it (the tapped page arrived, or Back, a swipe or
+  // a link went elsewhere), so an old choice never comes back; a navigation
+  // that never completes gives up after CHOICE_MS.
+  const [chosen, setChosen] = useState<{ key: TabKey } | null>(null);
+  const [seen, setSeen] = useState(active);
+  if (seen !== active) {
+    setSeen(active);
+    setChosen(null);
+  }
+  const shown = chosen?.key ?? active;
+  const choiceTimer = useRef(0);
+  const index = TABS.findIndex((tab) => tab.key === shown);
+  // Tabs whose icon is playing its animation: marked on a tap, unmarked after
+  // POP_MS (each on its own timer, so a quick second tap elsewhere cuts nothing).
+  const [popping, setPopping] = useState<ReadonlySet<TabKey>>(() => new Set());
+  const timers = useRef(new Map<TabKey, number>());
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      pending.forEach((id) => window.clearTimeout(id));
+      window.clearTimeout(choiceTimer.current);
+    };
+  }, []);
+  const pop = (key: TabKey) => {
+    window.clearTimeout(timers.current.get(key));
+    setPopping((prev) => new Set(prev).add(key));
+    timers.current.set(
+      key,
+      window.setTimeout(() => {
+        timers.current.delete(key);
+        setPopping((prev) => {
+          const next = new Set(prev);
+          next.delete(key);
+          return next;
+        });
+      }, POP_MS),
+    );
+  };
   return (
     <nav
       aria-label={t("Main")}
       data-bottom-nav=""
-      className="fixed inset-x-0 bottom-0 z-50 border-t-2 border-border bg-background pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] [view-transition-name:bottom-nav] md:hidden in-data-[keyboard=open]:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] [view-transition-name:bottom-nav] md:hidden in-data-[keyboard=open]:hidden"
     >
-      <ul className="grid h-16 grid-cols-5">
-        {TABS.map((tab) => {
-          const Icon = ICONS[tab.key];
-          const current = tab.key === active;
-          const list = tab.key === "list";
-          return (
-            <li key={tab.key} className="min-w-0">
-              <Link
-                href={tab.href}
-                aria-current={current ? "page" : undefined}
-                className="group flex h-full items-center justify-center px-1 outline-none"
-              >
-                <span
-                  className={`flex w-full max-w-16 flex-col items-center gap-1 rounded-lg border-2 py-1.5 font-mono text-[11px] leading-none font-bold transition-transform duration-75 group-focus-visible:ring-3 group-focus-visible:ring-ring/60 group-active:translate-x-0.5 group-active:translate-y-0.5 group-active:shadow-none motion-reduce:transition-none ${
-                    current
-                      ? "border-border bg-secondary text-secondary-foreground shadow-[3px_3px_0_0_var(--border)]"
-                      : list
-                        ? "border-border bg-primary text-primary-foreground shadow-[3px_3px_0_0_var(--border)]"
-                        : "border-transparent text-muted-foreground"
-                  }`}
+      <div className="relative h-16">
+        {/* The pill: one cell wide, moved a whole cell per tab (start to end, so it mirrors right to left). */}
+        {index >= 0 && (
+          <span
+            aria-hidden
+            data-slot="tab-pill"
+            style={{ "--tab": index } as React.CSSProperties}
+            className="pointer-events-none absolute inset-y-0 start-0 flex w-1/4 translate-x-[calc(var(--tab)*100%)] justify-center p-1.5 rtl:-translate-x-[calc(var(--tab)*100%)]"
+          >
+            <span className="size-full max-w-20 rounded-full bg-secondary" />
+          </span>
+        )}
+        <ul className="relative grid h-full grid-cols-4">
+          {TABS.map((tab) => {
+            const Icon = TAB_ICONS[tab.key];
+            const on = tab.key === shown;
+            return (
+              <li key={tab.key} className="min-w-0">
+                <Link
+                  href={tab.href}
+                  aria-current={tab.key === active ? "page" : undefined}
+                  onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    const choice = { key: tab.key };
+                    setChosen(choice);
+                    window.clearTimeout(choiceTimer.current);
+                    choiceTimer.current = window.setTimeout(() => setChosen((c) => (c === choice ? null : c)), CHOICE_MS);
+                    pop(tab.key);
+                  }}
+                  className="group press flex h-full items-center justify-center p-1.5 outline-none"
                 >
-                  <Icon aria-hidden className="size-5" strokeWidth={current || list ? 3 : 2} />
-                  {t(tab.label)}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                  {/* The pill's shape: pressed (muted, with full-contrast text: muted text on it is 4.28:1) and
+                      focused (ring). On the pill, the label takes the pill's own text colour (secondary-foreground). */}
+                  <span
+                    className={cn(
+                      "flex size-full max-w-20 flex-col items-center justify-center gap-1 rounded-full text-xs leading-none transition-colors group-focus-visible:inset-ring-2 group-focus-visible:inset-ring-ring",
+                      on ? "font-semibold text-secondary-foreground" : "font-medium text-muted-foreground group-active:bg-muted group-active:text-foreground group-data-pressed:bg-muted group-data-pressed:text-foreground",
+                    )}
+                  >
+                    <Icon on={on} pop={popping.has(tab.key)} className={cn("transition-colors", on && CURRENT_ICON)} />
+                    {/* A long label (tl "Pagpapahiram") ends with an ellipsis inside its pill, not past it; the
+                        whole word stays its name for screen readers (F36). */}
+                    <span className="max-w-full truncate px-1">{t(tab.label)}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       <div aria-hidden className="h-[env(safe-area-inset-bottom,0px)]" />
     </nav>
   );

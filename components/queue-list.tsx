@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { requestItem, updateQueueEntry, type ActionResult } from "@/components/borrowing/actions";
+import { DAMAGE_PRICE_CHANGED, QUEUE_ERROR } from "@/components/borrowing/shared";
 import { Clock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CheckField } from "@/components/check-field";
 import { CategoryArtwork, EmptyQueueIllustration } from "@/components/illustrations";
-import { useT } from "@/i18n/client";
+import { useRouter, useT } from "@/i18n/client";
 import type { Translator } from "@/i18n/core";
 import { Link } from "@/i18n/link";
 import {
@@ -24,45 +26,88 @@ export interface QueueRow {
   position: number | null; // 1-based place in the item's line
   lineLength: number;
   msLeft: number | null; // offer window remaining (status "offered" only)
+  claimed: boolean; // offer claimed: the loan request is with the lender
 }
 
 // Queue order is per item, first come first served (queue_entries.created_at),
-// so there's no manual reordering. Writes are off (WRITES_ENABLED): claim, pass,
-// leave and dismiss show a preview notice and leave the row in place.
+// so there's no manual reordering. Claim sends the loan request (requestItem);
+// pass and leave cancel the entry, dismiss deletes an expired one
+// (updateQueueEntry). With WRITES_ENABLED off they show a preview notice and
+// leave the row in place.
 export function QueueList({ initial }: { initial: QueueRow[] }) {
   const t = useT();
+  const router = useRouter();
   const [rows, setRows] = useState(initial);
+  // Fresh rows from the server (router.refresh(), a new offer) replace the local ones.
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial) {
+    setSeen(initial);
+    setRows(initial);
+  }
   const [notice, setNotice] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [pending, startTransition] = useTransition();
 
-  // The row (and the button that was pressed) disappears, so announce through an
-  // always-mounted live region and park focus on the list heading.
-  const drop = (id: string, message: string) => {
-    if (WRITES_ENABLED) {
-      setRows((r) => r.filter((x) => x.entryId !== id));
-      setNotice(message);
-    } else {
+  // The row (or the button that was pressed) changes or disappears, so announce
+  // through an always-mounted live region and park focus on the list heading.
+  const act = (run: () => Promise<ActionResult>, onDone: () => void, message: string) => {
+    if (pending) return;
+    if (!WRITES_ENABLED) {
       setNotice(t("Preview only: nothing was sent or saved yet."));
+      headingRef.current?.focus();
+      return;
     }
-    headingRef.current?.focus();
+    startTransition(async () => {
+      const res = await run().catch(() => ({ ok: false as const, error: QUEUE_ERROR }));
+      if (res.ok) {
+        onDone();
+        setNotice(message);
+      } else {
+        setNotice(t(res.error));
+        // The owner changed the damage price: load the new one (the offer card asks again).
+        if (res.error === DAMAGE_PRICE_CHANGED) router.refresh();
+      }
+      headingRef.current?.focus();
+    });
   };
+  const drop = (id: string, action: "pass" | "leave" | "dismiss", message: string) =>
+    act(() => updateQueueEntry(id, action, t.locale), () => setRows((r) => r.filter((x) => x.entryId !== id)), message);
+  const claim = (row: QueueRow, message: string) =>
+    act(
+      () =>
+        requestItem(
+          {
+            itemId: row.item.id,
+            mode: "request",
+            ackDamage: true,
+            ackSafety: true,
+            adult: true,
+            // The damage price the offer card showed: refused if the owner has changed it since.
+            damagePrice: Number(row.item.damage_price),
+            damageWaived: row.item.damage_waived,
+          },
+          t.locale,
+        ),
+      () => setRows((r) => r.map((x) => (x.entryId === row.entryId ? { ...x, claimed: true } : x))),
+      message,
+    );
 
   return (
     <div className="space-y-4">
-      <h2 ref={headingRef} tabIndex={-1} className="text-xl font-black outline-none">
+      <h2 ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
         {t.plural(rows.length, "{count} item in your queue", "{count} items in your queue")}
       </h2>
-      <p role="status" aria-live="polite" className={notice ? "rounded-lg border-2 border-border bg-secondary p-3 font-bold text-secondary-foreground" : "sr-only"}>
+      <p role="status" aria-live="polite" className={notice ? "rounded-lg border border-border bg-secondary p-3 font-bold text-secondary-foreground" : "sr-only"}>
         {notice}
       </p>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-lg border-2 border-dashed border-border bg-muted p-6 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-border bg-muted p-6 text-center">
           <EmptyQueueIllustration className="h-auto w-full max-w-64" />
           <p className="font-bold">
             {t.rich("Your queue is empty. <link>Go find something good.</link>", {
               link: (c) => (
-                <Link href="/browse" className="inline-flex min-h-11 md:min-h-10 items-center underline underline-offset-4">
+                <Link href="/" className="inline-flex items-center underline underline-offset-4">
                   {c}
                 </Link>
               ),
@@ -73,18 +118,27 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
         <ol className="space-y-4">
           {rows.map((row) => (
             <li key={row.entryId}>
-              {row.status === "offered" && row.msLeft !== null && row.msLeft > 0 ? (
+              {row.claimed ? (
+                <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-secondary p-4 text-secondary-foreground shadow-sm">
+                  <Thumb item={row.item} />
+                  <p className="min-w-0 flex-1 font-bold">
+                    {t("Claimed: {title}. The lender will be in touch about the handoff.", { title: row.item.title })}
+                  </p>
+                </div>
+              ) : row.status === "offered" && row.msLeft !== null && row.msLeft > 0 ? (
                 <OfferCard
+                  // A new damage price remounts the card, so its confirmations start unticked again.
+                  key={`${row.item.damage_price}|${row.item.damage_waived}`}
                   row={row}
                   onClaim={() =>
-                    drop(row.entryId, t("Claimed: {title}. The lender will be in touch about the handoff.", { title: row.item.title }))
+                    claim(row, t("Claimed: {title}. The lender will be in touch about the handoff.", { title: row.item.title }))
                   }
                   onPass={() =>
-                    drop(row.entryId, t("You passed on {title}. It moves to the next person in line.", { title: row.item.title }))
+                    drop(row.entryId, "pass", t("You passed on {title}. It moves to the next person in line.", { title: row.item.title }))
                   }
                 />
               ) : row.status === "expired" || row.status === "offered" ? (
-                <div className="flex flex-wrap items-center gap-4 rounded-lg border-2 border-dashed border-border bg-muted p-4">
+                <div className="flex flex-wrap items-center gap-4 rounded-lg border border-dashed border-border bg-muted p-4">
                   <Thumb item={row.item} />
                   <div className="min-w-0 flex-1">
                     <ItemLink item={row.item} />
@@ -100,21 +154,25 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
                       size="icon"
                       variant="outline"
                       aria-label={t("Dismiss {title}", { title: row.item.title })}
-                      onClick={() => drop(row.entryId, t("Dismissed {title}.", { title: row.item.title }))}
+                      // Offers aren't expired by a schedule yet (expire_stale_offers is run by
+                      // hand), so a lapsed offer may still be "offered": passing clears it.
+                      onClick={() =>
+                        drop(row.entryId, row.status === "offered" ? "pass" : "dismiss", t("Dismissed {title}.", { title: row.item.title }))
+                      }
                     >
                       <X />
                     </Button>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-4 rounded-lg border-2 border-border bg-card p-4 shadow">
+                <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-card p-4 shadow-sm">
                   {row.position !== null ? (
                     <div className="text-center" aria-label={t("Number {position} of {total} in line", { position: row.position, total: row.lineLength })}>
-                      <div className="text-3xl font-black leading-none" aria-hidden>#{row.position}</div>
-                      <div className="text-xs font-bold uppercase" aria-hidden>{t("of {total}", { total: row.lineLength })}</div>
+                      <div className="text-3xl font-bold leading-none" aria-hidden>#{row.position}</div>
+                      <div className="text-xs font-bold" aria-hidden>{t("of {total}", { total: row.lineLength })}</div>
                     </div>
                   ) : (
-                    <div className="text-center text-sm font-black uppercase">{t("In line")}</div>
+                    <div className="text-center text-sm font-bold">{t("In line")}</div>
                   )}
                   <Thumb item={row.item} />
                   <div className="min-w-0 flex-1">
@@ -125,7 +183,7 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
                     size="icon"
                     variant="outline"
                     aria-label={t("Leave the queue for {title}", { title: row.item.title })}
-                    onClick={() => drop(row.entryId, t("You left the queue for {title}.", { title: row.item.title }))}
+                    onClick={() => drop(row.entryId, "leave", t("You left the queue for {title}.", { title: row.item.title }))}
                   >
                     <X />
                   </Button>
@@ -167,12 +225,12 @@ function waitingText(row: QueueRow, t: Translator) {
 }
 
 function Thumb({ item }: { item: Item }) {
-  return <CategoryArtwork slug={item.category} className="size-16 shrink-0 rounded-lg border-2 border-border p-1" />;
+  return <CategoryArtwork slug={item.category} className="size-16 shrink-0 rounded-lg border border-border p-1" />;
 }
 
 function ItemLink({ item }: { item: Item }) {
   return (
-    <Link href={`/item/${item.id}`} className="inline-flex min-h-11 md:min-h-10 items-center font-black underline-offset-4 hover:underline">
+    <Link href={`/item/${item.id}`} className="inline-flex items-center font-bold underline-offset-4 hover:underline">
       <bdi>{item.title}</bdi>
     </Link>
   );
@@ -199,14 +257,14 @@ function OfferCard({ row, onClaim, onPass }: { row: QueueRow; onClaim: () => voi
   const prefix = `ack-${row.entryId}`;
 
   return (
-    <div className={`space-y-3 rounded-lg border-4 border-border p-4 shadow ${lastCall ? "bg-destructive text-destructive-foreground" : "bg-accent text-accent-foreground"}`}>
-      <p className="flex items-center gap-2 text-sm font-black uppercase">
+    <div className={`space-y-3 rounded-lg border border-border p-4 shadow-sm ${lastCall ? "bg-destructive text-destructive-foreground" : "bg-accent text-accent-foreground"}`}>
+      <p className="flex items-center gap-2 text-sm font-bold">
         <Clock className="size-4" aria-hidden /> {t("You're up next! #1 of {total}", { total: row.lineLength })}
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <Thumb item={row.item} />
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-xl font-black">
+          <p className="text-xl font-bold">
             {t("Your turn: {title}.", { title: row.item.title })}{" "}
             {lastCall
               ? t("Last call: {left} left to respond.", { left })
@@ -219,7 +277,7 @@ function OfferCard({ row, onClaim, onPass }: { row: QueueRow; onClaim: () => voi
       {confirming ? (
         <form
           noValidate
-          className="space-y-3 rounded-lg border-2 border-border bg-background p-4 text-foreground"
+          className="space-y-3 rounded-lg border border-border bg-background p-4 text-foreground"
           onSubmit={(e) => {
             e.preventDefault();
             setTried(true);
@@ -263,9 +321,9 @@ function OfferCard({ row, onClaim, onPass }: { row: QueueRow; onClaim: () => voi
         </form>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setConfirming(true)} className="bg-background text-foreground">{t("Claim it")}</Button>
+          <Button variant="outline" onClick={() => setConfirming(true)}>{t("Claim it")}</Button>
           <Button variant="outline" onClick={onPass}>{t("Pass for now")}</Button>
-          <Button asChild variant="link" className={lastCall ? "text-destructive-foreground" : "text-accent-foreground"}>
+          <Button asChild variant="ghost">
             <Link href={`/item/${row.item.id}`}>{t("View item")}</Link>
           </Button>
         </div>

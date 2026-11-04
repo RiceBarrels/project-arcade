@@ -18,7 +18,7 @@ async function LoginBody({ searchParams }: { searchParams: PageProps<"/[locale]/
   return (
     <>
       {one(sp.signed_out) && (
-        <p role="status" className="rounded-lg border-2 border-border bg-secondary p-3 font-bold text-secondary-foreground">
+        <p role="status" className="rounded-lg bg-secondary p-3 font-bold text-secondary-foreground">
           {t("You're signed out. See you next time.")}
         </p>
       )}

@@ -1,40 +1,35 @@
-import { Be_Vietnam_Pro, DM_Sans, Inter, Noto_Sans_Arabic, Space_Mono } from "next/font/google";
+import { Quicksand, Rubik } from "next/font/google";
 
-// Fonts. DM Sans and Space Mono (Latin) are preloaded on every page. The
-// others are never preloaded: each is only named in its own language's font
-// stack (globals.css, html[lang=...]), so the browser downloads it only on
-// those pages, and only the scripts it covers. Chinese and Korean use the
-// system's CJK fonts (far too large to self-host). All variable classes go on
-// <html> everywhere so every stack is always valid CSS.
-//
-// The Arabic and Cyrillic fonts come first in their stacks: DM Sans's own
-// fallback face (local Arial, for glyphs DM Sans lacks) has Arabic and
-// Cyrillic and would otherwise win. Their files only cover their own script
-// (unicode-range), so Latin text still falls through to DM Sans / Space Mono.
-// They get no fallback face of their own, which would cover Latin text too.
+// The theme's font (app/globals.css, tweakcn): Quicksand, self-hosted by
+// next/font and preloaded on every page. It covers Latin and Vietnamese only,
+// and stays first in every language's stack (globals.css, "Languages").
+// After it, per language (docs/font-sources.md):
+// - Arabic and Russian: Rubik (its Arabic and Cyrillic only), here. Not
+//   preloaded: the browser fetches it only for text in those scripts, so only
+//   on those languages' pages.
+// - Chinese, Japanese and Korean: our own subsets in public/fonts, each in its
+//   own stylesheet that only that language's pages link (lib/font-faces.ts,
+//   app/[locale]/layout.tsx), split by unicode-range so a page fetches only the
+//   parts its text needs.
+// No metric-adjusted fallback face: that face is local Arial, which has Arabic
+// and Cyrillic and would win over the stack for them. Mono and serif are the
+// theme's system stacks (no download).
 
-export const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
-export const spaceMono = Space_Mono({ variable: "--font-space-mono", subsets: ["latin"], weight: ["400", "700"] });
-
-const beVietnam = Be_Vietnam_Pro({
-  variable: "--font-be-vietnam",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "700", "900"],
-  preload: false,
-});
-const notoArabic = Noto_Sans_Arabic({
-  variable: "--font-noto-arabic",
-  subsets: ["arabic"],
-  preload: false,
+const quicksand = Quicksand({
+  variable: "--font-quicksand",
+  subsets: ["latin", "latin-ext", "vietnamese"],
   adjustFontFallback: false,
   fallback: [],
 });
-const interCyrillic = Inter({
-  variable: "--font-cyrillic",
-  subsets: ["cyrillic"],
+
+const rubik = Rubik({
+  variable: "--font-rubik",
+  subsets: ["arabic", "cyrillic", "cyrillic-ext"],
+  weight: "variable",
+  display: "swap",
   preload: false,
   adjustFontFallback: false,
   fallback: [],
 });
 
-export const fontVariables = [dmSans, spaceMono, beVietnam, notoArabic, interCyrillic].map((f) => f.variable).join(" ");
+export const fontVariables = `${quicksand.variable} ${rubik.variable}`;

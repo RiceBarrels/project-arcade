@@ -5,9 +5,10 @@
 export const msg = <S extends string>(source: S): S => source;
 
 /**
- * Same English, different job: msgCtx("how it works step", "Browse") gives the
- * key "how it works step::Browse", which translators can word differently from
- * the plain "Browse" tab. Shown in English as "Browse".
+ * Same English, different job: msgCtx("browse view tab", "List") gives the
+ * key "browse view tab::List" (a noun: the List / Map switch), which
+ * translators can word differently from "body header short::List" (a verb).
+ * Shown in English as "List".
  */
 export const CONTEXT_SEPARATOR = "::";
 export const msgCtx = (context: string, source: string) => `${context}${CONTEXT_SEPARATOR}${source}`;

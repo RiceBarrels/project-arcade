@@ -5,11 +5,6 @@ export function CampingIllustration(props: IllustrationProps) {
   return (
     <Illustration {...props}>
       <line x1={14} y1={128} x2={186} y2={128} />
-      <path
-        d="M79 44 L28 134 L130 134 Z M160 34 L142 70 L178 70 Z M160 52 L138 96 L182 96 Z M160 72 L134 120 L186 120 Z M154 116 H166 V134 H154 Z"
-        className="fill-foreground"
-        stroke="none"
-      />
       <path d="M73 38 L22 128 L124 128 Z" className="fill-chart-1" />
       <path d="M73 52 L58 128 L88 128 Z" className="fill-background" />
       <path d="M73 52 L88 128 L102 104 Z" className="fill-chart-2" />

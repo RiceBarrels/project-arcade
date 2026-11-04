@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCategory, isUuid, type Item, type ItemWithQueue, type Profile, type ProfileStats } from "@/lib/domain";
 import { createPublicClient } from "@/lib/supabase/server";
+import { ITEM_COLUMNS, normaliseItem, type ItemRow } from "./item-rows";
 
 // Public catalogue reads. They run as the anon role (no cookies), so they can
 // live in "use cache" and prerender into the static shell. RLS only returns
@@ -9,25 +10,37 @@ import { createPublicClient } from "@/lib/supabase/server";
 // Tags: "items", "item:<id>", "profiles", "profile:<id>" for updateTag() once
 // writes are enabled.
 
-const ITEM_COLUMNS =
-  "id, owner_id, title, category, safety_ack, description, condition, is_free, fee_amount, fee_period, damage_price, damage_waived, currency, city, photos, status, created_at";
 const PROFILE_COLUMNS = "id, display_name, city, bio, avatar_url, over_18_confirmed, created_at";
 
-/** PostgREST returns numeric columns as numbers or strings depending on size; normalise. */
-function normaliseItem(row: Item): Item {
-  return {
-    ...row,
-    fee_amount: row.fee_amount == null ? null : Number(row.fee_amount),
-    damage_price: Number(row.damage_price),
-    photos: row.photos ?? [],
-  };
-}
+/** The function isn't in the database yet (supabase/19 not applied): fall back to the older path. */
+const missingFunction = (error: { code?: string } | null) => error?.code === "PGRST202" || error?.code === "42883";
 
+/** item_queue_lengths (supabase/19) takes at most 200 ids per call. */
+const QUEUE_BATCH = 200;
+
+/** Ready with search words: the matching available items read, newest first (map_points' cap, lib/data/browse.ts). */
+const READY_SEARCH_READ = 1000;
+
+/**
+ * Queue lengths for a list of items: one item_queue_lengths call per 200
+ * items (supabase/19; unknown ids count 0, rows come in no particular order).
+ * Before 19 is applied, one item_queue_length call per item, as before.
+ */
 async function withQueueLengths(items: Item[]): Promise<ItemWithQueue[]> {
-  // One RPC per item; fine for v1 volumes. A batched function is on the
-  // database session's list.
-  const lengths = await Promise.all(items.map((i) => queueLength(i.id)));
-  return items.map((i, n) => ({ ...i, queue_length: lengths[n] }));
+  if (items.length === 0) return [];
+  const supabase = createPublicClient();
+  const lengths = new Map<string, number>();
+  for (let i = 0; i < items.length; i += QUEUE_BATCH) {
+    const ids = items.slice(i, i + QUEUE_BATCH).map((it) => it.id);
+    const { data, error } = await supabase.rpc("item_queue_lengths", { p_items: ids });
+    if (missingFunction(error)) {
+      const each = await Promise.all(items.map((it) => queueLength(it.id)));
+      return items.map((it, n) => ({ ...it, queue_length: each[n] }));
+    }
+    if (error) throw error;
+    for (const row of (data ?? []) as { item_id: string; queue_length: number }[]) lengths.set(row.item_id, Number(row.queue_length) || 0);
+  }
+  return items.map((it) => ({ ...it, queue_length: lengths.get(it.id) ?? 0 }));
 }
 
 export async function queueLength(itemId: string): Promise<number> {
@@ -52,23 +65,83 @@ function ilikePattern(q: string) {
   return `"*${like.replace(/["\\]/g, (c) => `\\${c}`)}*"`;
 }
 
-export async function listItems(opts: { category?: string; q?: string; limit?: number } = {}): Promise<ItemWithQueue[]> {
+/**
+ * Newest first. Quick filters (the chips, /?free=1 and ?ready=1):
+ * `free` = free to borrow; `ready` = "Ready to borrow" as the badge says it,
+ * available with nobody in line. The database picks the ready items
+ * (ready_item_ids, supabase/19: it can see the queue, which RLS hides from
+ * this public read), in its order and before its limit; their rows are then
+ * read here as usual. Before 19 is applied: newest available items, three
+ * times the limit, filtered by their queue lengths.
+ */
+export async function listItems(
+  opts: { category?: string; q?: string; free?: boolean; ready?: boolean; limit?: number } = {},
+): Promise<ItemWithQueue[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("items");
   const supabase = createPublicClient();
+  const limit = opts.limit ?? 60;
+  const category = opts.category && getCategory(opts.category) ? opts.category : undefined;
+  const pattern = opts.q ? ilikePattern(opts.q) : null;
+
+  // Ready alone: the database's own list (in its order, before its limit). Ready with search words
+  // goes the general way below, so the words match first and the newest ready matches are kept,
+  // as the map does it (map_points); ready_item_ids returns at most 120 ids, too few to match in.
+  if (opts.ready && !pattern) {
+    const { data: ready, error: readyError } = await supabase.rpc("ready_item_ids", {
+      p_limit: limit,
+      p_category: category ?? null,
+      p_free: opts.free === true,
+    });
+    if (!missingFunction(readyError)) {
+      if (readyError) throw readyError;
+      const ids = ((ready ?? []) as { id: string }[]).map((r) => r.id);
+      if (ids.length === 0) return [];
+      const { data, error } = await supabase.from("items").select(ITEM_COLUMNS).in("id", ids).neq("status", "hidden");
+      if (error) throw error;
+      const order = new Map(ids.map((id, n) => [id, n]));
+      const items = (data as ItemRow[]).map(normaliseItem).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+      return withQueueLengths(items);
+    }
+  }
+
   let query = supabase
     .from("items")
     .select(ITEM_COLUMNS)
     .neq("status", "hidden")
     .order("created_at", { ascending: false })
-    .limit(opts.limit ?? 60);
-  if (opts.category && getCategory(opts.category)) query = query.eq("category", opts.category);
-  const pattern = opts.q ? ilikePattern(opts.q) : null;
+    // "Ready" here drops items with a line after the read, so read extra rows first: with search words
+    // every match up to the map's cap (MAP_POINTS_LIMIT), so the list and the map agree.
+    .limit(opts.ready ? (pattern ? READY_SEARCH_READ : limit * 3) : limit);
+  if (category) query = query.eq("category", category);
+  if (opts.free) query = query.eq("is_free", true);
+  if (opts.ready) query = query.eq("status", "available");
   if (pattern) query = query.or(`title.ilike.${pattern},description.ilike.${pattern},city.ilike.${pattern}`);
   const { data, error } = await query;
   if (error) throw error;
-  return withQueueLengths((data as Item[]).map(normaliseItem));
+  const items = await withQueueLengths((data as ItemRow[]).map(normaliseItem));
+  return opts.ready ? items.filter((i) => i.queue_length === 0).slice(0, limit) : items;
+}
+
+/** Public items by id, in the order given (hidden and unknown ones left out). For the map-area list (lib/data/browse.ts). */
+export async function listItemsByIds(ids: string[]): Promise<ItemWithQueue[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("items");
+  const wanted = ids.filter(isUuid);
+  if (wanted.length === 0) return [];
+  const supabase = createPublicClient();
+  const rows: ItemRow[] = [];
+  // Long id lists go in batches, so the request URL stays short.
+  for (let i = 0; i < wanted.length; i += QUEUE_BATCH) {
+    const { data, error } = await supabase.from("items").select(ITEM_COLUMNS).in("id", wanted.slice(i, i + QUEUE_BATCH)).neq("status", "hidden");
+    if (error) throw error;
+    rows.push(...((data ?? []) as ItemRow[]));
+  }
+  const order = new Map(wanted.map((id, n) => [id, n]));
+  const items = rows.map(normaliseItem).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  return withQueueLengths(items);
 }
 
 export async function getItem(id: string): Promise<ItemWithQueue | null> {
@@ -84,8 +157,25 @@ export async function getItem(id: string): Promise<ItemWithQueue | null> {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const [withQueue] = await withQueueLengths([normaliseItem(data as Item)]);
+  const [withQueue] = await withQueueLengths([normaliseItem(data as ItemRow)]);
   return withQueue;
+}
+
+/**
+ * The return time of the item's open loan (approved or handed off), public
+ * and without names (item_return_time, supabase/16). null: nothing is out,
+ * or 16 isn't applied yet (the function is missing). The loan actions
+ * updateTag("item:<id>") whenever it changes.
+ */
+export async function itemReturnTime(itemId: string): Promise<{ due_at: string | null; agreed: boolean } | null> {
+  "use cache";
+  if (!isUuid(itemId)) return null;
+  cacheLife("minutes");
+  cacheTag("items", `item:${itemId}`);
+  const { data, error } = await createPublicClient().rpc("item_return_time", { p_item: itemId });
+  if (error) return null;
+  const row = (Array.isArray(data) ? data[0] : data) as { due_at?: string | null; agreed?: boolean } | null | undefined;
+  return row ? { due_at: row.due_at ?? null, agreed: row.agreed === true } : null;
 }
 
 export async function itemsByOwner(ownerId: string): Promise<ItemWithQueue[]> {
@@ -99,7 +189,7 @@ export async function itemsByOwner(ownerId: string): Promise<ItemWithQueue[]> {
     .neq("status", "hidden")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return withQueueLengths((data as Item[]).map(normaliseItem));
+  return withQueueLengths((data as ItemRow[]).map(normaliseItem));
 }
 
 export async function getProfile(id: string): Promise<Profile | null> {

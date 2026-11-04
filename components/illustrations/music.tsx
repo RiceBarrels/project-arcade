@@ -8,11 +8,6 @@ export function MusicIllustration(props: IllustrationProps) {
   return (
     <Illustration {...props}>
       <circle cx={100} cy={75} r={50} className="fill-chart-3" />
-      <g transform="translate(6 6) rotate(45 100 75)" className="fill-foreground" stroke="none">
-        <path d={BODY} />
-        <rect x={92.5} y={22} width={15} height={58} />
-        <rect x={89} y={4} width={22} height={21} rx={5} />
-      </g>
       <g transform="rotate(45 100 75)">
         <line x1={89} y1={10} x2={83} y2={10} />
         <line x1={89} y1={18} x2={83} y2={18} />

@@ -7,10 +7,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* The theme's Quicksand stack, per language (below): Quicksand is loaded by
+     next/font (app/fonts.ts) and only covers Latin and Vietnamese. */
   --font-sans: var(--font-stack-sans);
-  --font-mono: var(--font-stack-mono);
-  /* The language's stack (below), not the theme's plain "DM Sans" --font-sans
-     in :root, which has no Arabic, Cyrillic, Vietnamese or CJK. */
+  --font-mono: Courier New, monospace;
+  /* The theme has no heading font: headings use the body stack. */
   --font-heading: var(--font-stack-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -37,6 +38,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -48,8 +50,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --radius: 0px;
+  --font-serif: Georgia, serif;
+  --radius: 1.5rem;
   --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
   --tracking-tight: calc(var(--tracking-normal) - 0.025em);
   --tracking-wide: calc(var(--tracking-normal) + 0.025em);
@@ -75,137 +77,150 @@
   --color-destructive-foreground: var(--destructive-foreground);
 }
 
-:root {
-  --background: oklch(1.0000 0 0);
-  --foreground: oklch(0 0 0);
+/* The light tokens: the page in light mode, and .theme-light anywhere (our own
+   illustrations always use the light theme, also in dark mode: user rule). */
+:root,
+.theme-light {
+  --background: oklch(0.9926 0.0146 98.2779);
+  --foreground: oklch(0.3211 0 0);
   --card: oklch(1.0000 0 0);
-  --card-foreground: oklch(0 0 0);
+  --card-foreground: oklch(0.3211 0 0);
   --popover: oklch(1.0000 0 0);
-  --popover-foreground: oklch(0 0 0);
-  --primary: oklch(0.6489 0.2370 26.9728);
-  --primary-foreground: oklch(0 0 0); /* black on red: 5.8:1 (white was 3.6:1, fails AA) */
-  --secondary: oklch(0.9680 0.2110 109.7692);
-  --secondary-foreground: oklch(0 0 0);
+  --popover-foreground: oklch(0.3211 0 0);
+  --primary: oklch(0.7116 0.1812 22.8389);
+  /* Body text colour, not the theme's white: white on this primary is 2.78:1, this is 4.55:1 (user decision 2026-11-01). */
+  --primary-foreground: oklch(0.3211 0 0);
+  /* The accessible primary for icons on light fills: 3.13:1 on secondary (primary is 2.01), 4.23:1 on the background. */
+  --primary-strong: oklch(0.6000 0.1812 22.8389);
+  --secondary: oklch(0.8925 0.1667 94.5471);
+  --secondary-foreground: oklch(0.3211 0 0);
   --muted: oklch(0.9551 0 0);
-  --muted-foreground: oklch(0.3211 0 0);
-  --accent: oklch(0.5635 0.2408 260.8178);
-  --accent-foreground: oklch(1.0000 0 0);
-  --destructive: oklch(0 0 0);
-  --border: oklch(0 0 0);
-  --input: oklch(0 0 0);
-  --ring: oklch(0.6489 0.2370 26.9728);
-  --chart-1: oklch(0.6489 0.2370 26.9728);
-  --chart-2: oklch(0.9680 0.2110 109.7692);
-  --chart-3: oklch(0.5635 0.2408 260.8178);
-  --chart-4: oklch(0.7323 0.2492 142.4953);
-  --chart-5: oklch(0.5931 0.2726 328.3634);
-  --radius: 0px;
-  --sidebar: oklch(0.9551 0 0);
-  --sidebar-foreground: oklch(0 0 0);
-  --sidebar-primary: oklch(0.6489 0.2370 26.9728);
+  --muted-foreground: oklch(0.5486 0 0);
+  --accent: oklch(0.7626 0.1496 146.6234);
+  /* Same for accent: white was 2.01:1, this is 6.28:1. */
+  --accent-foreground: oklch(0.3211 0 0);
+  /* Darker than the theme's oklch(0.6730 0.2146 25.0397), same hue: as text on the
+     background 5.55:1 (was 3.21), white on it 5.66:1 (was 3.27), the destructive
+     button's text on its tint 4.67:1 (was 2.85). */
+  --destructive: oklch(0.5400 0.2146 25.0397);
+  --border: oklch(0.9128 0 0);
+  --input: oklch(0.9128 0 0);
+  /* Focus: darker than the primary (oklch(0.7116 0.1812 22.8389)), same hue, so
+     the solid ring edge (border-ring, outline-ring) is 3.19:1 on the
+     background (was 2.72). */
+  --ring: oklch(0.6700 0.1812 22.8389);
+  --chart-1: oklch(0.7116 0.1812 22.8389);
+  --chart-2: oklch(0.8925 0.1667 94.5471);
+  --chart-3: oklch(0.7626 0.1496 146.6234);
+  --chart-4: oklch(0.6770 0.1720 257.7649);
+  --chart-5: oklch(0.7373 0.0909 300.4624);
+  --radius: 1.5rem;
+  --sidebar: oklch(1.0000 0 0);
+  --sidebar-foreground: oklch(0.3211 0 0);
+  --sidebar-primary: oklch(0.7116 0.1812 22.8389);
   --sidebar-primary-foreground: oklch(1.0000 0 0);
-  --sidebar-accent: oklch(0.5635 0.2408 260.8178);
-  --sidebar-accent-foreground: oklch(1.0000 0 0);
-  --sidebar-border: oklch(0 0 0);
-  --sidebar-ring: oklch(0.6489 0.2370 26.9728);
+  --sidebar-accent: oklch(0.9551 0 0);
+  --sidebar-accent-foreground: oklch(0.3211 0 0);
+  --sidebar-border: oklch(0.9128 0 0);
+  --sidebar-ring: oklch(0.7116 0.1812 22.8389);
   --destructive-foreground: oklch(1.0000 0 0);
-  --font-sans: DM Sans, sans-serif;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: Space Mono, monospace;
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-opacity: 1;
-  --shadow-blur: 0px;
+  --font-sans: Quicksand, system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Courier New, monospace;
+  --shadow-color: 0, 0, 0;
+  --shadow-opacity: 0.1;
+  --shadow-blur: 10px;
   --shadow-spread: 0px;
-  --shadow-offset-x: 4px;
+  --shadow-offset-x: 0px;
   --shadow-offset-y: 4px;
-  --letter-spacing: 0em;
+  --letter-spacing: 0.02em;
   --spacing: 0.25rem;
-  --shadow-2xs: 4px 4px 0px 0px hsl(0 0% 0% / 0.50);
-  --shadow-xs: 4px 4px 0px 0px hsl(0 0% 0% / 0.50);
-  --shadow-sm: 4px 4px 0px 0px hsl(0 0% 0% / 1.00), 4px 1px 2px -1px hsl(0 0% 0% / 1.00);
-  --shadow: 4px 4px 0px 0px hsl(0 0% 0% / 1.00), 4px 1px 2px -1px hsl(0 0% 0% / 1.00);
-  --shadow-md: 4px 4px 0px 0px hsl(0 0% 0% / 1.00), 4px 2px 4px -1px hsl(0 0% 0% / 1.00);
-  --shadow-lg: 4px 4px 0px 0px hsl(0 0% 0% / 1.00), 4px 4px 6px -1px hsl(0 0% 0% / 1.00);
-  --shadow-xl: 4px 4px 0px 0px hsl(0 0% 0% / 1.00), 4px 8px 10px -1px hsl(0 0% 0% / 1.00);
-  --shadow-2xl: 4px 4px 0px 0px hsl(0 0% 0% / 2.50);
-  --tracking-normal: 0em;
+  --shadow-2xs: 0px 4px 10px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0px 4px 10px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0px 4px 10px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0px 4px 10px 0px hsl(0 0% 0% / 0.25);
+  --tracking-normal: 0.02em;
 }
 
 .dark {
-  /* Designed dark theme, not the light one inverted (docs/dark-mode-research.md).
-     Blue-grey surfaces step up in lightness (page, card, popover, muted);
-     borders are a lighter grey of the same hue, not white. */
-  --background: oklch(0.19 0.02 255);
-  --foreground: oklch(0.96 0.006 255);
-  --card: oklch(0.245 0.025 255);
-  --card-foreground: oklch(0.96 0.006 255);
-  --popover: oklch(0.285 0.028 255);
-  --popover-foreground: oklch(0.96 0.006 255);
-  /* Red and yellow as in the light theme, with dark ink on them. */
-  --primary: oklch(0.6489 0.2370 26.9728);
-  --primary-foreground: oklch(0.16 0.02 255);
-  --secondary: oklch(0.9680 0.2110 109.7692);
-  --secondary-foreground: oklch(0.16 0.02 255);
-  --muted: oklch(0.30 0.025 255);
-  --muted-foreground: oklch(0.78 0.025 255);
-  /* A touch darker than the light theme's blue so off-white text passes (4.7:1). */
-  --accent: oklch(0.54 0.21 262);
-  --accent-foreground: oklch(0.96 0.006 255);
-  /* The ink colour, as in the light theme (black there): error text sits on
-     the page and on cards, where no red dark enough for off-white text on it
-     reaches 4.5:1. */
-  --destructive: oklch(0.96 0.006 255);
-  --destructive-foreground: oklch(0.16 0.02 255);
-  --border: oklch(0.62 0.035 255);
-  --input: oklch(0.62 0.035 255);
-  --ring: oklch(0.88 0.17 100);
-  /* Illustration fills: the light theme's colours, all 3:1 or more on the page. */
-  --chart-1: oklch(0.6489 0.2370 26.9728);
-  --chart-2: oklch(0.9680 0.2110 109.7692);
-  --chart-3: oklch(0.5635 0.2408 260.8178);
-  --chart-4: oklch(0.7323 0.2492 142.4953);
-  --chart-5: oklch(0.5931 0.2726 328.3634);
-  --sidebar: oklch(0.245 0.025 255);
-  --sidebar-foreground: oklch(0.96 0.006 255);
-  --sidebar-primary: oklch(0.6489 0.2370 26.9728);
-  --sidebar-primary-foreground: oklch(0.16 0.02 255);
-  --sidebar-accent: oklch(0.54 0.21 262);
-  --sidebar-accent-foreground: oklch(0.96 0.006 255);
-  --sidebar-border: oklch(0.62 0.035 255);
-  --sidebar-ring: oklch(0.88 0.17 100);
-  --radius: 0px;
-  --font-sans: DM Sans, sans-serif;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: Space Mono, monospace;
-  /* Hard shadows in a mid blue-grey: one darker than the page can't show
-     (1.1:1 even in pure black), and white ones read as glow. 2.0:1 on the page. */
-  --shadow-color: oklch(0.40 0.035 255);
-  --shadow-opacity: 1;
-  --shadow-blur: 0px;
+  /* The theme's own dark palette (tweakcn), not the light one inverted. The
+     neutrals (background, card, popover, muted, border, input, the sidebar
+     ones, and the dark text on fills, which is the background) are a warm
+     dark on the light theme's own hue (98.3, its #fffdf2 background) instead
+     of the theme's blue: same lightness steps, chroma at 0.35x the blue ones
+     (0.013-0.020), so they read warm, not olive or brown. Background #1e1d16.
+     foreground on background 14.87:1, on card 13.85; muted-foreground on
+     background 6.48, on card 6.04, on muted 5.69. */
+  --background: oklch(0.2284 0.0134 98.2779);
+  --foreground: oklch(0.9551 0 0);
+  --card: oklch(0.2543 0.0200 98.2779);
+  --card-foreground: oklch(0.9551 0 0);
+  --popover: oklch(0.2543 0.0200 98.2779);
+  --popover-foreground: oklch(0.9551 0 0);
+  --primary: oklch(0.7685 0.1369 20.7298);
+  --primary-foreground: oklch(0.2284 0.0134 98.2779);
+  /* The accessible primary for icons on light fills: 3.11:1 on secondary (primary is 1.77), 4.35:1 on the background. */
+  --primary-strong: oklch(0.6200 0.1369 20.7298);
+  --secondary: oklch(0.9224 0.1427 97.7777);
+  --secondary-foreground: oklch(0.2284 0.0134 98.2779);
+  --muted: oklch(0.2737 0.0167 98.2779);
+  --muted-foreground: oklch(0.7058 0 0);
+  --accent: oklch(0.8341 0.1348 145.6133);
+  --accent-foreground: oklch(0.2284 0.0134 98.2779);
+  /* Slightly lighter than the theme's oklch(0.6949 0.1953 23.6877), same hue, and
+     dark text on it like the primary: text-destructive 6.33:1 on the background
+     (5.89 on a card), the destructive button's text on its tint 4.58:1, text on
+     a destructive fill 6.33:1 (white was 2.98). */
+  --destructive: oklch(0.7200 0.1733 23.6877);
+  --destructive-foreground: oklch(0.2284 0.0134 98.2779);
+  --border: oklch(0.3171 0.0198 98.2779);
+  --input: oklch(0.3171 0.0198 98.2779);
+  /* Focus: lighter than the theme's oklch(0.7685 0.1369 20.7298), so even the
+     ring/50 halo is 3.07:1 on the background (the ring itself 8.34, 7.77 on a card). */
+  --ring: oklch(0.7900 0.1209 20.7298);
+  --chart-1: oklch(0.7685 0.1369 20.7298);
+  --chart-2: oklch(0.9224 0.1427 97.7777);
+  --chart-3: oklch(0.8341 0.1348 145.6133);
+  --chart-4: oklch(0.7495 0.1326 252.0485);
+  --chart-5: oklch(0.8427 0.0527 301.2895);
+  --sidebar: oklch(0.2543 0.0200 98.2779);
+  --sidebar-foreground: oklch(0.9551 0 0);
+  --sidebar-primary: oklch(0.7685 0.1369 20.7298);
+  --sidebar-primary-foreground: oklch(0.2284 0.0134 98.2779);
+  --sidebar-accent: oklch(0.2737 0.0167 98.2779);
+  --sidebar-accent-foreground: oklch(0.9551 0 0);
+  --sidebar-border: oklch(0.3171 0.0198 98.2779);
+  --sidebar-ring: oklch(0.7685 0.1369 20.7298);
+  --radius: 1.5rem;
+  --font-sans: Quicksand, system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Courier New, monospace;
+  --shadow-color: 0, 0, 0;
+  --shadow-opacity: 0.3;
+  --shadow-blur: 12px;
   --shadow-spread: 0px;
-  --shadow-offset-x: 4px;
-  --shadow-offset-y: 4px;
-  --letter-spacing: 0em;
+  --shadow-offset-x: 0px;
+  --shadow-offset-y: 6px;
+  --letter-spacing: 0.02em;
   --spacing: 0.25rem;
-  --shadow-2xs: 4px 4px 0px 0px oklch(0.40 0.035 255);
-  --shadow-xs: 4px 4px 0px 0px oklch(0.40 0.035 255);
-  --shadow-sm: 4px 4px 0px 0px oklch(0.40 0.035 255);
-  --shadow: 4px 4px 0px 0px oklch(0.40 0.035 255);
-  --shadow-md: 4px 4px 0px 0px oklch(0.40 0.035 255);
-  --shadow-lg: 4px 4px 0px 0px oklch(0.40 0.035 255);
-  --shadow-xl: 4px 4px 0px 0px oklch(0.40 0.035 255);
-  --shadow-2xl: 4px 4px 0px 0px oklch(0.40 0.035 255);
-}
-/* Dark only: the site's top bars (desktop header, phone title bar) are a deep
-   red band with off-white text instead of the bright red. */
-.dark :is([data-mobile-top], [data-app-scroll] > header) {
-  --primary: oklch(0.50 0.20 27);
-  --primary-foreground: oklch(0.96 0.006 255);
+  --shadow-2xs: 0px 6px 12px 0px hsl(0 0% 0% / 0.15);
+  --shadow-xs: 0px 6px 12px 0px hsl(0 0% 0% / 0.15);
+  --shadow-sm: 0px 6px 12px 0px hsl(0 0% 0% / 0.30), 0px 1px 2px -1px hsl(0 0% 0% / 0.30);
+  --shadow: 0px 6px 12px 0px hsl(0 0% 0% / 0.30), 0px 1px 2px -1px hsl(0 0% 0% / 0.30);
+  --shadow-md: 0px 6px 12px 0px hsl(0 0% 0% / 0.30), 0px 2px 4px -1px hsl(0 0% 0% / 0.30);
+  --shadow-lg: 0px 6px 12px 0px hsl(0 0% 0% / 0.30), 0px 4px 6px -1px hsl(0 0% 0% / 0.30);
+  --shadow-xl: 0px 6px 12px 0px hsl(0 0% 0% / 0.30), 0px 8px 10px -1px hsl(0 0% 0% / 0.30);
+  --shadow-2xl: 0px 6px 12px 0px hsl(0 0% 0% / 0.75);
 }
 
 /* Dark theme: class="dark" on <html>, set before the first paint (lib/theme.ts).
    color-scheme gives native controls, scrollbars and the canvas the same theme. */
-:root {
+:root,
+.theme-light {
   color-scheme: light;
 }
 :root.dark {
@@ -224,44 +239,32 @@
     @apply font-sans;
   }
 }
-/* ---- Languages (app/fonts.ts, docs/i18n.md) -------------------------------
-   Latin text stays in DM Sans / Space Mono; other scripts use a font made for
-   them. Only the current language's extra font is ever named, so other pages
-   never download it. Chinese and Korean use system fonts: DM Sans's fallback
-   face (local Arial) has no CJK, so those characters reach them. */
+/* ---- Languages (app/fonts.ts, docs/font-sources.md, docs/i18n.md) ----------
+   The theme's stack: Quicksand (latin, latin-ext, vietnamese) first everywhere,
+   then the language's own rounded face for the scripts Quicksand lacks:
+   Rubik for Arabic and Cyrillic, Resource Han Rounded (Simplified or
+   Traditional) for Chinese, M PLUS Rounded 1c for Japanese, NanumSquare Round
+   for Korean (our subsets, public/fonts, linked on their pages only). Then the
+   system's CJK fonts for characters our subsets leave out, so each language
+   still gets its own glyph forms. */
 :root {
-  --font-stack-sans: var(--font-dm-sans), DM Sans, sans-serif;
-  --font-stack-mono: var(--font-space-mono), Space Mono, monospace;
+  --font-stack-sans: var(--font-quicksand), system-ui, sans-serif;
 }
-html[lang="vi"] {
-  /* DM Sans has no Vietnamese; mixing fonts inside a word looks broken, so use one font throughout. */
-  --font-stack-sans: var(--font-be-vietnam), sans-serif;
-  --font-stack-mono: var(--font-be-vietnam), monospace;
-}
-/* Script font first: it only covers its own script (app/fonts.ts), so Latin
-   letters and digits still come from DM Sans / Space Mono. */
-html[lang="ar"] {
-  --font-stack-sans: var(--font-noto-arabic), var(--font-dm-sans), Tahoma, sans-serif;
-  --font-stack-mono: var(--font-noto-arabic), var(--font-space-mono), Tahoma, monospace;
-}
+html[lang="ar"],
 html[lang="ru"] {
-  --font-stack-sans: var(--font-cyrillic), var(--font-dm-sans), Arial, sans-serif;
-  --font-stack-mono: var(--font-cyrillic), var(--font-space-mono), Arial, monospace;
+  --font-stack-sans: var(--font-quicksand), var(--font-rubik), system-ui, sans-serif;
 }
 html[lang="ko"] {
-  --font-stack-sans: var(--font-dm-sans), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
-  --font-stack-mono: var(--font-space-mono), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", monospace;
+  --font-stack-sans: var(--font-quicksand), "PA Square Round KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
   /* Korean breaks between words, not syllables. */
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 html[lang="zh-Hans"] {
-  --font-stack-sans: var(--font-dm-sans), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
-  --font-stack-mono: var(--font-space-mono), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace;
+  --font-stack-sans: var(--font-quicksand), "PA Han Rounded SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
 }
 html[lang="ja"] {
-  --font-stack-sans: var(--font-dm-sans), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, Meiryo, "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
-  --font-stack-mono: var(--font-space-mono), "Hiragino Sans", "Yu Gothic", YuGothic, Meiryo, "Noto Sans JP", monospace;
+  --font-stack-sans: var(--font-quicksand), "PA Rounded JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, Meiryo, "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
   /* Japanese has no spaces: keep the normal break rules (not Korean's keep-all),
      strict kinsoku (no line starting with small kana or closing punctuation),
      and phrase-aware breaks where the browser supports them. */
@@ -277,20 +280,21 @@ html[lang="ja"] {
   }
 }
 html[lang="zh-Hant"] {
-  --font-stack-sans: var(--font-dm-sans), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
-  --font-stack-mono: var(--font-space-mono), "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", monospace;
+  --font-stack-sans: var(--font-quicksand), "PA Han Rounded TC", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif;
 }
 
 /* ---- Phone layout (below md) ---------------------------------------------
-   --bottom-nav-h: height of the fixed bottom bar (h-16 + 2px border + home
+   --bottom-nav-h: height of the fixed bottom bar (h-16 + 1px border + home
    indicator). The scrolling content area stops this far above the bottom of
    the screen, so nothing (bottom-sticky bars included) ever sits under the bar. */
 :root {
   --bottom-nav-h: 0px;
+  /* The phone top bar's height (components/mobile/top-bar.tsx: h-14 + the notch). */
+  --top-bar-h: calc(3.5rem + env(safe-area-inset-top, 0px));
 }
 @media (width < 48rem) {
   :root {
-    --bottom-nav-h: calc(4rem + 2px + env(safe-area-inset-bottom, 0px));
+    --bottom-nav-h: calc(4rem + 1px + env(safe-area-inset-bottom, 0px));
   }
   /* No rubber-band on the page itself: only the content area scrolls (layout.tsx),
      so the bars never get dragged along. */
@@ -303,18 +307,27 @@ html[lang="zh-Hant"] {
     --bottom-nav-h: 0px;
   }
 }
-/* Tab labels in other languages run longer than the English ones: a little
-   less side padding and tracking lets nine characters fit a 320px phone. */
-html:not([lang="en"]) [data-bottom-nav] a {
-  padding-inline: 2px;
-}
-html:not([lang="en"]) [data-bottom-nav] a > span {
-  letter-spacing: -0.03em;
-}
-/* Pages with a back bar replace the phone top bar. Next keeps recently visited
-   pages mounted but hidden (display: none), so ignore back bars inside those. */
-body:has([data-back-bar]:not([style*="display: none"] *)) [data-mobile-top] {
+/* A page whose top bar has a back button (TopBar back, components/mobile/
+   top-bar.tsx) replaces both of the layout's phone bars with it: the layout's
+   top bar and the bottom tab bar are never on screen together with it. Plain
+   CSS, so the first paint is already right (no shift once scripts run). Next
+   keeps recently visited pages mounted but hidden (display: none), so ignore
+   bars inside those. Without the tab bar the content area only keeps clear of
+   the home indicator. */
+body:has([data-back-bar]:not([style*="display: none"] *)) :is([data-mobile-top], [data-bottom-nav]) {
   display: none;
+}
+@media (width < 48rem) {
+  :root:has([data-back-bar]:not([style*="display: none"] *)) {
+    --bottom-nav-h: env(safe-area-inset-bottom, 0px);
+  }
+  /* Scrolling to a target (#request, focus) keeps it clear of the fixed top bar. */
+  :root:has([data-back-bar]:not([style*="display: none"] *)) [data-app-scroll] {
+    scroll-padding-top: var(--top-bar-h);
+  }
+  :root[data-keyboard="open"]:has([data-back-bar]) {
+    --bottom-nav-h: 0px;
+  }
 }
 /* Landscape phones with viewport-fit=cover: keep content clear of the notch. */
 [data-app-scroll] > main {
@@ -322,66 +335,1205 @@ body:has([data-back-bar]:not([style*="display: none"] *)) [data-mobile-top] {
   padding-right: max(1rem, env(safe-area-inset-right));
 }
 
+/* ==== Motion ===============================================================
+   The site's one motion system (Apple's fluid-interface rules, see
+   .claude/skills/apple-design). Components never write their own easing or
+   durations: they use these tokens, the press utilities, or nothing at all
+   (the shadcn overlays get their motion below, by data-slot).
+
+   Springs are CSS linear() samples of Apple's spring model (damping ratio +
+   response), taken until the value is within 0.1% of its target. A critically
+   damped spring has the same shape at every response, so a response is just
+   a duration: duration = response x 1.47.
+   - --motion-spring: damping 1.0, no overshoot. The default for everything.
+   - --motion-spring-bounce: damping 0.8 (1.5% overshoot), only after a gesture
+     that carried momentum; never for a plain open or close.
+   State changes a person can reverse (a press, an open or close) are
+   transitions, so the new state always starts from where things are on
+   screen. Only transforms and opacity move. */
+:root {
+  /* Without linear() support (Safari before 17.2): the nearest cubic-bezier
+     (within 2.7% of the spring), no bounce. The real springs are set below. */
+  --motion-spring: cubic-bezier(0.3, 0.55, 0.05, 1);
+  --motion-spring-bounce: cubic-bezier(0.3, 0.55, 0.05, 1);
+  /* Response 0.35 s: sheets and dialogs opening, page slides. */
+  --motion-duration: 515ms;
+  /* Response 0.25 s: menus, popovers and tooltips, anything closing, a press springing back. */
+  --motion-duration-fast: 365ms;
+  /* Response 0.1 s: a finger going down. */
+  --motion-duration-press: 150ms;
+  /* Short cross-fades (and every change under Reduce Motion). */
+  --motion-duration-fade: 150ms;
+  /* How long a closing overlay stays mounted: 70% of its exit, when the
+     spring is at 98.5% (invisible), so a closed modal stops blocking taps
+     sooner. The sheet drag sets its own (lib/sheet-drag.ts). */
+  --motion-duration-hold: calc(var(--motion-duration-fast) * 0.7);
+  /* Pressed scale: controls, and bigger surfaces (cards, rows), which move less. */
+  --motion-press-scale: 0.97;
+  --motion-press-scale-surface: 0.98;
+  --motion-press-opacity: 1;
+  /* Menus, popovers, tooltips and desktop dialogs grow from their trigger from this scale. */
+  --motion-pop-scale: 0.95;
+  /* Phone bottom sheets rise from below the screen and go back down. They
+     reach this far below the screen edge, so pulling one up (rubber-banding)
+     never shows a gap under it. */
+  --motion-sheet-offset: 100%;
+  --motion-sheet-opacity: 1;
+  --motion-sheet-overdrag: 3rem;
+  /* Releasing a dragged sheet: Apple's drawer spring (damping, response in s),
+     with the finger's speed handed over (lib/sheet-drag.ts). */
+  --motion-gesture-damping: 0.8;
+  --motion-gesture-response: 0.3;
+  /* Controls: a check mark or radio dot grows from this scale; a picked
+     calendar day from this one; a pressed switch thumb stretches this much
+     toward the middle; an invalid field shakes this far, once. */
+  --motion-check-scale: 0.5;
+  --motion-select-scale: 0.85;
+  --motion-switch-stretch: 1.2;
+  --motion-shake: 4px;
+  /* Embla carousels (components/mobile/onboarding.tsx): scroll duration in
+     Embla's own units for the buttons, keys and dots (0 = instant). */
+  --motion-carousel-duration: 30;
+  /* Calendar months slide a full width, like pages of a carousel. */
+  --motion-carousel-shift: 100%;
+  --motion-carousel-opacity: 1;
+  /* The dialog dim under Reduce Transparency (a solid layer, no blur). */
+  --motion-scrim-solid: oklch(0 0 0 / 40%);
+  /* Phone page push and pop (view transitions): how far pages, and the bars
+     that come and go with them, shift sideways. */
+  --motion-page-shift: 48px;
+  /* Step-by-step forms (components/listing/wizard.tsx): how far a step, and
+     the bar parts that come and go with it, shift sideways. */
+  --motion-step-shift: 24px;
+  /* BodyHeader docking: how far a title or button rises into the phone top
+     bar (and the site name rises out of its way). */
+  --motion-dock-shift: 0.75rem;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --motion-spring: linear(0, 0.004 1%, 0.0188 2.25%, 0.0422 3.5%, 0.0787 5%, 0.1611 7.75%, 0.3621 13.75%, 0.4649 17%, 0.5572 20.25%, 0.6377 23.5%, 0.7061 26.75%, 0.7674 30.25%, 0.8173 33.75%, 0.8598 37.5%, 0.8989 42%, 0.9289 46.75%, 0.9531 52.25%, 0.971 58.5%, 0.9833 65.5%, 0.9914 73.75%, 1);
+    --motion-spring-bounce: linear(0, 0.0053 1.25%, 0.024 2.75%, 0.0534 4.25%, 0.0983 6%, 0.2011 9.25%, 0.4316 15.75%, 0.5326 18.75%, 0.6317 22%, 0.718 25.25%, 0.7855 28.25%, 0.8461 31.5%, 0.8944 34.75%, 0.932 38%, 0.9639 41.75%, 0.9872 45.75%, 1.0031 50.25%, 1.012 55.25%, 1.0147 64.75%, 1);
+  }
+}
+/* Reduce Motion: nothing moves or scales; every change is a short cross-fade.
+   Presses dim instead of shrinking. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration: var(--motion-duration-fade);
+    --motion-duration-fast: var(--motion-duration-fade);
+    --motion-press-scale: 1;
+    --motion-press-scale-surface: 1;
+    --motion-press-opacity: 0.7;
+    --motion-pop-scale: 1;
+    --motion-sheet-offset: 0%;
+    --motion-sheet-opacity: 0;
+    --motion-page-shift: 0px;
+    --motion-step-shift: 0px;
+    --motion-dock-shift: 0px;
+    --motion-check-scale: 1;
+    --motion-select-scale: 1;
+    --motion-switch-stretch: 1;
+    --motion-shake: 0px;
+    --motion-carousel-shift: 0%;
+    --motion-carousel-opacity: 0;
+    --motion-carousel-duration: 0;
+  }
+}
+@theme inline {
+  --ease-spring: var(--motion-spring);
+  --ease-spring-bounce: var(--motion-spring-bounce);
+  /* Every transition-* utility (the registry components' included) springs. */
+  --default-transition-duration: var(--motion-duration-fast);
+  --default-transition-timing-function: var(--motion-spring);
+}
+/* Loading placeholders hold still under Reduce Motion (Tailwind's pulse loops). */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
+}
+/* The press feedback below replaces the browser's grey tap flash. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Touch screens: long-pressing a link (button-styled ones included) or a
+   picture inside one opens no preview or callout (iOS); Android's long-press
+   menu is cancelled in components/mobile/nav-effects.tsx. Text stays
+   selectable, and fields keep their own menu (select, paste). Desktop
+   right-click is untouched. */
+@media (hover: none) and (pointer: coarse) {
+  :is(a[href], [role="link"]),
+  :is(a[href], [role="link"]) img {
+    -webkit-touch-callout: none;
+  }
+}
+
+/* ---- Press ------------------------------------------------------------------
+   Feedback the moment a finger or button goes down (:active), springing back
+   on release; a quick tap shrinks and returns without waiting. `press` is on
+   every button and button-styled link (buttonVariants), `press-surface` on
+   cards, `press-row` on rows in a list (they light up instead). They also
+   carry the colour transitions. A menu
+   trigger keeps still: its menu opens on pointer-down, placed against the
+   trigger as it is at that moment. Touch screens hold :active back until
+   they know a touch isn't a scroll, so components/mobile/nav-effects.tsx
+   also marks the element [data-pressed] on pointer-down (cleared on release,
+   or when the touch turns into a scroll). */
+@utility press {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, opacity, scale;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-spring);
+  &:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"], [aria-haspopup="menu"]) {
+    scale: var(--motion-press-scale);
+    opacity: var(--motion-press-opacity);
+    transition-duration: var(--motion-duration-press);
+  }
+}
+/* List rows (a grouped list inside a card) light up instead of shrinking. */
+@utility press-row {
+  transition-property: background-color, color;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-spring);
+  &:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--muted);
+    transition-duration: 0s;
+  }
+}
+@utility press-surface {
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, opacity, scale;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-spring);
+  &:is(:active, [data-pressed]):not(:disabled, [aria-disabled="true"]) {
+    scale: var(--motion-press-scale-surface);
+    opacity: var(--motion-press-opacity);
+    transition-duration: var(--motion-duration-press);
+  }
+}
+
+/* ---- Overlays (shadcn, by data-slot) ----------------------------------------
+   These replace the registry's tw-animate keyframes (data-open:animate-in ...
+   in components/ui) with transitions, so a menu or sheet reopened while it is
+   still closing turns around from where it is instead of restarting. Opening
+   starts from @starting-style; closing runs the same path back. Meanwhile
+   motion-hold, an animation that changes nothing visible, keeps Radix's
+   Presence from unmounting the element too early: Presence waits for a
+   closing animation, not for transitions. Unlayered, so these win over the
+   registry classes. */
+@keyframes motion-hold {
+  to {
+    --motion-hold: 1;
+  }
+}
+/* Menus, popovers, select lists and tooltips grow out of their trigger
+   (Radix sets transform-origin to the trigger's side) and go back the same
+   way, at the same pace. Select lists of both kinds: the registry gives an
+   item-aligned one (over its trigger) no motion at all, so it popped in and
+   out; it grows from its centre, around the trigger (Radix gives it no
+   origin). The app's own selects open below their trigger (popper). Under
+   Reduce Motion --motion-pop-scale is 1: a short fade. */
+:is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  ) {
+  animation: none;
+  transition-property: opacity, scale;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-spring);
+}
+@starting-style {
+  :is(
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="popover-content"],
+      [data-slot="select-content"],
+      [data-slot="tooltip-content"]
+    ) {
+    opacity: 0;
+    scale: var(--motion-pop-scale);
+  }
+}
+:is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  )[data-state="closed"] {
+  opacity: 0;
+  scale: var(--motion-pop-scale);
+  /* !important: Radix sets pointer-events: auto inline on its layers. */
+  pointer-events: none !important;
+  animation: motion-hold var(--motion-duration-hold);
+}
+/* Right to left: a menu aligned to its trigger's start sits at the right
+   edge, but Radix still puts the origin's x on the left (start is 0% for it
+   either way), so the menu grew from the wrong corner. Mirrored here. */
+:root[dir="rtl"]
+  :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"])[data-align="start"][data-side="bottom"] {
+  transform-origin: 100% 0;
+}
+:root[dir="rtl"]
+  :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"])[data-align="start"][data-side="top"] {
+  transform-origin: 100% 100%;
+}
+:root[dir="rtl"]
+  :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"])[data-align="end"][data-side="bottom"] {
+  transform-origin: 0 0;
+}
+:root[dir="rtl"]
+  :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"])[data-align="end"][data-side="top"] {
+  transform-origin: 0 100%;
+}
+/* A combobox (a Popover holding a Command: a search field over results)
+   keeps the side it opened on while its results come and go
+   (components/combobox-content.tsx), and never grows past the room on that
+   side: the results scroll instead. Before, each keystroke could flip it
+   from above the field to below it and back. Layered, so a call site's own
+   size utilities still win. */
+@layer components {
+  :where([data-slot="popover-content"]:has(> [data-slot="command"])) {
+    /* Radix's room is the layout viewport's; --combobox-room is what is
+       visible (above a phone's keyboard, below the top bar). */
+    max-height: min(var(--radix-popover-content-available-height, 100vh), var(--combobox-room, 100vh));
+  }
+  :where([data-slot="popover-content"] > [data-slot="command"]) {
+    min-height: 0;
+  }
+  :where([data-slot="popover-content"] > [data-slot="command"] [data-slot="command-list"]) {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+}
+/* Above its field, the search field comes last, next to the field it opened
+   from: it stays put while the results above it change. Only the boxes swap;
+   the reading, focus and arrow-key order stay field first, results top down. */
+[data-slot="popover-content"][data-side="top"] > [data-slot="command"] {
+  flex-direction: column-reverse;
+}
+/* Segmented control (components/segmented.tsx: the Home List / Map switch,
+   and a sort toggle to come): the selected thumb slides to the chosen segment on the
+   fast spring, interruptibly. Only after a choice ([data-moved]): the tab the
+   URL asks for on load is shown in place. Under Reduce Motion it moves
+   without sliding; the labels still cross-fade their colour. */
+[data-slot="segmented-thumb"][data-moved] {
+  transition: translate var(--motion-duration-fast) var(--motion-spring);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="segmented-thumb"][data-moved] {
+    transition: none;
+  }
+}
+/* The Nearest hint (components/catalogue/sortable-grid.tsx) comes with the
+   cards' reorder: it fades in once they have mostly moved past it, so a card
+   on its way never covers it. Under Reduce Motion it is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="sort-hint"] {
+    animation: pa-fade-in var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration) * 0.45) backwards;
+  }
+}
+/* Bottom nav (components/mobile/bottom-nav.tsx): the current tab's pill
+   slides to the tab tapped on the fast spring (a transition: a quick second
+   tap turns it around from where it is). It appears in place when the bar
+   first shows or comes back (a new element, or display: none before, has no
+   transition). A page view transition shows the bar's live picture (only the
+   new side; globals.css, Page transitions), so the slide goes on under it.
+   The tapped tab's icon gives one small pop, once. Under Reduce Motion the
+   pill moves without sliding and the icons don't move; the colours and the
+   selected icon's fill still cross-fade. */
+[data-slot="tab-pill"] {
+  transition: translate var(--motion-duration-fast) var(--motion-spring);
+}
+/* The tab icons (components/mobile/tab-icons.tsx): one part fills when
+   selected. A tapped tab's icon ([data-pop], for a moment) plays its own
+   animation, under 0.4 s, on its own parts only, so it never moves against
+   the pill or the bar. */
+[data-tab-icon] [data-fill] {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity var(--motion-duration-fast) var(--motion-spring);
+}
+[data-tab-icon][data-on] [data-fill] {
+  fill-opacity: 1;
+}
+[data-tab-icon] [data-part] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Under Reduce Motion these don't exist: only the colours and the fill change. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Home: the window's light comes on (grows in, with one flicker). */
+  [data-tab-icon="home"][data-pop] [data-part="light"] {
+    animation:
+      tab-grow var(--motion-duration-fast) var(--motion-spring-bounce),
+      tab-flicker var(--motion-duration-fast) linear;
+  }
+  /* Lending: the box is held up, and settles. */
+  [data-tab-icon="lending"][data-pop] [data-part="box"] {
+    animation: tab-lift var(--motion-duration-fast) var(--motion-spring);
+  }
+  /* Messages: the bubble pops up from its tail, its dots appear one by one. */
+  [data-tab-icon="messages"][data-pop] [data-part="bubble"] {
+    transform-origin: 25% 100%;
+    animation: tab-grow var(--motion-duration-fast) var(--motion-spring-bounce);
+  }
+  [data-tab-icon="messages"][data-pop] [data-part="dot"] {
+    animation: tab-dot calc(var(--motion-duration-fast) * 0.6) var(--motion-spring) calc(var(--dot) * var(--motion-duration-fast) * 0.14) backwards;
+  }
+  /* Me: the person gives a little hop. */
+  [data-tab-icon="me"][data-pop] [data-part="head"] {
+    animation: tab-hop var(--motion-duration-fast) var(--motion-spring);
+  }
+}
+@keyframes tab-grow {
+  from {
+    scale: 0.7;
+  }
+}
+@keyframes tab-flicker {
+  0% {
+    fill-opacity: 0;
+  }
+  35% {
+    fill-opacity: 1;
+  }
+  50% {
+    fill-opacity: 0.4;
+  }
+  70% {
+    fill-opacity: 1;
+  }
+}
+@keyframes tab-lift {
+  45% {
+    translate: 0 -2.5px;
+  }
+}
+@keyframes tab-dot {
+  from {
+    opacity: 0;
+    translate: 0 1.5px;
+  }
+}
+@keyframes tab-hop {
+  40% {
+    translate: 0 -2.5px;
+  }
+  75% {
+    translate: 0 0.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="tab-pill"] {
+    transition: none;
+  }
+}
+/* Dialog dimming. */
+:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]) {
+  animation: none;
+  transition: opacity var(--motion-duration) var(--motion-spring);
+}
+@starting-style {
+  :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]) {
+    opacity: 0;
+  }
+}
+:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])[data-state="closed"] {
+  opacity: 0;
+  pointer-events: none !important;
+  transition-duration: var(--motion-duration-fast);
+  animation: motion-hold var(--motion-duration-hold);
+}
+/* Reduce Transparency: no blur behind the dim, and a firmer dim instead
+   (--motion-scrim-solid; the registry's 10% is barely there in dark mode). */
+@media (prefers-reduced-transparency: reduce) {
+  :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]) {
+    backdrop-filter: none;
+    background-color: var(--motion-scrim-solid);
+  }
+}
+/* Dialogs: opening at the sheet/dialog pace, closing faster. --motion-hold-duration
+   is the sheet drag's own closing time. */
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  animation: none;
+  transition-property: transform, opacity, scale;
+  transition-duration: var(--motion-duration);
+  transition-timing-function: var(--motion-spring);
+}
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-state="closed"] {
+  pointer-events: none !important;
+  transition-duration: var(--motion-duration-fast);
+  animation: motion-hold var(--motion-hold-duration, var(--motion-duration-hold));
+}
+/* Phones: a bottom sheet that comes up from below the screen and goes back
+   down the same way. A Dialog (not an AlertDialog) can also be dragged down
+   to close (lib/sheet-drag.ts), so it reaches --motion-sheet-overdrag below
+   the screen edge, with that much more padding at the bottom. */
+@media (width < 48rem) {
+  @starting-style {
+    :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+      transform: translateY(var(--motion-sheet-offset));
+      opacity: var(--motion-sheet-opacity);
+    }
+  }
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-state="closed"] {
+    transform: translateY(var(--motion-sheet-offset));
+    opacity: var(--motion-sheet-opacity);
+  }
+  [data-slot="dialog-content"] {
+    bottom: calc(-1 * var(--motion-sheet-overdrag));
+    padding-bottom: calc(max(env(safe-area-inset-bottom), 1rem) + var(--motion-sheet-overdrag));
+  }
+}
+/* md and up: a centred dialog that grows in place. */
+@media (width >= 48rem) {
+  @starting-style {
+    :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+      opacity: 0;
+      scale: var(--motion-pop-scale);
+    }
+  }
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-state="closed"] {
+    opacity: 0;
+    scale: var(--motion-pop-scale);
+  }
+}
+/* Tabs: the panel that comes in after a tab was pressed or chosen by keyboard
+   fades in. Not on page load: only while the tab list is pressed or focused. */
+[data-slot="tabs-content"] {
+  transition: opacity var(--motion-duration-fast) var(--motion-spring);
+}
+@starting-style {
+  [data-slot="tabs"]:is(:active, :focus-within) [data-slot="tabs-content"] {
+    opacity: 0;
+  }
+}
+
+/* ---- Controls (shadcn, by data-slot) ----------------------------------------
+   State changes ease on the fast spring and are interruptible (transitions,
+   so a quick re-toggle turns around mid-way). Only transforms and opacity
+   move; fills, borders and rings change colour. One-time effects (a check
+   mark or dot growing in, a picked day popping, an invalid field's shake)
+   only play on a real change: components/mobile/nav-effects.tsx marks the
+   control [data-flash] for a moment when the person clicks it or when its
+   aria-invalid turns true. So nothing replays on first load, when a hidden
+   page is shown again (display: none restarts animations and
+   @starting-style), or in react-day-picker's copy of the old month. */
+
+/* Fields and controls: focus and invalid rings (box-shadow), borders and
+   fills ease in and out; nothing moves, so no layout shift. */
+:is(
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="input-group"],
+    [data-slot="select-trigger"],
+    [data-slot="checkbox"],
+    [data-slot="radio-group-item"],
+    [data-slot="switch"]
+  ) {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, opacity;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-spring);
+}
+/* A field that turns invalid (aria-invalid, set after a submit) gives one
+   small, fading shake, like a wrong passcode. Not under Reduce Motion
+   (--motion-shake is 0). */
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="checkbox"])[aria-invalid="true"][data-flash]:not([data-slot="input-group"] *),
+[data-slot="input-group"]:has([aria-invalid="true"][data-flash]) {
+  animation: motion-shake var(--motion-duration) linear;
+}
+@keyframes motion-shake {
+  15% {
+    translate: calc(-1 * var(--motion-shake));
+  }
+  35% {
+    translate: calc(0.75 * var(--motion-shake));
+  }
+  55% {
+    translate: calc(-0.5 * var(--motion-shake));
+  }
+  75% {
+    translate: calc(0.25 * var(--motion-shake));
+  }
+}
+/* Checkbox and radio: the check mark and the dot grow in and shrink away on
+   the same path (Radix unmounts them when unchecked: motion-hold keeps them
+   until the transition is done). The fill follows (above). */
+:is([data-slot="checkbox-indicator"], [data-slot="radio-group-indicator"]) {
+  transition-property: opacity, scale;
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-spring);
+}
+@starting-style {
+  [data-flash] > :is([data-slot="checkbox-indicator"], [data-slot="radio-group-indicator"]) {
+    opacity: 0;
+    scale: var(--motion-check-scale);
+  }
+}
+:is([data-slot="checkbox-indicator"], [data-slot="radio-group-indicator"])[data-state="unchecked"] {
+  opacity: 0;
+  scale: var(--motion-check-scale);
+  animation: motion-hold var(--motion-duration-hold);
+}
+/* Switch: the thumb slides on the spring (registry transition-transform,
+   with the spring defaults); pressed, it stretches toward the middle of the
+   track (scale, from its own edge), and springs back on release. */
+[data-slot="switch-thumb"] {
+  transform-origin: left center;
+}
+[data-slot="switch-thumb"][data-state="checked"],
+[dir="rtl"] [data-slot="switch-thumb"] {
+  transform-origin: right center;
+}
+[dir="rtl"] [data-slot="switch-thumb"][data-state="checked"] {
+  transform-origin: left center;
+}
+[data-slot="switch"]:is(:active, [data-pressed]):not([data-disabled]) [data-slot="switch-thumb"] {
+  scale: var(--motion-switch-stretch) 1;
+  transition-duration: var(--motion-duration-press);
+}
+/* Menu, select and command rows: the highlight follows the pointer and the
+   keyboard with a quick fade instead of jumping. */
+:is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="select-item"],
+    [data-slot="command-item"]
+  ) {
+  transition-property: background-color, color;
+  transition-duration: var(--motion-duration-press);
+  transition-timing-function: var(--motion-spring);
+}
+/* Label: dims smoothly when its control is disabled. */
+[data-slot="label"] {
+  transition: opacity var(--motion-duration-fast) var(--motion-spring);
+}
+/* Calendar: a picked day's fill grows in (transform, so it adds to the
+   button's press scale); changing month slides the whole month a full width
+   toward the side of the button, like a carousel, mirrored in RTL, and
+   cross-fades under Reduce Motion. react-day-picker's `animate` sets these
+   classes and removes the old month on animationend, so all eight must
+   exist. */
+[data-slot="calendar"] :is([data-selected-single="true"], [data-range-start="true"], [data-range-end="true"])[data-flash]:not([data-animated-month] [data-animated-month] *) {
+  animation: motion-pop var(--motion-duration-fast) var(--motion-spring);
+}
+@keyframes motion-pop {
+  from {
+    transform: scale(var(--motion-select-scale));
+  }
+}
+/* Order matters: an element can carry an enter and an exit class at once
+   (the old month's copy), and the exit rules, written last, must win. */
+:is(.rdp-weeks_after_enter, .rdp-caption_after_enter) {
+  animation: var(--motion-duration-fast) var(--motion-spring) both motion-carousel-from-end;
+}
+:is(.rdp-weeks_before_enter, .rdp-caption_before_enter) {
+  animation: var(--motion-duration-fast) var(--motion-spring) both motion-carousel-from-start;
+}
+:is(.rdp-weeks_before_exit, .rdp-caption_before_exit) {
+  animation: var(--motion-duration-fast) var(--motion-spring) both motion-carousel-to-start;
+}
+:is(.rdp-weeks_after_exit, .rdp-caption_after_exit) {
+  animation: var(--motion-duration-fast) var(--motion-spring) both motion-carousel-to-end;
+}
+@keyframes motion-carousel-from-end {
+  from {
+    transform: translateX(calc(var(--motion-carousel-shift) * var(--pa-dir)));
+    opacity: var(--motion-carousel-opacity);
+  }
+}
+@keyframes motion-carousel-from-start {
+  from {
+    transform: translateX(calc(-1 * var(--motion-carousel-shift) * var(--pa-dir)));
+    opacity: var(--motion-carousel-opacity);
+  }
+}
+@keyframes motion-carousel-to-start {
+  to {
+    transform: translateX(calc(-1 * var(--motion-carousel-shift) * var(--pa-dir)));
+    opacity: var(--motion-carousel-opacity);
+  }
+}
+@keyframes motion-carousel-to-end {
+  to {
+    transform: translateX(calc(var(--motion-carousel-shift) * var(--pa-dir)));
+    opacity: var(--motion-carousel-opacity);
+  }
+}
+
+/* ---- BodyHeader layout (components/body-header.tsx) -------------------------
+   Three columns: a thumbnail (BodyHeaderMedia, if any), the text (title,
+   description and anything else, stacked), and the page's button
+   (BodyHeaderButton): under the text on phones, beside it from sm up, like
+   Lending's header. In the components layer (and :where()), so any utility
+   class wins: a page can lay its header out itself (the profile cards); a
+   button that isn't a direct child is placed by its page. */
+@layer components {
+  :where([data-slot="body-header"]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: calc(var(--spacing) * 2);
+  }
+  :where([data-slot="body-header"] > *) {
+    grid-column: 2;
+  }
+  /* The thumbnail and the button take the title's row, and the next one too
+     when the title has something under it (a description, a badge), so the
+     thumbnail centres on the text that is there, never on an empty row. */
+  :where([data-slot="body-header"] > [data-slot="body-header-media"]) {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    margin-inline-end: calc(var(--spacing) * 4);
+  }
+  :where([data-slot="body-header"] > [data-body-header-button]) {
+    margin-top: calc(var(--spacing) * 2);
+    justify-self: start;
+  }
+  @media (width >= 40rem) {
+    :where([data-slot="body-header"] > [data-body-header-button]) {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: end;
+      margin-top: 0;
+      margin-inline-start: calc(var(--spacing) * 4);
+    }
+  }
+  :where([data-slot="body-header"]:has(> [data-slot="body-header-title"] ~ :not([data-body-header-button], [data-slot="body-header-dock"], [data-slot="body-header-media"])) > [data-slot="body-header-media"]) {
+    grid-row: 1 / span 2;
+  }
+  /* A title alone beside a thumbnail centres on it (not stretched to its height, top-aligned). */
+  :where([data-slot="body-header"]:has(> [data-slot="body-header-media"]):not(:has(> [data-slot="body-header-title"] ~ :not([data-body-header-button], [data-slot="body-header-dock"], [data-slot="body-header-media"]))) > [data-slot="body-header-title"]) {
+    align-self: center;
+  }
+  @media (width >= 40rem) {
+    :where([data-slot="body-header"]:has(> [data-slot="body-header-title"] ~ :not([data-body-header-button], [data-slot="body-header-dock"], [data-slot="body-header-media"])) > [data-body-header-button]) {
+      grid-row: 1 / span 2;
+    }
+  }
+}
+
+/* ---- BodyHeader docking (components/body-header.tsx) -----------------------
+   Phones: a BodyHeader title or button that has scrolled under the top bar
+   docks a copy in the bar. It rises in from the bar's lower edge, where the
+   original went under, while the site name rises out of its way; scrolling
+   back reverses both along the same path. Transitions on a docked / not
+   docked state (never tied to the scroll position), so they reverse from
+   wherever they are and never stop half-way when the finger does. A page
+   shown already scrolled starts in its final state (data-dock-instant).
+   The site name is hidden (visibility) only once it has faded, so it can't
+   be tapped or focused while out of the way, and has no view-transition name
+   while hidden, so a page push or pop moves it only on the side where it
+   shows. Its dock transition is on only while the page has a BodyHeader: a
+   switch to a page without one (a tab) is instant. Under Reduce Motion only
+   the fades remain (--motion-dock-shift). */
+[data-dock],
+:root:has(:is([data-body-header], [data-home-search]):not([style*="display: none"] *)) [data-bar-logo] {
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-spring),
+    translate var(--motion-duration-fast) var(--motion-spring),
+    visibility 0s;
+}
+[data-dock]:not([data-docked]) {
+  opacity: 0;
+  translate: 0 var(--motion-dock-shift);
+}
+:root:has([data-body-header]:is([data-title-docked], [data-start-docked]):not([style*="display: none"] *)) [data-bar-logo],
+:root:has([data-home-search][data-search-docked]:not([style*="display: none"] *)) [data-bar-logo] {
+  opacity: 0;
+  translate: 0 calc(-1 * var(--motion-dock-shift));
+  visibility: hidden;
+  view-transition-name: none;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-spring),
+    translate var(--motion-duration-fast) var(--motion-spring),
+    visibility 0s linear var(--motion-duration-fast);
+}
+[data-dock-instant] [data-dock],
+:root:has(:is([data-body-header], [data-home-search])[data-dock-instant]:not([style*="display: none"] *)) [data-bar-logo] {
+  transition: none;
+}
+/* Search fields keep type="search" (the search keyboard, a searchbox for
+   screen readers) without WebKit's own clear button and decoration, which
+   aren't in the theme (components/catalogue/search-box.tsx). */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  appearance: none;
+  display: none;
+}
+/* Number fields likewise keep type="number" (typing, the arrow keys' stepping;
+   inputmode picks the phone keyboard) without the browsers' own up and down
+   arrows, which aren't in the theme: Safari draws them inside the rounded
+   field all the time, Chromium on hover. Every number field on the site
+   (components/list-form.tsx), so the browsers match. Firefox: textfield. */
+input[type="number"] {
+  appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+/* ---- Home search docking (components/catalogue/home-search.tsx) -----------
+   Phones: Home's search, once under the top bar, docks a copy in the bar the
+   way a BodyHeader title does (the [data-dock] motion above), the site name
+   making way the same way. "My queue" (top-bar.tsx) folds to its icon, a
+   44px circle, to make room: its label's column closes (grid 1fr -> 0fr)
+   and fades while the pill's padding narrows. All of it reverses on the way
+   back, from wherever it is. A Home shown already scrolled starts in its
+   final state (data-dock-instant). Under Reduce Motion: fades only. */
+[data-bar-queue] {
+  transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, scale, padding-inline-start, padding-inline-end, gap;
+}
+[data-bar-queue-label] {
+  display: grid;
+  grid-template-columns: 1fr;
+  transition:
+    grid-template-columns var(--motion-duration-fast) var(--motion-spring),
+    opacity var(--motion-duration-fast) var(--motion-spring);
+  > * {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+:root:has([data-home-search][data-search-docked]:not([style*="display: none"] *)) {
+  [data-bar-queue] {
+    /* A 44px circle: the icon (1rem) centred, inside the button's 1px border. */
+    padding-inline: calc((var(--spacing) * 11 - 1rem) / 2 - 1px);
+    gap: 0;
+  }
+  [data-bar-queue-label] {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+}
+/* Staggered, so the field and the site name never sit on each other: going
+   in, the name leaves first and the field arrives a beat later; coming back,
+   the field leaves first and the name returns a beat later. */
+[data-home-search] [data-dock][data-docked],
+:root:has([data-home-search]:not([data-search-docked], [style*="display: none"] *)) [data-bar-logo] {
+  transition-delay: var(--home-dock-beat), var(--home-dock-beat), 0s;
+}
+/* "My queue" unfolds a beat later too, once the field has left its room (the
+   press feedback, the first seven properties, never waits). */
+:root:has([data-home-search]:not([data-search-docked], [style*="display: none"] *)) {
+  [data-bar-queue] {
+    transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, 0s, var(--home-dock-beat), var(--home-dock-beat), var(--home-dock-beat);
+  }
+  [data-bar-queue-label] {
+    transition-delay: var(--home-dock-beat);
+  }
+}
+:root:has([data-home-search]:not([style*="display: none"] *)) {
+  --home-dock-beat: calc(var(--motion-duration-fast) * 0.4);
+}
+:root:has([data-home-search][data-dock-instant]:not([style*="display: none"] *)) :is([data-bar-queue], [data-bar-queue-label]) {
+  transition: none;
+}
+/* No room for the label beside the site name (a long one at 320px): the pill
+   shows only its icon, as when docked (top-bar.tsx measures it, F34). Still
+   until measured; before that (the server's page, before the script runs) a
+   label too long ends with an ellipsis rather than a cut letter. */
+[data-bar-queue][data-queue-fold] {
+  padding-inline: calc((var(--spacing) * 11 - 1rem) / 2 - 1px);
+  gap: 0;
+  [data-bar-queue-label] {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+}
+[data-bar-queue]:not([data-queue-ready]),
+[data-bar-queue]:not([data-queue-ready]) [data-bar-queue-label] {
+  transition: none;
+}
+[data-bar-queue]:not([data-queue-ready]) [data-bar-queue-label] > * {
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bar-queue] {
+    transition-property: color, background-color, border-color, outline-color, box-shadow, opacity, scale;
+  }
+  [data-bar-queue-label] {
+    transition: opacity var(--motion-duration-fade) ease;
+  }
+}
+/* BodyHeader collapse (phones): past a step-by-step form's first step the
+   header leaves with the step (components/body-header.tsx, data-collapsed;
+   its title is in the bar by then): its content fades and slides toward the
+   start, as the step before it does, while the space it took closes (a
+   negative margin as tall as the header, --body-header-h), so what follows
+   rises with it. Back on the first step, the same path in reverse. Only the
+   content moves: the bar inside the header is fixed and stays. A page that
+   opens past the first step starts collapsed (data-dock-instant). Only a
+   header that has collapsed once ([data-collapsible]) takes these
+   transitions. On the way back the content fades in only once the space has
+   mostly opened again (--body-header-reveal-delay; about 90% of the way on
+   the spring), so it never shows under the step still moving down. Under
+   Reduce Motion: a fade, and the space closes and opens at once. */
+@media (width < 48rem) {
+  [data-body-header][data-collapsible] {
+    --body-header-reveal-delay: calc(var(--motion-duration) * 0.45);
+    transition: margin-block-end var(--motion-duration) var(--motion-spring);
+  }
+  [data-body-header][data-collapsible] > :not([data-slot="body-header-dock"]) {
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-spring) var(--body-header-reveal-delay),
+      translate var(--motion-duration) var(--motion-spring),
+      visibility 0s;
+  }
+  [data-body-header][data-collapsed] {
+    margin-block-end: calc(-1 * var(--body-header-h, 0px));
+  }
+  [data-body-header][data-collapsed] > :not([data-slot="body-header-dock"]) {
+    opacity: 0;
+    translate: calc(-1 * var(--pa-dir) * var(--motion-page-shift)) 0;
+    visibility: hidden;
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-spring),
+      translate var(--motion-duration) var(--motion-spring),
+      visibility 0s linear var(--motion-duration-fast);
+  }
+  /* As specific as the collapsed rule above, so a first frame never fades. */
+  [data-body-header][data-dock-instant],
+  [data-body-header][data-dock-instant][data-collapsed] > :not([data-slot="body-header-dock"]),
+  [data-body-header][data-dock-instant] > :not([data-slot="body-header-dock"]) {
+    transition: none;
+  }
+  /* Before the page's script runs (the server's HTML): a form already past
+     its first step, its marker in that HTML, hides the header's content
+     outright, so the first frame is already the collapsed one. Once the
+     script runs it takes over in place, without motion. */
+  [data-body-header]:not([data-collapsible]):has(~ [data-body-header-docked], ~ * [data-body-header-docked]) {
+    margin-block-end: 0; /* no gap after it either, as when collapsed */
+    > :not([data-slot="body-header-dock"]) {
+      display: none;
+    }
+  }
+}
+@media (width < 48rem) and (prefers-reduced-motion: reduce) {
+  [data-body-header][data-collapsible] {
+    --body-header-reveal-delay: 0s;
+    transition: none;
+  }
+}
+
+/* ---- Listing steps from the first frame (phones) ---------------------------
+   Once the page's script runs, useFullScreenSteps (components/listing/
+   wizard.tsx) fills the screen with the step form: no footer, no bottom
+   space, the form as tall as what is left below its top, its bar at the
+   bottom. These rules give the server's HTML the same layout, so the first
+   frame, before the script, already looks like that: while a step form is on
+   the page shown, the content area drops its footer and bottom space, and
+   every block from the main area down to the form becomes a column that
+   stretches to the bottom, the form taking what is left. Never for a block
+   kept hidden: a page Next keeps (display: none), or streamed content still
+   waiting ([hidden]). The script's measured min-height then only adds to it
+   (its slack while things move). Leaving the page, or the page kept hidden,
+   ends them.
+   The form's loading placeholder ([data-step-skeleton], the pages' Suspense
+   fallback, shown while the sign-in check runs) takes the same place: a plain
+   block down to the bottom, short of it by the page's gutter, no bar. Only
+   when the browser draws it (a client navigation): the server's HTML has no
+   marker, since WebKit holds a page load's first paint while the footer is
+   hidden (components/listing/step-skeleton.tsx). */
+@media (width < 48rem) {
+  [data-app-scroll]:has(form [data-step]:not([style*="display: none"] *, [hidden] *), [data-step-skeleton]:not([style*="display: none"] *, [hidden] *)) {
+    > footer {
+      display: none;
+    }
+    > main {
+      display: flex;
+      flex-direction: column;
+      padding-block-end: 0;
+    }
+  }
+  /* inline-size: the page's own column is centred with auto margins, which a
+     flex column would otherwise shrink to its content. */
+  [data-app-scroll] > main div:has(form [data-step], [data-step-skeleton]):not([style*="display: none"], [hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    inline-size: 100%;
+  }
+  [data-app-scroll] > main form:has([data-step]) {
+    flex: 1 0 auto;
+  }
+  [data-app-scroll] > main [data-step-skeleton] {
+    flex: 1 0 auto;
+    block-size: auto;
+    margin-block-end: calc(var(--spacing) * 4);
+  }
+}
+
+/* ---- Listing step bar (components/list-form.tsx, phones) -----------------
+   Back stays in the bar on every step. Where it isn't offered (the first
+   step, a step opened from the overview, an edit's overview) its column is
+   closed, it is hidden and inert, and the main button has the row. With our
+   own step slides ([data-slid], useStepFlow) the column opens and closes on
+   the fast spring with the step coming in, while Back fades and drifts in
+   from the end (out toward the end), from under the main button. Keep the
+   main cell's z-index: Back's pill can't be narrower than its padding, and
+   without it Back paints over the main button's start for the first frames.
+   One layout property moves (the gap is the middle track); 0fr 0px 2fr <->
+   1fr gap 1fr keeps the flex total at 2, so Back's share follows the spring.
+   No view transition: Safari's are document-wide, named parts can't be
+   tapped mid-way, and a second tap skips them. The browser's own Back, a
+   swipe, the first frame and a page shown again: no transition. Reduce
+   Motion: the columns change at once; Back only cross-fades. */
+[data-step-bar] {
+  --step-bar-gap: calc(var(--spacing) * 3);
+  display: grid;
+  grid-template-columns: 0fr 0px 2fr;
+}
+[data-step-bar][data-back] {
+  grid-template-columns: 1fr var(--step-bar-gap) 1fr;
+}
+[data-step-bar-back] {
+  grid-column: 1;
+  min-width: 0;
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  translate: calc(var(--pa-dir) * var(--motion-step-shift)) 0;
+}
+[data-step-bar][data-back] > [data-step-bar-back] {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+}
+[data-step-bar-main] {
+  grid-column: 3;
+  z-index: 1;
+  display: flex;
+}
+[data-step-bar][data-slid] {
+  transition: grid-template-columns var(--motion-duration-fast) var(--motion-spring);
+}
+[data-step-bar][data-slid][data-back] > [data-step-bar-back] {
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-spring),
+    translate var(--motion-duration-fast) var(--motion-spring),
+    visibility 0s;
+}
+[data-step-bar][data-slid]:not([data-back]) > [data-step-bar-back] {
+  transition:
+    opacity var(--motion-duration-fade) var(--motion-spring),
+    translate var(--motion-duration-fast) var(--motion-spring),
+    visibility 0s linear var(--motion-duration-fade);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-step-bar][data-slid] {
+    transition: none;
+  }
+  /* Back's drift is 0px here, but 0px <-> none would still run as a
+     translate transition (one that stays put): its fade only. */
+  [data-step-bar][data-slid][data-back] > [data-step-bar-back] {
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-spring),
+      visibility 0s;
+  }
+  [data-step-bar][data-slid]:not([data-back]) > [data-step-bar-back] {
+    transition:
+      opacity var(--motion-duration-fade) var(--motion-spring),
+      visibility 0s linear var(--motion-duration-fade);
+  }
+}
+
 /* ---- Page transitions (React <ViewTransition> in app/[locale]/template.tsx)
-   Phones only. Slides only when nav-effects.tsx marked a direction; tab to tab,
-   refreshes and swipe-backs the browser already animated stay instant. */
+   Phones only. Slides only when nav-effects.tsx marked a direction on <html>:
+   following a link pushes (forward), the Back button pops (back-root, or
+   back for its fallback link); tab to tab, refreshes and the browser's own
+   back and swipe stay instant. Engine-neutral on purpose (iPhone Safari):
+   plain transition names and :only-child, transform: translateX() in the
+   keyframes, custom properties only inherited from :root. Springs and
+   distances come from the Motion tokens, so under Reduce Motion the same
+   rules become a short cross-fade. */
 ::view-transition {
   pointer-events: none;
 }
 ::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-old(.page),
-::view-transition-new(.page) {
+::view-transition-new(root) {
   animation: none;
 }
-::view-transition-group(bottom-nav),
-::view-transition-group(back-bar) {
+/* Rules naming a view-transition class (.page: React's page content;
+   .bar-item: a title or docked buttons in the top bar, named per page) stay
+   on their own: a browser that can't parse one (Safari before 18.2) drops
+   only that rule, never the plain-name rules beside it. */
+::view-transition-old(.page),
+::view-transition-new(.page),
+::view-transition-new(.bar-item) {
   animation: none;
+}
+/* No group ever morphs its size or position (the browser's default when the
+   old and new boxes differ): things only translate and fade. The named
+   groups are listed too: the browser's own rule for a name outranks (*). */
+::view-transition-group(*),
+::view-transition-group(root),
+::view-transition-group(top-bar),
+::view-transition-group(bottom-nav),
+::view-transition-group(bar-logo),
+::view-transition-group(bar-back),
+::view-transition-group(bar-queue) {
+  animation: none;
+}
+::view-transition-group(.page),
+::view-transition-group(.bar-item) {
+  animation: none;
+}
+/* The phone bars are named groups above the page, so the page moves
+   underneath them. The top bar itself (top-bar: its background, the same on
+   every page) and the tab bar stay put when both pages have them (only the
+   new look shows); what is in the top bar has names of its own: the site
+   name (bar-logo), the back button (bar-back), Home's queue button
+   (bar-queue), and per page the title and docked buttons (.bar-item,
+   components/mobile/top-bar.tsx and body-header.tsx). Anything on one side
+   only moves with its page (below); the back button on both pages stays. */
+::view-transition-group(bottom-nav),
+::view-transition-group(bar-logo),
+::view-transition-group(bar-back),
+::view-transition-group(bar-queue) {
   z-index: 100;
 }
+::view-transition-group(.bar-item) {
+  z-index: 100;
+}
+::view-transition-group(top-bar) {
+  z-index: 99;
+}
+::view-transition-old(top-bar),
 ::view-transition-old(bottom-nav),
-::view-transition-old(back-bar) {
+::view-transition-old(bar-logo),
+::view-transition-old(bar-back),
+::view-transition-old(bar-queue) {
   display: none;
 }
+::view-transition-old(.bar-item) {
+  display: none;
+}
+::view-transition-new(top-bar),
 ::view-transition-new(bottom-nav),
-::view-transition-new(back-bar) {
+::view-transition-new(bar-logo),
+::view-transition-new(bar-back),
+::view-transition-new(bar-queue) {
   animation: none;
 }
-@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
-  html[data-nav="forward"]::view-transition-old(.page) {
-    --pa-slide: -48px;
-    animation: 140ms ease-in both pa-fade reverse, 300ms ease-in-out both pa-slide reverse;
+/* The old page leaves quickly (fade) while it shifts away; the new one fades
+   in just after and settles into place. Whatever is only on one side
+   (:only-child: the tab bar, the site name or the back button, a title,
+   docked buttons) moves with its page, sideways only, so nothing in the bars
+   ever seems to change height. Forward: out toward the start, in from the
+   end. Back: the mirror image, along the same path. Right-to-left pages
+   mirror both (--pa-dir).
+   Every rule here matches only a picture that really exists (:only-child),
+   never the empty other side of a name: WebKit also gives that missing
+   pseudo-element its animations, keeps them after the transition (finished,
+   or cancelled by React), and then won't start an animation of the same
+   name on that side next time (the bar then slid out at full opacity and
+   stopped partway on an iPhone). A name on both sides never animates. */
+@media (width < 48rem) {
+  :root[data-nav="forward"]::view-transition-old(.page):only-child,
+  :root[data-nav="forward"]::view-transition-old(.bar-item):only-child {
+    display: block;
+    animation:
+      var(--motion-duration-fade) var(--motion-spring) both pa-fade-out,
+      var(--motion-duration) var(--motion-spring) both pa-to-start;
   }
-  html[data-nav="forward"]::view-transition-new(.page) {
-    --pa-slide: 48px;
-    animation: 200ms ease-out 120ms both pa-fade, 300ms ease-in-out both pa-slide;
+  :root[data-nav="forward"]::view-transition-old(top-bar):only-child,
+  :root[data-nav="forward"]::view-transition-old(bottom-nav):only-child,
+  :root[data-nav="forward"]::view-transition-old(bar-logo):only-child,
+  :root[data-nav="forward"]::view-transition-old(bar-back):only-child,
+  :root[data-nav="forward"]::view-transition-old(bar-queue):only-child {
+    display: block;
+    animation:
+      var(--motion-duration-fade) var(--motion-spring) both pa-fade-out,
+      var(--motion-duration) var(--motion-spring) both pa-to-start;
   }
-  html[data-nav="back"]::view-transition-old(.page) {
-    --pa-slide: 48px;
-    animation: 140ms ease-in both pa-fade reverse, 300ms ease-in-out both pa-slide reverse;
+  :root[data-nav="forward"]::view-transition-new(.page):only-child,
+  :root[data-nav="forward"]::view-transition-new(.bar-item):only-child {
+    animation:
+      var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in,
+      var(--motion-duration) var(--motion-spring) both pa-from-end;
   }
-  html[data-nav="back"]::view-transition-new(.page) {
-    --pa-slide: -48px;
-    animation: 200ms ease-out 120ms both pa-fade, 300ms ease-in-out both pa-slide;
+  :root[data-nav="forward"]::view-transition-new(top-bar):only-child,
+  :root[data-nav="forward"]::view-transition-new(bottom-nav):only-child,
+  :root[data-nav="forward"]::view-transition-new(bar-logo):only-child,
+  :root[data-nav="forward"]::view-transition-new(bar-back):only-child,
+  :root[data-nav="forward"]::view-transition-new(bar-queue):only-child {
+    animation:
+      var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in,
+      var(--motion-duration) var(--motion-spring) both pa-from-end;
   }
-  /* Back button (BackBar): a document-level transition around history.back(),
-     because Next restores cached pages outside React's view transitions. The
-     bars are named groups (above), so only the page underneath slides. */
-  html[data-nav="back-root"]::view-transition-old(root) {
-    --pa-slide: 48px;
-    animation: 140ms ease-in both pa-fade reverse, 300ms ease-in-out both pa-slide reverse;
+  /* Back: "back" is a React transition (.page), "back-root" the Back
+     button's document transition around history.back() (root), because
+     Next restores cached pages outside React's view transitions. */
+  :root[data-nav="back"]::view-transition-old(.page):only-child {
+    animation:
+      var(--motion-duration-fade) var(--motion-spring) both pa-fade-out,
+      var(--motion-duration) var(--motion-spring) both pa-to-end;
   }
-  html[data-nav="back-root"]::view-transition-new(root) {
-    --pa-slide: -48px;
-    animation: 200ms ease-out 120ms both pa-fade, 300ms ease-in-out both pa-slide;
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(.bar-item):only-child {
+    display: block;
+    animation:
+      var(--motion-duration-fade) var(--motion-spring) both pa-fade-out,
+      var(--motion-duration) var(--motion-spring) both pa-to-end;
+  }
+  /* The root rules stay on their own, like .page: a browser that rejects
+     :only-child here drops only the bar rules, never the page slide. */
+  :root[data-nav="back-root"]::view-transition-old(root) {
+    animation:
+      var(--motion-duration-fade) var(--motion-spring) both pa-fade-out,
+      var(--motion-duration) var(--motion-spring) both pa-to-end;
+  }
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(top-bar):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bottom-nav):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bar-logo):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bar-back):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bar-queue):only-child {
+    display: block;
+    animation:
+      var(--motion-duration-fade) var(--motion-spring) both pa-fade-out,
+      var(--motion-duration) var(--motion-spring) both pa-to-end;
+  }
+  :root[data-nav="back"]::view-transition-new(.page):only-child {
+    animation:
+      var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in,
+      var(--motion-duration) var(--motion-spring) both pa-from-start;
+  }
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(.bar-item):only-child {
+    animation:
+      var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in,
+      var(--motion-duration) var(--motion-spring) both pa-from-start;
+  }
+  :root[data-nav="back-root"]::view-transition-new(root) {
+    animation:
+      var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in,
+      var(--motion-duration) var(--motion-spring) both pa-from-start;
+  }
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(top-bar):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bottom-nav):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bar-logo):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bar-back):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bar-queue):only-child {
+    animation:
+      var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in,
+      var(--motion-duration) var(--motion-spring) both pa-from-start;
   }
 }
-@keyframes pa-fade {
+/* Exits are written as their own keyframes (not "reverse"): a reversed
+   animation also reverses its easing, which would turn the spring around. */
+@keyframes pa-fade-in {
   from {
     opacity: 0;
   }
+}
+@keyframes pa-fade-out {
   to {
-    opacity: 1;
+    opacity: 0;
   }
 }
 /* Right-to-left pages slide the other way. */
@@ -391,11 +1543,23 @@ body:has([data-back-bar]:not([style*="display: none"] *)) [data-mobile-top] {
 :root[dir="rtl"] {
   --pa-dir: -1;
 }
-@keyframes pa-slide {
-  from {
-    translate: calc(var(--pa-slide) * var(--pa-dir));
-  }
+@keyframes pa-to-start {
   to {
-    translate: 0;
+    transform: translateX(calc(-1 * var(--motion-page-shift) * var(--pa-dir)));
+  }
+}
+@keyframes pa-to-end {
+  to {
+    transform: translateX(calc(var(--motion-page-shift) * var(--pa-dir)));
+  }
+}
+@keyframes pa-from-end {
+  from {
+    transform: translateX(calc(var(--motion-page-shift) * var(--pa-dir)));
+  }
+}
+@keyframes pa-from-start {
+  from {
+    transform: translateX(calc(-1 * var(--motion-page-shift) * var(--pa-dir)));
   }
 }

@@ -43,11 +43,15 @@ export function categoryArt(slug: string): CategoryArt {
   return ART[slug] ?? FALLBACK;
 }
 
-/** Item "photo" placeholder until real photos exist: the category illustration on its card colour. */
+/**
+ * Item "photo" placeholder until real photos exist: the category illustration on its card colour.
+ * The whole tile is the illustration's area, so it takes the light theme too (theme-light): in
+ * dark mode it looks as it does in light mode, like a photo would.
+ */
 export function CategoryArtwork({ slug, className, title }: { slug: string; className?: string; title?: string }) {
   const { Art, bg } = categoryArt(slug);
   return (
-    <div className={`flex items-center justify-center ${bg} ${className ?? ""}`}>
+    <div className={`theme-light flex items-center justify-center ${bg} ${className ?? ""}`}>
       <Art title={title} className="h-full max-h-full w-full" />
     </div>
   );

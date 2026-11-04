@@ -1,21 +1,26 @@
 import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { Clock, MapPin } from "lucide-react";
+import { BodyHeader, BodyHeaderTitle } from "@/components/body-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/category-icon";
 import { ItemPhoto } from "@/components/item-photo";
+import { PlaceDataCredit } from "@/components/place-data-credit";
 import { ReportButton } from "@/components/report-button";
-import { RequestForm } from "@/components/request-form";
+import { ExpectedBack, MyRequest, RequestForm } from "@/components/request-form";
+import { HashArrival } from "@/components/hash-arrival";
 import { StatusBadge } from "@/components/status-badge";
 import { localePath } from "@/i18n/config";
 import { Link } from "@/i18n/link";
 import { alternates, getT } from "@/i18n/server";
-import { getItem, getProfile, getProfileStats } from "@/lib/data/catalogue";
+import { getItem, getProfile, getProfileStats, itemReturnTime } from "@/lib/data/catalogue";
 import { getCurrentUser } from "@/lib/data/session";
 import { CONDITION_LABEL, damageLabel, feeLabel, getCategory, type ItemWithQueue } from "@/lib/domain";
+import { withReturnTime } from "@/lib/data/me";
 import { createClient } from "@/lib/supabase/server";
-import { BackBar } from "@/components/mobile/back-bar";
+import { TopBar } from "@/components/mobile/top-bar";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/item/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -27,19 +32,25 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/item/[id
 // Static frame; the item streams in (its id is a runtime param), and the
 // viewer-specific parts (request box, queue place, sticky bar) stream in
 // behind their own boundaries because they read the session.
+// #request (Rejoin in the queue, the phone bar's button) is the request box,
+// whatever state it is in; it takes focus when arrived at (HashArrival, which
+// waits for it to stream in).
 export default async function ItemPage({ params }: PageProps<"/[locale]/item/[id]">) {
   const t = await getT();
   return (
-    <Suspense
-      fallback={
-        <>
-          <BackBar title="" fallback="/browse" />
-          <p className="font-bold">{t("Loading…")}</p>
-        </>
-      }
-    >
-      <ItemContent params={params} />
-    </Suspense>
+    <>
+      <HashArrival />
+      <Suspense
+        fallback={
+          <>
+            <TopBar back fallback="/" />
+            <p className="font-bold">{t("Loading…")}</p>
+          </>
+        }
+      >
+        <ItemContent params={params} />
+      </Suspense>
+    </>
   );
 }
 
@@ -53,16 +64,16 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
   const damage = damageLabel(item, t);
 
   const priceBox = (
-    <div className="rounded-lg border-4 border-border bg-accent p-4 text-accent-foreground shadow sm:p-5">
-      <p className="text-sm font-bold uppercase">{t("Damage price")}</p>
-      <p className="text-4xl font-black sm:text-5xl">{damage}</p>
+    <div className="rounded-lg border border-border bg-accent p-4 text-accent-foreground shadow-sm sm:p-5">
+      <p className="text-sm font-bold">{t("Damage price")}</p>
+      <p className="text-4xl font-bold sm:text-5xl">{damage}</p>
       <p className="mt-2 text-sm font-medium">
         {item.damage_waived
           ? t("The lender has set no charge if this comes back damaged or lost.")
           : t("What you'd owe the lender if this comes back damaged or lost. Settled directly between you two.")}{" "}
         {t("The site doesn't collect or hold any money.")}
       </p>
-      <p className="mt-3 border-t-2 border-border pt-3 font-bold">
+      <p className="mt-3 border-t border-border pt-3 font-bold">
         {item.is_free ? t("Free to borrow") : t("Fee: {fee} (paid directly to the lender)", { fee: feeLabel(item, t) })}
       </p>
     </div>
@@ -70,10 +81,10 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
 
   return (
     <div>
-      <BackBar title={item.title} fallback="/browse" />
+      <TopBar back fallback="/" />
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-8">
         <div className="space-y-5">
-          <div className="space-y-3">
+          <BodyHeader className="gap-y-3">
             <div className="flex flex-wrap gap-2">
               <StatusBadge status={item.status} inLine={inLine} />
               {category && (
@@ -83,13 +94,15 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
               )}
               <Badge variant="outline">{t(CONDITION_LABEL[item.condition])}</Badge>
             </div>
-            <h1 dir="auto" className="text-3xl font-black sm:text-4xl ltr:text-left rtl:text-right">{item.title}</h1>
-          </div>
+            <BodyHeaderTitle dir="auto" className="text-3xl sm:text-4xl ltr:text-left rtl:text-right">
+              {item.title}
+            </BodyHeaderTitle>
+          </BodyHeader>
           <ItemPhoto
             item={item}
-            priority
+            preload
             sizes="(min-width: 1024px) 640px, 100vw"
-            className="aspect-video rounded-lg border-4 border-border shadow sm:aspect-[4/3]"
+            className="aspect-video rounded-lg border border-border sm:aspect-[4/3]"
             artClassName="p-4 sm:p-8"
           />
           {/* On phones the price sits right under the photo, above the description. */}
@@ -99,10 +112,32 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
               {item.description}
             </p>
           )}
-          <p className="font-medium">{t("Pickup: {city}", { city: item.city })}</p>
+          {/* The public area only (docs/copy-en.md 37.3); the exact address comes with approval. */}
+          {item.approx ? (
+            <section aria-labelledby="meeting-area-title" className="space-y-1 rounded-lg border border-border bg-card p-4 shadow-xs">
+              <h2 id="meeting-area-title" className="flex items-start gap-2 font-bold">
+                <MapPin aria-hidden className="mt-0.5 size-5 shrink-0" />
+                <span className="min-w-0 break-words">{t.rich("Meeting area: {area}", { area: <bdi>{item.city}</bdi> })}</span>
+              </h2>
+              <p className="text-sm">{item.approx.step === 0.05 ? t("Within about 7 km") : t("Within about 1.5 km")}</p>
+              <p className="text-sm">{t("The lender shares the exact address after approving your request.")}</p>
+              <PlaceDataCredit className="pt-1" />
+            </section>
+          ) : (
+            <p className="flex items-center gap-2 font-medium">
+              <MapPin aria-hidden className="size-5 shrink-0" />
+              {t("Meeting area not set yet")}
+            </p>
+          )}
 
-          <section aria-labelledby="queue-title" className="rounded-lg border-2 border-border bg-card p-4 shadow-xs">
-            <h2 id="queue-title" className="font-black">{t.ctx("item page heading", "Queue")}</h2>
+          {item.status === "on_loan" && (
+            <Suspense fallback={null}>
+              <ReturnTimeNote itemId={item.id} />
+            </Suspense>
+          )}
+
+          <section aria-labelledby="queue-title" className="rounded-lg border border-border bg-card p-4 shadow-xs">
+            <h2 id="queue-title" className="font-bold">{t.ctx("item page heading", "Queue")}</h2>
             <p className="text-sm">
               {inLine > 0
                 ? t.plural(inLine, "{count} person in line.", "{count} people in line.")
@@ -117,10 +152,10 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
           </section>
 
           {lender && (
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-border bg-card p-4 shadow-xs">
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-xs">
               <div>
-                <p className="text-xs font-bold uppercase">{t("Lender")}</p>
-                <Link className="inline-flex min-h-11 md:min-h-10 items-center font-black underline underline-offset-4" href={`/profile/${lender.id}`}>
+                <p className="text-xs font-bold">{t("Lender")}</p>
+                <Link className="inline-flex items-center font-bold underline underline-offset-4" href={`/profile/${lender.id}`}>
                   <bdi>{lender.display_name}</bdi>
                 </Link>
                 <p className="text-sm">
@@ -141,8 +176,8 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
 
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <div className="hidden lg:block">{priceBox}</div>
-          <Suspense fallback={<div className="h-40 animate-pulse rounded-lg border-2 border-border bg-muted" aria-hidden />}>
-            <RequestArea item={item} />
+          <Suspense fallback={<div className="h-40 animate-pulse rounded-lg border border-border bg-muted" aria-hidden />}>
+            <RequestArea item={item} lenderName={lender?.display_name ?? null} />
           </Suspense>
         </aside>
       </div>
@@ -161,6 +196,61 @@ const myQueuePosition = cache(async (itemId: string) => {
   return error || typeof data !== "number" ? null : data;
 });
 
+/**
+ * The viewer's own unfinished loan for this item, if any (RLS: own loans only;
+ * the owner is filtered out by the callers), with its return time from the
+ * same row (supabase/18: the agreed time and a pending proposal, and who made
+ * it; all null before 18 runs).
+ */
+const myOpenLoan = cache(async (itemId: string, userId: string) => {
+  const supabase = await createClient();
+  const { data, error } = await withReturnTime(
+    (cols) =>
+      supabase
+        .from("loans")
+        .select(cols)
+        .eq("item_id", itemId)
+        .eq("borrower_id", userId)
+        .in("status", ["requested", "approved", "handed_off"])
+        .limit(1),
+    "id, status",
+  );
+  if (error || !data?.length) return null;
+  const row = data[0] as unknown as {
+    id: string;
+    status: "requested" | "approved" | "handed_off";
+    due_at?: string | null;
+    due_proposal_at?: string | null;
+    due_proposed_by?: string | null;
+  };
+  const proposalAt = row.due_proposal_at ?? null;
+  return {
+    id: row.id,
+    status: row.status,
+    agreedAt: row.due_at ?? null,
+    proposalAt,
+    proposalByMe: proposalAt !== null && row.due_proposed_by === userId,
+  };
+});
+
+/**
+ * When the item is expected back, for everyone and without names
+ * (item_return_time; nothing before supabase/16 is applied). The queue box
+ * below stays as it is: no wait estimates.
+ */
+async function ReturnTimeNote({ itemId }: { itemId: string }) {
+  const due = await itemReturnTime(itemId);
+  if (!due) return null;
+  return (
+    <p className="flex items-start gap-2 rounded-lg border border-border bg-card p-4 font-bold shadow-xs">
+      <Clock aria-hidden className="mt-0.5 size-5 shrink-0" />
+      <span>
+        <ExpectedBack dueAt={due.due_at} agreed={due.agreed} />
+      </span>
+    </p>
+  );
+}
+
 async function MyPlace({ itemId, inLine }: { itemId: string; inLine: number }) {
   const user = await getCurrentUser();
   if (!user) return null;
@@ -168,12 +258,12 @@ async function MyPlace({ itemId, inLine }: { itemId: string; inLine: number }) {
   return pos ? <strong> {t("You're #{pos} of {total}.", { pos, total: inLine })}</strong> : null;
 }
 
-async function RequestArea({ item }: { item: ItemWithQueue }) {
+async function RequestArea({ item, lenderName }: { item: ItemWithQueue; lenderName: string | null }) {
   const [user, t] = await Promise.all([getCurrentUser(), getT()]);
   const canRequest = item.status === "available" && item.queue_length === 0;
   if (!user) {
     return (
-      <div id="request" className="scroll-mt-4 space-y-3 rounded-lg border-2 border-border bg-card p-5 shadow">
+      <div id="request" tabIndex={-1} className="scroll-mt-4 space-y-3 rounded-lg border border-border bg-card p-5 shadow-sm">
         <p className="font-bold">{canRequest ? t("Sign in to request this item.") : t("Sign in to join the queue.")}</p>
         <Button asChild size="lg" className="w-full">
           <Link href={`/login?next=${encodeURIComponent(localePath(`/item/${item.id}`, t.locale))}`}>{t("Sign in")}</Link>
@@ -182,11 +272,27 @@ async function RequestArea({ item }: { item: ItemWithQueue }) {
     );
   }
   const isOwner = user.id === item.owner_id;
-  const pos = isOwner ? null : await myQueuePosition(item.id);
+  if (isOwner) {
+    return (
+      <div id="request" tabIndex={-1} className="scroll-mt-4 space-y-3 rounded-lg border border-border bg-muted p-4 shadow-sm">
+        <p className="font-bold">{t("This is your listing. Borrowers will see the request button here.")}</p>
+        <Button asChild variant="outline">
+          <Link href={`/item/${item.id}/edit`}>{t("Edit listing")}</Link>
+        </Button>
+      </div>
+    );
+  }
+  const open = await myOpenLoan(item.id, user.id);
+  if (open) {
+    return (
+      <MyRequest loanId={open.id} status={open.status} agreedAt={open.agreedAt} proposalAt={open.proposalAt} proposalByMe={open.proposalByMe} />
+    );
+  }
+  const pos = await myQueuePosition(item.id);
   if (pos) {
     return (
-      <div className="rounded-lg border-2 border-border bg-card p-5 shadow">
-        <p className="font-black">{t("You're #{pos} of {total} in line.", { pos, total: item.queue_length })}</p>
+      <div id="request" tabIndex={-1} className="scroll-mt-4 rounded-lg border border-border bg-card p-5 shadow-sm">
+        <p className="font-bold">{t("You're #{pos} of {total} in line.", { pos, total: item.queue_length })}</p>
         <Button asChild variant="outline" className="mt-3"><Link href="/queue">{t("Go to my queue")}</Link></Button>
       </div>
     );
@@ -198,7 +304,9 @@ async function RequestArea({ item }: { item: ItemWithQueue }) {
       damageWaived={item.damage_waived}
       currency={item.currency}
       canRequest={canRequest}
-      isOwner={isOwner}
+      isOwner={false}
+      meetingArea={item.approx ? item.city : null}
+      lenderName={lenderName}
     />
   );
 }
@@ -211,16 +319,16 @@ async function RequestArea({ item }: { item: ItemWithQueue }) {
 async function StickyRequestBar({ item, damage }: { item: ItemWithQueue; damage: string }) {
   const [user, t] = await Promise.all([getCurrentUser(), getT()]);
   if (user?.id === item.owner_id) return null;
-  if (user && (await myQueuePosition(item.id))) return null;
+  if (user && ((await myQueuePosition(item.id)) || (await myOpenLoan(item.id, user.id)))) return null;
   const canRequest = item.status === "available" && item.queue_length === 0;
   return (
-    <div className="sticky bottom-0 z-40 -mx-4 -mb-8 mt-8 flex items-center justify-between gap-3 border-t-4 border-border bg-background px-4 py-3 lg:hidden [body:has([data-request-sent])_&]:hidden">
+    <div className="sticky bottom-0 z-40 -mx-4 -mb-8 mt-8 flex items-center justify-between gap-3 border-t border-border bg-background px-4 py-3 lg:hidden [body:has([data-request-sent]:not([style*='display:_none']_*))_&]:hidden">
       {/* The price is never cut off; a long button label wraps instead. */}
       <div className="shrink-0">
-        <p className="text-xs font-bold uppercase">{t("Damage price")}</p>
-        <p className="text-xl font-black whitespace-nowrap">{damage}</p>
+        <p className="text-xs font-bold">{t("Damage price")}</p>
+        <p className="text-xl font-bold whitespace-nowrap">{damage}</p>
       </div>
-      <Button asChild size="lg" className="h-auto min-h-12 min-w-0 py-1.5 whitespace-normal text-center">
+      <Button asChild size="lg" className="h-auto min-w-0 py-3 whitespace-normal text-center">
         <a href="#request">{!user ? t("Sign in") : canRequest ? t("Request to borrow") : t("Join the queue")}</a>
       </Button>
     </div>

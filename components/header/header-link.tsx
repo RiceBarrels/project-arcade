@@ -2,7 +2,7 @@
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Link } from "@/i18n/link";
-import { headerChip } from "./styles";
+import { headerIcon } from "./styles";
 
 /**
  * Header icon link. The label is for screen readers, and a tooltip shows it
@@ -14,12 +14,12 @@ export function HeaderLink({ href, label, icon }: { href: string; label: string;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Link href={href} className={`${headerChip} justify-center px-2.5`}>
+        <Link href={href} className={headerIcon}>
           {icon}
           <span className="sr-only">{label}</span>
         </Link>
       </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6} className="border-2 border-border text-sm font-bold">
+      <TooltipContent side="bottom" sideOffset={6}>
         {label}
       </TooltipContent>
     </Tooltip>

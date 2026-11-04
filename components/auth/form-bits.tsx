@@ -57,7 +57,7 @@ export function FormError({ message }: { message?: string }) {
   const t = useT();
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-lg border-2 border-border bg-background p-3 text-sm font-bold text-destructive">
+    <p role="alert" className="rounded-lg border bg-background p-3 text-sm font-bold text-destructive">
       {t(message, { sender: EMAIL_SENDER })}
     </p>
   );
@@ -67,7 +67,7 @@ export function FormOk({ message }: { message?: string }) {
   const t = useT();
   if (!message) return null;
   return (
-    <p role="status" className="rounded-lg border-2 border-border bg-secondary p-3 text-sm font-bold text-secondary-foreground">
+    <p role="status" className="rounded-lg bg-secondary p-3 text-sm font-bold text-secondary-foreground">
       {t(message)}
     </p>
   );

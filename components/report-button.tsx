@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { usePathname } from "next/navigation";
 import { Flag } from "lucide-react";
+import { BodyHeaderButton } from "@/components/body-header";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,27 +17,51 @@ import {
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { useT } from "@/i18n/client";
-import { msg } from "@/i18n/msg";
+import { sendReport } from "@/components/reports/actions";
+import { REPORT_DETAILS_MAX, REPORT_ERROR, REPORT_REASONS } from "@/components/reports/shared";
+import { useRouter, useT } from "@/i18n/client";
+import { WRITES_ENABLED } from "@/lib/domain";
 
-const REASONS = [
-  msg("Unsafe or dangerous item"),
-  msg("Illegal or prohibited item"),
-  msg("Fake or misleading listing"),
-  msg("Item not as described"),
-  msg("Harassment or abuse"),
-  msg("Spam"),
-  msg("Something else"),
-];
+const REASONS = REPORT_REASONS.map((r) => r.label);
 
-// Mock only: nothing is sent. Maps to public.reports (reported_item_id XOR reported_user_id).
-export function ReportButton({ target, targetId }: { target: "listing" | "user"; targetId: string }) {
+// Sends public.reports (reported_item_id XOR reported_user_id) through
+// sendReport. Signed out, "Send report" goes to sign in and back. With
+// WRITES_ENABLED off the confirm step shows the sent screen without sending.
+// `inBodyHeader`: the button is its page's BodyHeader action, so on phones it
+// docks in the top bar once scrolled past (body-header.tsx); the docked copy
+// presses this one, so it opens the same dialog.
+export function ReportButton({
+  target,
+  targetId,
+  inBodyHeader = false,
+}: {
+  target: "listing" | "user";
+  targetId: string;
+  inBodyHeader?: boolean;
+}) {
   const t = useT();
+  const Trigger = inBodyHeader ? BodyHeaderButton : Button;
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"form" | "confirm" | "sent">("form");
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
   const [error, setError] = useState(false);
+  // An English source string (msg) from sending, translated when shown.
+  const [sendError, setSendError] = useState("");
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  function send() {
+    setSendError("");
+    if (!WRITES_ENABLED) return setStep("sent");
+    startTransition(async () => {
+      const res = await sendReport({ target, targetId, reason, details }).catch(() => ({ ok: false as const, error: REPORT_ERROR }));
+      if (res.ok) return setStep("sent");
+      if ("signedOut" in res && res.signedOut) return router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      setSendError(res.error);
+    });
+  }
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -44,21 +70,21 @@ export function ReportButton({ target, targetId }: { target: "listing" | "user";
       setReason("");
       setDetails("");
       setError(false);
+      setSendError("");
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button
+        <Trigger
           variant="outline"
           size="sm"
-          className="min-h-11 md:min-h-10"
           title={t("Something wrong with this listing or user? Let us know.")}
           data-report-target={`${target}:${targetId}`}
         >
           <Flag aria-hidden /> {t("Report")}
-        </Button>
+        </Trigger>
       </DialogTrigger>
       <DialogContent>
         {step === "sent" ? (
@@ -79,9 +105,10 @@ export function ReportButton({ target, targetId }: { target: "listing" | "user";
                 {t("Send this report? We'll review it, but we may not be able to reply to you personally.")}
               </DialogDescription>
             </DialogHeader>
+            {sendError && <p role="alert" className="text-sm font-bold text-destructive">{t(sendError)}</p>}
             <DialogFooter>
-              <Button variant="outline" onClick={() => setStep("form")}>{t("Cancel")}</Button>
-              <Button onClick={() => setStep("sent")}>{t("Send report")}</Button>
+              <Button variant="outline" disabled={pending} onClick={() => setStep("form")}>{t("Cancel")}</Button>
+              <Button disabled={pending} onClick={send}>{t("Send report")}</Button>
             </DialogFooter>
           </>
         ) : (
@@ -111,7 +138,7 @@ export function ReportButton({ target, targetId }: { target: "listing" | "user";
               className="gap-1"
             >
               {REASONS.map((r) => (
-                <label key={r} className="flex min-h-11 md:min-h-10 cursor-pointer items-center gap-3 font-medium">
+                <label key={r} className="flex cursor-pointer items-center gap-3 py-2 font-medium">
                   <RadioGroupItem value={r} /> {t(r)}
                 </label>
               ))}
@@ -123,7 +150,7 @@ export function ReportButton({ target, targetId }: { target: "listing" | "user";
                 id={`report-details-${targetId}`}
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                maxLength={1000}
+                maxLength={REPORT_DETAILS_MAX}
                 placeholder={t("What happened? Keep it factual.")}
               />
             </div>

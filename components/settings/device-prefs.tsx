@@ -19,11 +19,11 @@ export function DevicePrefs() {
   }, []);
 
   return (
-    <section aria-labelledby="settings-device" className="rounded-lg border-4 border-border bg-card p-5 text-card-foreground shadow sm:p-6">
-      <h2 id="settings-device" className="mb-4 flex items-center gap-2 text-2xl font-black">
+    <section aria-labelledby="settings-device" className="rounded-lg border border-border bg-card p-5 text-card-foreground shadow sm:p-6">
+      <h2 id="settings-device" className="mb-4 flex items-center gap-2 text-2xl font-bold">
         <Smartphone aria-hidden className="size-6" /> {t("This device")}
       </h2>
-      <div className="flex min-h-11 items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
         <label htmlFor="haptics" className="font-bold">
           {t("Vibrate on tap")}
         </label>

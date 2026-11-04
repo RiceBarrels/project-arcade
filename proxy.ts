@@ -11,7 +11,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 //    and no page content. Email links (/auth/...) and the access page pass.
 // 1. Refreshes the Supabase session (cookies) so Server Components see a valid user.
 // 2. Sends signed-out visitors on private pages to /login?next=...
-// 3. Sends "/" and locale-less page paths (/browse, /item/<id>) to the language
+// 3. Sends "/" and locale-less page paths (/lending, /item/<id>) to the language
 //    picked in the switcher (pa_locale cookie), else English. No Accept-Language
 //    guessing: the language only changes when the visitor picks one.
 // 4. Returns a real 404 for unknown locales and unknown item/profile ids.
@@ -30,17 +30,19 @@ function rewriteNotFound(request: NextRequest, locale: string) {
   return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404, request: { headers } });
 }
 
-// Paths outside the locale tree that still need the session (email links).
-const NON_LOCALE_PREFIXES = new Set(["auth"]);
+// Paths outside the locale tree that still need the session: email links,
+// and the API (app/api: the geocoder, behind sign-in). The beta gate above
+// still applies to /api.
+const NON_LOCALE_PREFIXES = new Set(["auth", "api"]);
 
 // Page sections that also work without a locale in front (old or hand-typed links).
 const BARE_SECTIONS = new Set([
-  "browse", "queue", "list", "profile", "signup", "login", "terms", "privacy", "messages", "settings", "item", "changelog",
+  "queue", "lending", "profile", "signup", "login", "terms", "privacy", "messages", "settings", "item", "changelog", "language", "appearance",
 ]);
 
 // Private pages (first segment after the locale). "profile" is private only
 // without an id (/en/profile is "my profile"; /en/profile/<id> is public).
-const PRIVATE_SECTIONS = new Set(["list", "queue", "settings", "messages", "reset-password"]);
+const PRIVATE_SECTIONS = new Set(["lending", "queue", "settings", "messages", "reset-password"]);
 const SIGNED_OUT_ONLY = new Set(["login", "signup"]);
 
 // Id routes: the row must exist and be visible to this visitor under RLS
@@ -146,13 +148,13 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Skip Next internals and top-level static files only (e.g. /favicon.ico,
-      // /robots.txt): nothing under /en/... can skip the checks, whatever its
-      // extension. Link prefetches run proxy too: they return page content, so
+      // Skip Next internals, our web fonts (public/fonts) and top-level static
+      // files only (e.g. /favicon.ico, /robots.txt): nothing under /en/... can
+      // skip the checks, whatever its extension. Link prefetches run proxy too: they return page content, so
       // the beta gate has to see them, and Proxy can't tell them apart (Next
       // strips the prefetch headers). Before the gate they skipped it (cost);
       // see docs/PROJECT.md, "Before going public".
-      source: "/((?!_next/|_vercel/|[^/]+\\.(?:ico|png|jpg|jpeg|gif|svg|webp|avif|txt|xml|webmanifest|woff2?|map)$).*)",
+      source: "/((?!_next/|_vercel/|fonts/|[^/]+\\.(?:ico|png|jpg|jpeg|gif|svg|webp|avif|txt|xml|webmanifest|woff2?|map)$).*)",
     },
   ],
 };

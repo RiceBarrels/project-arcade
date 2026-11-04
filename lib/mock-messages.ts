@@ -15,6 +15,10 @@ export const previewThread: ThreadData = {
   itemCategory: "camping",
   myId: BORROWER_ID,
   other: LENDER,
+  // A made-up address: the preview never calls loan_meeting_place.
+  meetingAddress: "1 Sample Lane, Exampleton",
+  meetingAddressChanged: false,
+  canShareMeetingAddress: false,
   messages: [
     {
       id: "preview-1",
