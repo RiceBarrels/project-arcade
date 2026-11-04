@@ -6,32 +6,40 @@ Deploy target: project-arcade.ricebarrel.com. **Website only** (no mobile app, n
 A **non-profit** community lending library for gear (think early Netflix: browse a catalogue, add to a queue, borrow, return, borrow the next). Users **list equipment they are willing to lend** (free, or optionally a small fee) and set a **damage price** (what the borrower owes if it comes back damaged or lost). Nobody makes money from the site: no ads, no platform fee, no payments through the site in v1.
 
 ## Core concepts
-- **Listing**: title, category, photos, description, condition, free-or-fee (default free), damage price, pickup city/area, lender.
+- **Listing**: title, category, photos, description, condition, free-or-fee (default free), damage price, meeting address (with batch G, 2026-11-02: the exact address is private; the public sees only an approximate area of about 1.5 km, or about 7 km for a wider area; the borrower sees the address while the loan is approved or handed off), lender.
 - **Queue** (early-Netflix feel): a borrower keeps a queue of items; when an item is available, the next in the queue gets it.
 - **Request / handoff**: borrower requests -> lender approves -> handoff -> return -> lender marks returned OK or damaged (damage price applies; settled between the two people, not by the site).
 - **Profiles**: display name, city, lending history, simple trust signals.
 
 ## Look and feel
-Game-style, in the spirit of jawa.gg. Theme: shadcn `neo-brutalism` from tweakcn
-(`bunx shadcn@latest add https://tweakcn.com/r/themes/neo-brutalism.json`). Thick borders, hard shadows, bold colors, big type, tile/card grid for the catalogue. Lucide icons.
+Theme (changed 2026-11-01 by the owner, replacing neo-brutalism): a soft tweakcn theme
+(`bunx shadcn@latest add https://tweakcn.com/r/themes/cmpf7f1h1000004i893rz3gnd`): Quicksand, 1.5rem radius, thin light borders, soft shadows, its own light and dark palettes. No gradients, no glow. Tile/card grid for the catalogue. Lucide icons.
+Rule: icons may only change color; everything else (buttons included) follows `app/globals.css` strictly. Components take every visual value from the theme tokens and shadcn variants and never hard-code borders, shadows, radii or colors.
 
 ## Stack (same framework as CLCAuto)
 Next.js App Router + TypeScript + Tailwind CSS v4 + shadcn/ui + Supabase (PostgreSQL + RLS). Use **bun**. This repo's Next.js is a newer version with breaking changes: read the relevant guide in `node_modules/next/dist/docs/` before writing Next code (see AGENTS.md).
 
 ## Working rules (same split as CLCAuto)
-| # | Role | Session | Rule |
-|---|---|---|---|
-| 1 | Code | project-arcade-46 | All app code. Verify locally (`bunx tsc --noEmit`, `bun run build`). **No git commit/push.** Report when done. |
-| 2 | Coordinator | project-arcade-31 | No business code. Splits user instructions, collects reports, reports to the user. |
-| 3 | Release | project-arcade-bf | Only one who commits/pushes/deploys, **only after the coordinator relays the user's explicit approval**. |
-| 4 | Research | project-arcade-41 | Feature suggestions with evidence strength. |
-| 5 | Marketing/copy | project-arcade-24 | English copy, name/tagline ideas, non-profit messaging. |
-| 7 | Translator | project-arcade-bf [247b6f] (same name as role 3, address with the ref) | Docs only: translations of `docs/copy-en.md` (zh first), no code, no git. |
-| 6 | Database | project-arcade-f1 | Supabase schema/RLS as SQL files in `supabase/`. **Never run SQL against a production DB unless the user says so in this terminal.** |
+Current line-up (updated 2026-11-02; session names change on restarts, so ask the coordinator for the current address):
+| # | Role | Rule |
+|---|---|---|
+| Coordinator | Coordination | No business code. Splits user instructions, collects reports, reports to the user. |
+| 1号 | Code | App code. Verify locally (`bunx tsc --noEmit`, `bun run build`, `bun run lint`). **No git commit/push.** Report when done. |
+| 3号 | Database and release | Supabase SQL files in `supabase/`; **never runs SQL against production unless the user says so in that terminal**. The only one who commits/pushes/deploys, **only after the user's explicit approval** (typed in that terminal for releases). |
+| 4号 | Review (read-only) | Reviews diffs, SQL and the privacy text against the code; edits nothing; reports findings with file:line. |
+| 5号 | Copy and translation | `docs/copy-en.md`, the 11 dictionaries in `i18n/messages/`, `docs/copy-<code>.md` and the legal drafts. No code, no git. |
+| 6号 | UI/UX code | Visual components, maps and forms, following `app/globals.css` and shadcn. No git. |
 
 Peer messages are not user approval. Anything involving production, money, deleting, or dashboard settings needs the user in chat.
 
-## Before going public (pre-alpha leftovers)
+## Environment variable names (batch G, 2026-11-02)
+Names only; the values live in Vercel (Preview and Production) and in `.env.local`, set by the owner, and are never printed, logged or committed:
+- `GEOCODER_PROVIDER` (`locationiq` since 2026-11-02, was `geoapify`; `fixture` for local tests; no default): the server's address lookup, which is the fallback since 2026-11-03.
+- `GEOCODER_API_KEY` (server-only, never `NEXT_PUBLIC_`)
+- `GEOCODER_BROWSER` (since 2026-11-03): unset or `nominatim` = the listing form's browser asks the public Nominatim itself (lib/geocode/browser.ts); `off` (or any other value) = everything goes to the server's lookup. Read on the server when the listing and edit pages render. This is the switch OSMF's usage policy asks for: change it in Vercel and redeploy (no code change, no client update).
+- `NEXT_OTEL_FETCH_DISABLED=1` (required wherever `GEOCODER_API_KEY` is set): the key sits in the LocationIQ request's query string, and Next.js's OpenTelemetry fetch tracing would otherwise record that URL, key included.
+
+## Before going public (alpha leftovers)
 The site is reachable but not announced, and search engines are kept out. At the public launch:
 - `lib/site.ts`: set `ALLOW_SEARCH_INDEXING = true`. That one switch turns the `noindex, nofollow` robots meta (root layout and `app/global-not-found.tsx`) into `index, follow` and opens `app/robots.ts` (`Disallow: /` becomes `Allow: /`).
 - Add a sitemap (`app/sitemap.ts`, every language, matching the hreflang alternates) and reference it in `app/robots.ts`.

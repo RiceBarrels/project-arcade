@@ -5,23 +5,23 @@
 - **Status / Estado:** machine-assisted draft — needs native-speaker review (borrador asistido por máquina; necesita revisión de un hablante nativo). Todavía no lo ha revisado ningún hablante nativo.
 - **Variante:** español neutro de Latinoamérica (estilo es-419). Sin «vosotros» y sin vocabulario exclusivo de España (por ejemplo, no se usa «vale», «coger» ni «ordenador»). Se evitan los regionalismos marcados.
 
-> **Nota de traducción (no es texto de la página):** Este archivo es la traducción al español de `docs/copy-en.md`. La numeración de las secciones coincide con la versión en inglés. Los marcadores de posición (`{amount}`, `{item}`, `{left}`, `{Lender}`, `{Name}`, `{n}`, `{email}`, `{listing / user}`) y los marcadores entre corchetes (`[contact email]`, `[Link to privacy policy]`) se dejan tal cual, igual que las rutas de enlaces (`/terms`, `/privacy`, `/list`). Los términos están pendientes de confirmación; ver la tabla «Términos por confirmar» al final. Las secciones 8 y 15 son borradores legales: se tradujeron con fidelidad y se conservan sin cambios las marcas DRAFT, TO CONFIRM y NEEDS LAWYER CONFIRMATION del original.
+> **Nota de traducción (no es texto de la página):** Este archivo es la traducción al español de `docs/copy-en.md`. La numeración de las secciones coincide con la versión en inglés. Los marcadores de posición (`{amount}`, `{item}`, `{left}`, `{Lender}`, `{Name}`, `{n}`, `{email}`, `{listing / user}`) y los marcadores entre corchetes (`[contact email]`, `[Link to privacy policy]`) se dejan tal cual, igual que las rutas de enlaces (`/terms`, `/privacy`, `/lending/new`). Los términos están pendientes de confirmación; ver la tabla «Términos por confirmar» al final. Las secciones 8 y 15 son borradores legales: se tradujeron con fidelidad y se conservan sin cambios las marcas DRAFT, TO CONFIRM y NEEDS LAWYER CONFIRMATION del original.
 >
-> Versión en inglés de referencia: copy-en.md (versión del 2026-10-20). Si cambia la versión en inglés, hay que actualizar este archivo.
+> Versión en inglés de referencia: copy-en.md (versión del 2026-11-01). Si cambia la versión en inglés, hay que actualizar este archivo.
 
 Tono: estilo de juego, amigable, directo. Sin exagerar y sin prometer lo que el sitio no puede cumplir (en la v1 el sitio no gestiona pagos ni disputas). Al usuario se le habla de «tú» en toda la interfaz. Excepción: las páginas legales, sección 8 (/terms) y sección 15 (política de privacidad), usan «usted» (decisión del usuario; ver la fila «forma de tratamiento» en la tabla de términos).
 
 ## 1. Nombre del sitio y lema (DECIDIDO)
 
 **Nombre del sitio:** project-arcade (no se traduce)
-**Línea pequeña bajo el nombre:** pre-alpha (no se traduce)
+**Línea pequeña bajo el nombre:** alpha (no se traduce)
 **Lema:** Pide equipo prestado. Devuélvelo. Otra partida.
 
 (Se descartaron las opciones anteriores Gear Arcade, Lend Quest y The Queue. El nombre se escribe en minúsculas y con guion, como en el dominio.)
 
-**Aviso de pre-alpha (pie de página o banner pequeño):** project-arcade está en pre-alpha. Es una versión temprana, así que las funciones y los datos pueden cambiar o reiniciarse.
+**Aviso de alpha (pie de página o banner pequeño):** project-arcade está en alpha. Es una versión temprana, así que las funciones y los datos pueden cambiar o reiniciarse.
 **Versión corta (texto emergente de la insignia):** Versión temprana. Las cosas pueden cambiar.
-**Versión larga (página «Acerca de» o primera visita):** Llegaste temprano. project-arcade es un proyecto comunitario en pre-alpha, así que espera detalles sin pulir, funciones que cambian y algún que otro reinicio. Cuéntanos qué no funciona o qué no se entiende con Enviar comentarios (ver la sección 19).
+**Versión larga (página «Acerca de» o primera visita):** Llegaste temprano. project-arcade es un proyecto comunitario en alpha, así que espera detalles sin pulir, funciones que cambian y algún que otro reinicio. Cuéntanos qué no funciona o qué no se entiende con Enviar comentarios (ver la sección 19).
 
 Meta descripción corta (~150 caracteres): Una biblioteca comunitaria sin fines de lucro para prestar equipo. Explora, haz fila, pide prestado a gente cercana y pásalo. Sin anuncios, sin comisiones del sitio.
 
@@ -31,8 +31,7 @@ Meta descripción corta (~150 caracteres): Una biblioteca comunitaria sin fines 
 
 **Subtítulo:** Una biblioteca comunitaria para prestar equipo. Mira lo que la gente cerca de ti está dispuesta a prestar, agrégalo a tu fila y recógelo cuando sea tu turno.
 
-**Botón principal:** Explorar el catálogo
-**Botón secundario:** Publica tu equipo
+**Botón:** Publica tu equipo  (el único botón, con el estilo principal relleno. «Browse the catalogue» se quitó de la sección principal el 2026-11-01, cuando «Explorar» se unió a la página de inicio.)
 
 **Nota al pie de la sección principal:** Sin fines de lucro. Sin anuncios. Sin comisiones de plataforma.
 
@@ -45,9 +44,9 @@ Meta descripción corta (~150 caracteres): Una biblioteca comunitaria sin fines 
 3. **Pide prestado** — El prestador aprueba tu solicitud y acuerdan una hora y un lugar para la entrega. Tómalo, úsalo, disfrútalo.
 4. **Devuelve** — Devuélvelo en el mismo estado en que lo recibiste. El prestador lo marca como devuelto y le toca a la siguiente persona en la fila.
 
-**Frase de cierre:** ¿Tienes algo juntando polvo? [Publícalo](/list) y deja que alguien más le saque provecho.
+**Frase de cierre:** ¿Tienes algo juntando polvo? [Publícalo](/lending/new) y deja que alguien más le saque provecho.
 
-## 4. Introducción de la página /list
+## 4. Introducción de la página /lending/new (el formulario para publicar; la dirección anterior /list redirige aquí)
 
 **Título:** Publica tu equipo
 
@@ -87,7 +86,7 @@ El desgaste normal por uso no cuenta como daño. Si tienes dudas, toma fotos en 
 
 **Versión corta (para textos emergentes o el paso de solicitud):** Precio por daños: lo que le deberías al prestador si esto vuelve dañado o se pierde. Lo arreglan directamente entre ustedes dos.
 
-## 6a. Pregunta de precio por daños en /list
+## 6a. Pregunta de precio por daños en /lending/new
 
 **Título de la pregunta:** Si esto se daña o se pierde, ¿cuánto debería pagar el prestatario?
 
@@ -249,7 +248,9 @@ Se muestra al prestador cuando el prestatario devuelve el artículo.
 **Opción 2 — Dañado o perdido**
 - **Etiqueta:** Dañado o perdido
 - **Descripción:** El artículo volvió dañado o no volvió. Se aplica el precio por daños de {amount}.
-- **Etiqueta del campo de nota opcional:** ¿Qué pasó? (opcional)
+- **Etiqueta del campo de nota (obligatorio):** ¿Qué pasó?
+- **Regla de la nota:** La nota es obligatoria al reportar daños: al menos 10 caracteres.
+- **Error si es demasiado corta:** Describe el daño con al menos 10 caracteres.
 - **Texto de ejemplo de la nota:** p. ej., pantalla rota, faltan piezas
 - **Recordatorio:** Tú y el prestatario lo arreglan directamente. El sitio no cobra ni guarda pagos. Las fotos de la entrega y de la devolución pueden ayudar.
 - **Confirmación:** Marcado como dañado. Se aplica el precio por daños de {amount}; arréglalo con el prestatario.
@@ -267,9 +268,9 @@ Se muestra al prestador cuando el prestatario devuelve el artículo.
 
 (Esta sección es una nota interna para diseño y desarrollo, no es texto de la página. Las ilustraciones que no contienen texto no necesitan localización.)
 
-Estilo: plano, contornos oscuros y gruesos, sombras desplazadas y duras, colores planos y llamativos, en línea con el tema neo-brutalism. Sin emoji en los textos ni en la interfaz; usa íconos de Lucide o estas ilustraciones SVG.
+Estilo (actualizado el 2026-11-01): las ilustraciones existentes conservan el dibujo que se describe abajo. Sin sombras de ningún tipo (ni formas desplazadas dibujadas ni sombras CSS en el marco de la ilustración). Siempre usan los colores del tema claro, también en modo oscuro (el marco de la ilustración tiene un ámbito .theme-light); los colores salen únicamente de los tokens del tema en app/globals.css (currentColor o rellenos con tokens). En nuestros propios SVG se permiten contornos gruesos. Sin degradados y sin brillos. Sin emoji en los textos ni en la interfaz; usa íconos de Lucide o estas ilustraciones SVG. En modo oscuro, el área que contiene una ilustración usa el fondo del tema claro, así que la ilustración se ve igual que en modo claro; el resto de la tarjeta sigue oscuro.
 
-**Sección principal de la portada:** Una máquina de arcade robusta en el centro, con una pantalla ancha que muestra una cuadrícula de mosaicos de equipo (una cámara, una tienda de campaña, una caja de herramientas sin taladro, una guitarra). Una mano sale por la izquierda sosteniendo una caja y otra mano por la derecha toma una. Sombra dura bajo la máquina y algunas estrellitas o chispas alrededor.
+**Sección principal de la portada:** Una máquina de arcade robusta en el centro, con una pantalla ancha que muestra una cuadrícula de mosaicos de equipo (una cámara, una tienda de campaña, una caja de herramientas sin taladro, una guitarra). Una mano sale por la izquierda sosteniendo una caja y otra mano por la derecha toma una. Algunas estrellitas o chispas alrededor.
 
 **Paso 1, Explora:** Una lupa grande sobre una cuadrícula de tarjetas de equipo, con una tarjeta resaltada con un contorno grueso.
 
@@ -279,7 +280,7 @@ Estilo: plano, contornos oscuros y gruesos, sombras desplazadas y duras, colores
 
 **Paso 4, Devuelve:** Una caja que regresa por una flecha curva hacia la primera persona, con una pequeña marca de verificación en la caja, y la siguiente figura de la fila saludando con la mano.
 
-**Catálogo vacío:** Un estante vacío con una sola etiqueta solitaria, tipo etiqueta de precio, colgando, y un pequeño botón «+» brillando al final del estante.
+**Catálogo vacío:** Un estante vacío con una sola etiqueta solitaria, tipo etiqueta de precio, colgando, y un pequeño botón redondo «+» al final del estante.
 
 **Fila vacía:** Una cinta transportadora vacía o un carril de fila vacío con huellas que entran, y una banderita al inicio de la fila.
 
@@ -291,7 +292,7 @@ Estilo: plano, contornos oscuros y gruesos, sombras desplazadas y duras, colores
 
 **Título:** Política de privacidad
 
-**Última actualización:** 20 de octubre de 2026
+**Última actualización:** 3 de noviembre de 2026
 
 > **TODO before launch:** (pendiente antes del lanzamiento) poner la fecha real de publicación en «Última actualización» tanto en los términos (sección 8) como en la política de privacidad (sección 15). La fecha actual, 20 de octubre de 2026, es provisional. Actualizar también todas las traducciones. A partir de entonces, cambiar la fecha cada vez que cambie el contenido.
 
@@ -300,42 +301,74 @@ Estilo: plano, contornos oscuros y gruesos, sombras desplazadas y duras, colores
 ### Qué recopilamos
 - **Datos de la cuenta:** su dirección de correo electrónico (verificada al registrarse) y su información de inicio de sesión.
 - **Perfil:** nombre visible, ciudad o zona, y cualquier otro dato del perfil que decida agregar.
-- **Publicaciones:** títulos, descripciones, categorías, estado, zona de recogida, los precios que fija (tarifa y precio por daños) y las fotos que sube.
+- **Publicaciones:** títulos, descripciones, categorías, estado, el lugar de encuentro que usted confirma en un mapa (sus coordenadas exactas) y el texto de su dirección, si eligió una zona más amplia, la zona aproximada y el nombre de la zona que se calculan a partir de ellos, los precios que fija (tarifa y precio por daños) y las fotos que sube. Consulte «Ubicación y mapas» más abajo. [NEEDS REVIEW: basado en la tabla item_locations y en las columnas approx_lat, approx_lng, approx_step y city de items en supabase/23-item-locations.sql (aplicado).]
 - **Registros de préstamos:** solicitudes, lugares en la fila, aprobaciones, marcas de entrega y de devolución (en buen estado o dañado) y las notas relacionadas.
 - **Reportes:** los reportes que envía y los reportes hechos sobre usted o sus publicaciones.
 - **Comentarios:** si usa Enviar comentarios, guardamos su mensaje, el tipo que eligió (error, idea u otro), la página en la que estaba y una nota breve sobre su navegador. Si inició sesión, sus comentarios se vinculan a su cuenta. Si agrega un contacto para respuesta, también lo guardamos. [TO CONFIRM: campos exactos, según supabase/08-feedback.sql, que todavía no existía cuando se escribió esto.]
 - **Datos técnicos básicos:** cuando usted visita el sitio, nuestros proveedores de alojamiento y de analítica procesan información técnica básica, como las páginas que ve, su ubicación aproximada (país o región) y el tipo de navegador y de dispositivo que usa. Consulte «Analítica y cookies» más abajo. [TO CONFIRM: registros del servidor y manejo de la dirección IP por parte de Vercel y Supabase. NEEDS REVIEW.]
 
 ### Dónde se guarda
-Su cuenta, su perfil, sus publicaciones, sus registros de préstamos y sus fotos se guardan con Supabase (base de datos, autenticación y almacenamiento de archivos). Los datos se guardan en Canadá (región de Supabase ca-central-1). El sitio web está alojado en Vercel.
+Su cuenta, su perfil, sus publicaciones, sus registros de préstamos y sus fotos se guardan con Supabase (base de datos, autenticación y almacenamiento de archivos). Los datos se guardan en Canadá (región de Supabase ca-central-1). El sitio web está alojado en Vercel. Antes de que se suba una foto, su navegador la vuelve a guardar como un archivo de imagen nuevo, lo que elimina los datos ocultos que puede contener una foto, como la posición GPS y los detalles de la cámara. Las fotos permanecen guardadas hasta que usted las quite de la publicación, elimine la publicación o elimine su cuenta. [NEEDS REVIEW: basado en components/listing/photos.ts (la foto se vuelve a dibujar en un lienzo y se guarda como un JPEG nuevo) y en la limpieza de fotos de components/listing/actions.ts, components/loans/actions.ts y components/settings/actions.ts.] [TO CONFIRM: probar con una foto real, tomada con un teléfono, que tenga una posición GPS.]
 
 ### Qué pueden ver otros usuarios
-Su perfil público es visible para otros usuarios. Muestra su nombre visible, su ciudad o zona (si la agrega), su biografía, el mes y el año en que se unió, y sus publicaciones con sus fotos. También muestra conteos simples: cuántos artículos ha publicado, prestado y pedido prestados, cuántos volvieron en buen estado y cuántos resultaron dañados o perdidos (como prestador y como prestatario). No indica a quién le prestó ni a quién le pidió prestado. [NEEDS REVIEW: verificado con components/profile-stats.tsx y la página del perfil el 2026-10-20; hay que volver a verificarlo si el perfil cambia.] Su dirección exacta no debe ponerse en las publicaciones. Su dirección de correo electrónico nunca se muestra públicamente. Una vez aprobada una solicitud, el prestador y el prestatario se comunican solo a través de los mensajes internos del sitio.
+Su perfil público es visible para cualquier persona, haya iniciado sesión o no. Muestra su nombre visible, su ciudad o zona (si la agrega), su biografía, el mes y el año en que se unió, y sus publicaciones con sus fotos. También muestra conteos simples: cuántos artículos ha publicado, prestado y pedido prestados, cuántos volvieron en buen estado y cuántos resultaron dañados o perdidos (como prestador y como prestatario). No indica a quién le prestó ni a quién le pidió prestado. [NEEDS REVIEW: verificado con components/profile-stats.tsx y la página del perfil el 2026-10-20; hay que volver a verificarlo si el perfil cambia.]
 
-### Analítica y cookies (DRAFT, needs review) (BORRADOR, necesita revisión)
+**Su registro de perfil es público (BORRADOR, necesita revisión).** El registro asociado a su perfil puede leerlo cualquier persona, incluidas las personas que no han iniciado sesión. Contiene su nombre visible, su ciudad o zona, su biografía, el enlace a su imagen de avatar si tiene una, la fecha en que se unió, y si usted confirmó que tiene 18 años o más y cuándo lo confirmó. No ponga en su biografía ni en su ciudad nada que no quiera que sea público. [NEEDS REVIEW: basado en la tabla profiles y en la política profiles_select (using true) de supabase/02-rls.sql, y en el permiso SELECT sobre profiles otorgado a anon en supabase/09-table-grants.sql. Si la confirmación de edad y el enlace al avatar deben seguir en el registro público es una decisión del responsable del sitio; no se cambió nada en la base de datos.]
+
+**Conteos que cualquier persona puede consultar (BORRADOR, necesita revisión).** Sobre cualquier miembro, cualquier persona puede consultar estos conteos: los artículos que ha publicado y que no están ocultos; los préstamos que completó como prestador; sus artículos prestados que volvieron dañados o perdidos; y, como prestatario, los artículos que devolvió en buen estado y los que devolvió dañados o perdidos. [NEEDS REVIEW: basado en la función profile_stats de supabase/06-queue-fixes.sql, que pueden ejecutar anon y authenticated (supabase/09-table-grants.sql); 6号 confirmó que es público a propósito, incluido el conteo de artículos que la persona devolvió dañados como prestatario.]
+
+**Filas (BORRADOR, necesita revisión).** El dueño de un artículo puede ver quién está esperando en la fila de ese artículo y la nota de cada entrada de la fila, si la hay. Los demás miembros no pueden ver las entradas de fila de los otros miembros. La cantidad de personas que esperan un artículo es pública. [NEEDS REVIEW: basado en la política queue_select de supabase/02-rls.sql y en la función item_queue_length de supabase/01-schema.sql, que puede ejecutar anon.] Si un artículo está prestado, su página muestra a cualquier persona cuándo se espera que vuelva, sin nombrar a las personas involucradas. [NEEDS REVIEW: basado en la función item_return_time de supabase/16-loan-return-date.sql, que puede ejecutar anon; devuelve solo la fecha de devolución y si ambas personas estuvieron de acuerdo, nunca un nombre, un préstamo ni un mensaje.] Las fotos que usted sube para una publicación son públicas: cualquier persona que tenga el enlace a una foto puede abrirla, haya iniciado sesión o no. [NEEDS REVIEW: basado en supabase/03-storage.sql, donde el bucket item-photos es público.] No ponga una dirección exacta en el título ni en la descripción de una publicación: el lugar para ella es el campo de la dirección de encuentro, y solo la ve el prestatario que usted aprueba. [NEEDS REVIEW: reemplaza «Your exact address should not be put in listings.» para el lote G.] Su dirección de correo electrónico nunca se muestra públicamente. Una vez aprobada una solicitud, el prestador y el prestatario se comunican solo a través de los mensajes internos del sitio.
+
+### Ubicación y mapas (BORRADOR, necesita revisión)
+**Qué guardamos sobre la ubicación**
+- Cuando publica un artículo, usted elige un lugar de encuentro: el punto donde lo entrega, como una biblioteca, la entrada de un parque o su puerta. Mueve un mapa bajo un pin fijo y confirma el punto. Puede buscar un lugar o empezar desde su ubicación actual, y el mapa también puede abrirse por sí solo en su zona actual (consulte «Ubicación de su dispositivo» más abajo). Luego completamos una dirección para ese punto, que usted puede editar, por ejemplo «Biblioteca, puerta norte». Guardamos el punto que usted confirma (sus coordenadas exactas; si el mapa estaba en su posición actual y usted lo confirmó ahí, es donde usted estaba), el texto de la dirección y si eligió una zona más amplia. A través del sitio, solo usted puede leerlos (el prestatario que usted aprueba recibe la dirección; consulte más abajo); las personas que administran el sitio pueden leer la base de datos. [NEEDS REVIEW: basado en la tabla item_locations (el dueño solo puede leer sus propios registros, que solo se escriben mediante set_item_location) en supabase/23-item-locations.sql (aplicado), y en el selector de mapa del formulario de publicación (cambiado el 2026-11-02: el punto guardado es el punto confirmado, ya no el punto del servicio de direcciones; cambiado el 2026-11-03: el mapa puede abrirse por sí solo en la posición actual, alejado, decisión del responsable D5).]
+- A partir del punto que usted confirma, calculamos una zona aproximada pública y un nombre de zona (como un barrio y una ciudad). Cualquier persona puede verlos, incluidas las personas que visitan el sitio sin haber iniciado sesión. La zona está en una cuadrícula desplazada una cantidad secreta, fija para cada prestador, por lo que el punto que se muestra puede estar hasta a unos 1,5 km de su lugar de encuentro, o a unos 7 km si elige una zona más amplia. Varias publicaciones en el mismo lugar comparten una misma zona. Si no se encuentra el nombre de un barrio o de una localidad para su punto, se usa automáticamente la zona más amplia. Su perfil público muestra las zonas de todas sus publicaciones junto con su nombre. [NEEDS REVIEW: basado en location_offsets, item_location_cell y las columnas approx_lat, approx_lng, approx_step y city de items en supabase/23-item-locations.sql (aplicado), y en los pasos de etiquetado de components/listing/actions.ts.]
+- El prestatario que usted aprueba recibe la dirección exacta como texto en la página de mensajes de ese préstamo, desde el momento en que usted aprueba y mientras el artículo esté aprobado o entregado. Es la dirección del momento en que usted aprobó: si la cambia después, el prestatario ve el cambio solo si usted toca «Compartir dirección nueva». Una vez que el artículo se devuelve, o la solicitud se rechaza o se cancela, el prestatario ya no puede verla en el sitio, pero puede haberla anotado. Nunca recibe las coordenadas. [NEEDS REVIEW: basado en loan_meeting_places, loan_meeting_place y share_meeting_place en supabase/23-item-locations.sql (aplicado).]
+- Las publicaciones creadas antes de que se agregaran las direcciones de encuentro no tienen zona de encuentro hasta que usted agregue una. Siguen apareciendo en la lista y en la búsqueda, pero no en el mapa. La ciudad o zona que usted escribe en su perfil no se usa para el mapa. [NEEDS REVIEW]
+
+**Ubicación de su dispositivo**
+- En la página de inicio, le pedimos a su navegador permiso para usar su ubicación cuando se abre la página, una vez que ha cargado y no mientras se muestran las pantallas de introducción. No lo pedimos ahí si, en este dispositivo, usted dijo que no antes (a esa pregunta o a uno de los botones de abajo) o si una pregunta anterior no obtuvo respuesta. Su dispositivo recuerda esto solo mientras su navegador conserve los datos de este sitio: Safari puede borrarlos después de aproximadamente una semana sin visitas, y las ventanas privadas los olvidan al cerrarse. Su navegador también puede volver a preguntar en visitas posteriores según sus propias reglas (Safari lo hace, salvo que el sitio esté configurado en «Permitir» en sus ajustes). Cuando usted toca «Cerca de mí» o «Usar mi ubicación actual», le pedimos su posición a su navegador. «Más cercanos» hace lo mismo solo cuando su posición todavía no se conoce en esa pestaña; si ya se conoce, usa esa. Si una pregunta anterior, como la de la página de inicio, todavía espera su respuesta, el toque espera esa respuesta en lugar de preguntar una segunda vez. Puede decir que no y todo lo demás sigue funcionando, y puede volver a desactivarlo en la configuración de su navegador o de su dispositivo. [NEEDS REVIEW: la página de inicio pregunta al abrirse, decisión del responsable del 2026-11-03; el indicador para no preguntar es la entrada pa:location-ask del almacenamiento local (components/my-position.ts); el borrado de Safari después de 7 días sin visitas es su prevención de seguimiento; los botones: verificación de 4号 del 2026-11-03, comprobada con components/my-position.ts (readPosition), sortable-grid.tsx, area-map.tsx y listing/address-field.tsx: «Más cercanos» usa una posición ya conocida en la pestaña, «Cerca de mí» y «Usar mi ubicación actual» siempre llaman a readPosition, y un toque se suma a una solicitud que sigue abierta (hasta 30 segundos).]
+- Ambos mapas (el mapa de inicio y el mapa del formulario de publicación) pueden mostrar su posición actual como un punto. El punto aparece por sí solo cuando se abre un mapa si usted dijo que sí a la ubicación en este sitio en esta pestaña (incluso en la página de inicio), o si su navegador informa que usted ya la permitió; de lo contrario, solo después de que usted toque «Usar mi ubicación actual» o «Cerca de mí». Su posición se conserva en la memoria de esa pestaña hasta que usted cierre o recargue la pestaña, y se usa para los mapas, la fila «Cerca de ti» y el orden Más cercanos. Nunca se nos envía, nunca se guarda y nunca se pone en la dirección de la página. [NEEDS REVIEW: punto de posición en ambos mapas, agregado el 2026-11-02; comprobado en la compilación G el 2026-11-03 (4号, R4 punto 8): con el permiso concedido, al abrir la pestaña Mapa se inicia watchPosition, y ninguna URL ni cuerpo de solicitud llevaba la posición (falsa) en ningún escenario; la barra de direcciones se queda en ?view=map. Conservada en la memoria de la pestaña y usada para Cerca de ti: cambio de ubicación en la página de inicio, 2026-11-03.]
+- Si usted dijo que sí a la ubicación en este sitio, la pestaña Mapa de la página de inicio se abre centrada en su zona, redondeada a unos 11 km, y lo bastante alejada para mostrar al menos el artículo más cercano. El servicio de mosaicos del mapa (OpenFreeMap) puede entonces saber su zona aproximada a partir de los mosaicos que envía. En el mismo caso, el mapa del formulario de publicación se abre por sí solo en su zona actual, alejado a nivel de las calles de la zona, y usted tiene que acercarlo antes de que «Usar este punto» funcione. OpenFreeMap puede entonces saber aproximadamente dónde está usted (con un margen de un par de kilómetros) a partir de los mosaicos que envía para esa zona. Su posición en sí nunca se nos envía. [NEEDS REVIEW: el mapa del formulario de publicación se abre en la zona actual cuando el permiso ya está concedido, decisión del usuario del 2026-11-02 después de la revisión de 4号; se abre alejado y hay que acercarlo antes de «Usar este punto», decisión del responsable D5 del 2026-11-03; el mapa de inicio se centra en la posición redondeada a 0,1 grados, con un zoom de 10 o menos, 2026-11-03 (components/area-map.tsx).]
+- «Cerca de mí» en el mapa, la fila «Cerca de ti» de la página de inicio y el orden Más cercanos: su posición se queda en su navegador y nunca se nos envía ni se guarda. Su navegador calcula las distancias a partir de las zonas aproximadas públicas de las publicaciones que ya están en la página: «Cerca de ti» muestra hasta 12 de las 120 publicaciones más recientes cuya zona está a 50 km o menos de usted, de la más cercana a la más lejana; Más cercanos ordena las 60 más recientes que coinciden, o todos los artículos de una zona del mapa que usted eligió. Cuando se conoce su posición, las listas de resultados se abren ordenadas por Más cercanos. Cuando usted toca «Cerca de mí», el mapa se mueve a su zona, así que el servicio de mosaicos del mapa ve esa zona, como ocurre con cualquier vista del mapa. Las fotos de las publicaciones que se muestran, y sus páginas si usted pasa el puntero sobre una o la toca, se cargan desde nuestro sitio como ocurre con cualquier publicación en pantalla, así que las publicaciones que se le mostraron pueden dar una pista de su zona aproximada. [NEEDS REVIEW: Cerca de ti y Más cercanos como opción predeterminada cuando se conoce una posición, cambio de ubicación en la página de inicio del 2026-11-03 (lib/location.ts, components/catalogue/home-shelves.tsx y sortable-grid.tsx); las tarjetas ordenadas por posición no cargan sus páginas por adelantado cuando aparecen en pantalla.]
+- «Usar mi ubicación actual» en el formulario de publicación: el mapa se mueve a su posición; todavía no se envía nada. Cuando usted toca «Usar este punto», el punto bajo el pin (que puede ser su posición actual) se elige como el punto de encuentro de la publicación (se guarda cuando usted publica o guarda la publicación), se envía una versión redondeada (a unos 110 m o menos) al servicio de direcciones (consulte «Compartir datos») para encontrar la calle (o, si ese servicio no está disponible o está desactivado, a través de nuestro servidor al servicio de respaldo), y el punto exacto va a nuestro servidor para calcular la zona pública. [NEEDS REVIEW: basado en el botón Cerca de mí y el orden (components/area-map.tsx), el selector de mapa del formulario de publicación (cambiado el 2026-11-02) y app/api/geocode/route.ts.]
+
+**Mapas**
+- Cuando se muestra un mapa, su navegador carga los mosaicos del mapa desde OpenFreeMap. Ese servicio puede ver su dirección IP, el tipo de navegador, la dirección de nuestro sitio (no la página) y qué parte del mapa está mirando. No le enviamos los datos de su cuenta ni de sus publicaciones. Consulte sus términos en openfreemap.org.
+- Los mosaicos del mapa se cargan solo cuando usted abre la pestaña Mapa o un enlace a un mapa, y en el formulario de publicación mientras uno de sus mapas está en pantalla: el mapa del lugar de encuentro (en una computadora, en cuanto se abre el formulario; en un teléfono, en el paso del lugar de encuentro) y, en un teléfono, la vista previa de la zona pública en el resumen, que es donde se abre la edición de una publicación. En los demás casos no se hace ninguna solicitud al mapa, y la pestaña Lista muestra los mismos artículos en texto. [NEEDS REVIEW: comprobado en la compilación G el 2026-11-03 (4号, revisión de red); el caso del resumen en el teléfono se agregó después de la revisión de G (F14, components/list-form.tsx y components/listing/area-preview.tsx).]
+- El mapa muestra cada artículo como una zona aproximada y los agrupa cuando varios están cerca unos de otros. Nunca muestra una dirección de encuentro ni un punto exacto. Las palabras de búsqueda, la categoría y los filtros Gratis y Listo para pedir prestado se aplican al mapa igual que a la lista. Si usted toca «Buscar en esta zona», la dirección de la página incluye los bordes de la zona visible del mapa, redondeados a aproximadamente la mitad del ancho visible; las direcciones de las páginas se envían a nuestra analítica sin esa parte (consulte «Analítica y cookies»). Una dirección de página con esos bordes sigue llegando a nuestros proveedores de alojamiento y de base de datos como cualquier solicitud de página, y puede aparecer en sus registros. Contiene la zona que usted eligió, no su posición, y nada la agrega por sí solo. [NEEDS REVIEW: no se ha comprobado si los registros del alojamiento y de la base de datos conservan las direcciones de las páginas.] [NEEDS REVIEW: basado en map_points en supabase/23-item-locations.sql (aplicado), components/area-map.tsx y el redondeo del bbox en el lote G.]
+- OpenFreeMap sirve sus mosaicos a través de una red de distribución de contenido (Cloudflare), así que su solicitud pasa por ella. [NEEDS REVIEW: tiles.openfreemap.org respondió con «server: cloudflare» en la revisión de red del 2026-11-03.] [TO CONFIRM: dónde procesa Cloudflare las solicitudes, y cuánto tiempo conservan OpenFreeMap o Cloudflare las direcciones IP; no lo sabemos. NEEDS REVIEW.]
+- El servicio de mapas lo opera un tercero y no tiene garantía de servicio. Si no está disponible, el mapa no se cargará y usted puede usar la lista en su lugar.
+- El servidor del mapa no estableció ninguna cookie en nuestra revisión. [NEEDS REVIEW: revisión de red de la compilación G del 2026-11-03 (4号); hay que volver a verificarlo si cambia el servicio de mapas.]
+
+**Créditos.** Los datos del mapa provienen de los colaboradores de OpenStreetMap y de OpenMapTiles, y los sirve OpenFreeMap. La búsqueda de direcciones usa el servicio Nominatim de OpenStreetMap, con LocationIQ.com como respaldo. Las direcciones y los nombres de zonas provienen de datos de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL 1.0).
+
+Preguntas sobre los mapas o sus datos de ubicación: [contact email].
+
+### Analítica y cookies (BORRADOR, necesita revisión)
 Usamos Vercel Web Analytics para contar las visitas a las páginas, de modo que podamos ver qué partes del sitio se usan. Según la documentación de Vercel (página de la documentación «Privacy and Compliance», última actualización: 2026-06-26):
 - No usa cookies de terceros. Los visitantes se distinguen mediante un hash creado a partir de la solicitud entrante.
 - La información de la sesión del visitante no se guarda de forma permanente; se descarta después de 24 horas.
-- No recopila información que permita a alguien seguirlo a usted entre distintos sitios web o aplicaciones, y se usa solo para estadísticas combinadas.
+- No recopila información que permita seguir a una persona entre distintos sitios web o aplicaciones, y se usa solo para estadísticas combinadas.
 - Cada vista de página puede incluir: la hora, la ruta de la página, la página de referencia, la ubicación aproximada (país, región, ciudad), el sistema operativo y su versión, el navegador y su versión, y el tipo de dispositivo (móvil, tableta o computadora de escritorio).
 
-Antes de enviar una vista de página, quitamos de la ruta de la página los ID de artículos, de préstamos y de perfiles, y quitamos los parámetros de consulta y todo lo que va después de un signo #. Los enlaces de nuestros correos (las páginas /auth/... que se abren cuando usted hace clic en un enlace para registrarse o para restablecer su contraseña) no se envían en absoluto, y las demás páginas se envían solo con la ruta de cada página, por ejemplo /en/login. No enviamos su ID de usuario. No podemos cambiar la página de referencia, que la herramienta de analítica incluye por sí sola. [NEEDS REVIEW: basado en la revisión del código que hizo el desarrollador el 2026-10-20.]
+Antes de enviar una vista de página, quitamos de la ruta de la página los ID de artículos, de préstamos y de perfiles, y quitamos los parámetros de consulta y todo lo que va después de un signo #. Los enlaces de nuestros correos (las páginas /auth/... que se abren cuando usted hace clic en un enlace para registrarse o para restablecer su contraseña) no se envían en absoluto, y las demás páginas se envían solo con la ruta de cada página, por ejemplo /en/login. Cuando la página de inicio se abre con una búsqueda o con filtros, la vista se envía como /{language}/results/ seguido de la categoría, «free» (gratis) o «ready» (listo), «search» (búsqueda) si se escribieron palabras y «area» (zona) si se eligió una zona del mapa, nunca las palabras ni la zona en sí. No enviamos su ID de usuario. No podemos cambiar la página de referencia, que la herramienta de analítica incluye por sí sola. [NEEDS REVIEW: basado en la revisión del código que hizo el desarrollador el 2026-10-20; la ruta /results/ proviene de la revisión de la compilación G que hizo 4号 el 2026-11-03.]
 
 No usamos esto para mostrar anuncios y no lo vendemos.
 
 Cookies: el sitio establece solo las cookies que necesita para funcionar (dos tipos, más un tercero durante la beta privada).
 - Una cookie de inicio de sesión, establecida por nuestro proveedor de inicio de sesión (Supabase), mantiene su sesión iniciada. Puede dividirse en varias partes.
 - Una cookie de idioma recuerda el idioma que usted eligió. Dura 1 año.
-- Mientras la contraseña de la beta privada está activada, una cookie de acceso llamada pa_access recuerda que usted ingresó la contraseña. Dura 30 días y no contiene información personal. Dejamos de establecerla cuando la contraseña se desactiva. [NEEDS REVIEW: el nombre de la cookie, la duración de 30 días y lo de «solo mientras la contraseña está activada» provienen de las indicaciones del coordinador; todavía no se han verificado en el código.]
+- Mientras la contraseña de la beta privada está activada, una cookie de acceso llamada pa_access recuerda que usted ingresó la contraseña. Dura 30 días y no contiene información personal. Dejamos de establecerla cuando la contraseña se desactiva. [NEEDS REVIEW: verificado en el código el 2026-11-03 (4号, R4 punto 14): pa_access dura 30 días (lib/access.ts) y solo la establece /access/check cuando SITE_ACCESS_PASSWORD está definida; la cookie de idioma dura 1 año (components/locale-switcher.tsx).]
 
-El sitio también guarda su configuración de «Vibrar al tocar», su elección de tema (Claro u Oscuro; si lo deja en Sistema, no se guarda nada) y su avance en las pantallas de introducción en el almacenamiento local de su navegador, en su propio dispositivo. Esto no es una cookie y no se nos envía.
+El sitio también guarda su configuración de vibración, su elección de tema (Claro u Oscuro; si lo deja en Sistema, no se guarda nada), su avance en las pantallas de introducción, si la página de inicio debe dejar de pedirle su ubicación (se establece cuando usted dice que no o una pregunta no obtiene respuesta, y se quita cuando dice que sí; no contiene ninguna posición) y, después de una búsqueda de dirección, la hora de la última búsqueda (para que entre una búsqueda y otra pase al menos un segundo) en el almacenamiento local de su navegador, en su propio dispositivo. Durante la sesión actual también puede anotar que las búsquedas pasaron al servicio de respaldo. Estos datos no son cookies y no se nos envían. [NEEDS REVIEW: las dos entradas de búsqueda provienen de la revisión de la compilación G que hizo 4号 el 2026-11-03; la entrada de ubicación (pa:location-ask), del cambio de ubicación en la página de inicio, 2026-11-03.]
 
-No establecemos cookies publicitarias ni cookies de seguimiento entre sitios. [NEEDS REVIEW: basado en la revisión del código que hizo el desarrollador el 2026-10-20; hay que volver a verificarlo cuando se agregue algo.]
+No establecemos cookies publicitarias ni cookies de seguimiento entre sitios. [NEEDS REVIEW: basado en la revisión del código que hizo el desarrollador el 2026-10-20; hay que volver a verificarlo cuando se agregue algo.] El mapa se trata en «Ubicación y mapas» más arriba.
 
-[TO CONFIRM from Vercel or the dashboard, not stated in the docs page above: (1) si las direcciones IP se guardan o solo se usan brevemente para calcular la ubicación aproximada; (2) cuánto tiempo se conservan los datos de analítica agregados; (3) dónde se guardan y procesan los datos de analítica. No publicar ninguna afirmación sobre estos puntos hasta verificarlos.]
+[TO CONFIRM: con Vercel o en el panel de control, ya que no se indica en la página de la documentación citada arriba: (1) si las direcciones IP se guardan o solo se usan brevemente para calcular la ubicación aproximada; (2) cuánto tiempo se conservan los datos de analítica agregados; (3) dónde se guardan y procesan los datos de analítica. No publicar ninguna afirmación sobre estos puntos hasta verificarlos.]
 
 ### Cómo lo usamos
-Para operar el sitio: mostrar publicaciones, gestionar filas y solicitudes, permitir que prestadores y prestatarios se comuniquen, atender reportes y mantener el sitio seguro.
+Para operar el sitio: mostrar las publicaciones con sus zonas aproximadas y en el mapa, mostrarle primero las publicaciones cercanas (calculado en su navegador), gestionar filas y solicitudes, darle la dirección de encuentro al prestatario que usted aprueba, permitir que prestadores y prestatarios se comuniquen, atender reportes y mantener el sitio seguro. [NEEDS REVIEW: lugares de encuentro agregados para el lote G; publicaciones cercanas agregadas el 2026-11-03.]
 
 ### Qué no hacemos
 - No vendemos sus datos.
@@ -345,15 +378,23 @@ Para operar el sitio: mostrar publicaciones, gestionar filas y solicitudes, perm
 ### Compartir datos
 Compartimos datos con los proveedores de servicios necesarios para operar el sitio (como los proveedores de base de datos y de alojamiento). Podemos divulgar información si la ley lo exige. [TO CONFIRM / lawyer: lista completa de encargados del tratamiento de datos.]
 
-**Envío de correos electrónicos (Resend) (DRAFT, needs review) (BORRADOR, necesita revisión).** Usamos Resend para enviar los correos electrónicos relacionados con su cuenta: la verificación de su correo electrónico, el restablecimiento de su contraseña y los avisos de seguridad. Estos correos provienen de no-reply@project-arcade.ricebarrel.com. Para enviarlos, Resend recibe su dirección de correo electrónico y el contenido del mensaje. Usamos Resend solo para enviar correos electrónicos relacionados con su cuenta, y Resend recibe su dirección de correo electrónico únicamente con ese fin. No enviamos correos de marketing. La política de privacidad de Resend indica que transfiere datos a los Estados Unidos y los procesa allí. [TO CONFIRM from Resend: (1) si Resend actúa como nuestro encargado del tratamiento de datos y si existe un acuerdo de tratamiento de datos; (2) cuánto tiempo conserva Resend el contenido y los registros de los correos enviados (su política de privacidad no indica ningún plazo); (3) los subencargados del tratamiento de Resend (los enumera en resend.com/legal/subprocessors). El abogado debe revisar la redacción sobre transferencias internacionales.]
+**Mosaicos del mapa (OpenFreeMap) (BORRADOR, necesita revisión).** Cuando se muestra un mapa, su navegador le pide los mosaicos del mapa a OpenFreeMap, un servicio de terceros, y este puede ver su dirección IP. No le enviamos los datos de su cuenta ni de sus publicaciones. Consulte «Ubicación y mapas» más arriba. [NEEDS REVIEW: OpenFreeMap recibe las direcciones IP de los visitantes, no datos de la cuenta, por lo que no figura entre los encargados del tratamiento de datos mencionados arriba.]
+
+**Búsqueda de direcciones (Nominatim de OpenStreetMap, con LocationIQ como respaldo) (BORRADOR, necesita revisión).** Para encontrar lugares y direcciones en el formulario de publicación, su navegador se comunica directamente con Nominatim, la búsqueda de direcciones que opera la OpenStreetMap Foundation (Reino Unido). Lo hace solo cuando usted presiona «Buscar», cuando toca «Usar este punto» y una vez cuando avanza desde el lugar de encuentro («Siguiente» o «Listo» en ese paso, o «Publicar» o «Guardar») para buscar el nombre de la zona; nunca mientras escribe, cuando el mapa se mueve ni cuando se carga una página. Nominatim recibe: lo que usted escribe en el cuadro de búsqueda; cuando toca «Usar este punto», el punto bajo el pin redondeado a unos 110 m o menos (a nivel de calle, por lo que usted agrega el número de la casa; no se envía nada si el mapa sigue en el resultado de la búsqueda); y el centro de la zona aproximada, para buscar su nombre. Como es su navegador el que hace estas solicitudes, la OpenStreetMap Foundation y su red de distribución de contenido (Fastly) pueden ver su dirección IP, el tipo de navegador y de dispositivo, la configuración de idioma de su navegador y que la solicitud viene de nuestro sitio. A esos datos se aplica la política de privacidad de la OpenStreetMap Foundation (https://osmfoundation.org/wiki/Privacy_Policy); según esa política, la fundación puede analizar las consultas de búsqueda para mejorar OpenStreetMap, por ejemplo para encontrar direcciones que faltan. No recibimos ni controlamos sus registros. [NEEDS REVIEW: Nominatim desde el navegador, decidido por el responsable del sitio el 2026-11-03; datos tomados de la política de privacidad de la OSMF (última edición: 2026-01-25: los registros incluyen la dirección IP, el tipo de navegador y de dispositivo y la página de referencia; los datos se guardan en el Reino Unido y en los Países Bajos; no se indica ningún plazo de conservación para Nominatim) y de la política de uso de Nominatim (https://operations.osmfoundation.org/policies/nominatim/). 4号 comprobó el redondeo de ~110 m y los momentos en que se envían las solicitudes en el código y en la compilación G el 2026-11-03.] [TO CONFIRM: el papel de Fastly y cuánto tiempo conserva los registros; si la OSMF considera un punto redondeado como dato personal según su política de uso. NEEDS REVIEW.]
+
+Si Nominatim no está disponible, está desactivado o no encuentra un nombre para su zona, las búsquedas pasan por nuestro servidor hacia LocationIQ, que opera Unwired Labs (India) Pvt Ltd. En ese caso, nuestro servidor envía la solicitud, así que LocationIQ ve nuestro servidor, no su dirección IP, y no le enviamos su nombre ni los datos de su cuenta. La política de privacidad de LocationIQ indica que guarda las direcciones IP y estadísticas sobre las solicitudes que recibe, sin indicar un plazo de conservación ni dónde están los datos. [TO CONFIRM: según la política de privacidad de LocationIQ (https://locationiq.com/privacy, «Last updated May 22, 2020», consultada el 2026-11-02: «We also collect and store IP addresses to check for abuse», además de estadísticas de uso de la API, como la cantidad de solicitudes y sus marcas de tiempo): cuánto tiempo los conserva y dónde se procesan. NEEDS REVIEW.] Estos son los únicos dos servicios de direcciones que usamos. Podemos guardar las direcciones y los nombres de zonas que devuelven, siempre que demos el crédito a OpenStreetMap. [NEEDS REVIEW: Geocoding Guideline de la OSMF (aprobada el 2017-08-24: los resultados «may be stored (either permanently or temporarily)», con crédito a OpenStreetMap) y https://locationiq.com/tos («You can store response data forever»); los datos subyacentes son de OpenStreetMap, ODbL 1.0.] Nuestro servidor guarda en memoria los nombres de zonas que busca hasta por 24 horas, uno por zona pública, sin datos de usuarios. Su navegador guarda los resultados de búsqueda solo en la memoria de la pestaña abierta (consulte «Analítica y cookies» para ver las dos entradas que guarda). [NEEDS REVIEW: según el código, confirmado por el coordinador el 2026-11-03: caché en memoria por celda pública, hasta 5000 entradas por instancia del servidor.]
+
+**Envío de correos electrónicos (Resend) (BORRADOR, necesita revisión).** Usamos Resend para enviar los correos electrónicos relacionados con su cuenta: la verificación de su correo electrónico, el restablecimiento de su contraseña y los avisos de seguridad. Estos correos provienen de no-reply@project-arcade.ricebarrel.com. Para enviarlos, Resend recibe su dirección de correo electrónico y el contenido del mensaje. Usamos Resend solo para enviar correos electrónicos relacionados con su cuenta, y Resend recibe su dirección de correo electrónico únicamente con ese fin. No enviamos correos de marketing. La política de privacidad de Resend indica que transfiere datos a los Estados Unidos y los procesa allí. [TO CONFIRM: con Resend: (1) si Resend actúa como nuestro encargado del tratamiento de datos y si existe un acuerdo de tratamiento de datos; (2) cuánto tiempo conserva Resend el contenido y los registros de los correos enviados (su política de privacidad no indica ningún plazo); (3) los subencargados del tratamiento de Resend (los enumera en resend.com/legal/subprocessors). El abogado debe revisar la redacción sobre transferencias internacionales.]
 
 ### Conservación y eliminación de datos
-_Comentarios:_ si elimina su cuenta, sus comentarios se conservan, pero ya no están vinculados a usted. [TO CONFIRM: coincide con `user_id ON DELETE SET NULL` en supabase/08-feedback.sql; falta definir el plazo de conservación y si también se elimina el contacto para respuesta.]
+*Comentarios:* si elimina su cuenta, sus comentarios se conservan, pero ya no están vinculados a usted. [TO CONFIRM: coincide con `user_id ON DELETE SET NULL` en supabase/08-feedback.sql; falta definir el plazo de conservación y si también se elimina el contacto para respuesta.]
 
-Puede eliminar su cuenta usted mismo en la configuración de su cuenta. Cuando lo hace, se eliminan su perfil, sus artículos y las fotos de estos, y su lugar en las filas. Sus solicitudes pendientes y aprobadas se cierran, y el texto de los mensajes que envió se reemplaza por «[message removed]». Los registros de préstamos (nombre del artículo, fechas, precio por daños, notas de daños y estado), los mensajes que la otra persona envió en sus conversaciones y los reportes se conservan, pero ya no están vinculados a usted. No puede eliminar su cuenta mientras tenga artículos entregados en este momento. [TO CONFIRM: cuánto tiempo se conservan los registros del servidor y los registros guardados. El abogado debe revisar si hay obligaciones legales de conservación. Basado en supabase/05-messages-and-deletion.sql, que todavía no se ha ejecutado.]
+Puede eliminar su cuenta directamente en la configuración de su cuenta. Cuando lo hace, se eliminan su perfil, sus artículos y las fotos de estos, y su lugar en las filas. Sus solicitudes pendientes y aprobadas se cierran, y el texto de los mensajes que envió se reemplaza por «[message removed]». Los registros de préstamos (nombre del artículo, fechas, precio por daños, notas de daños y estado), los mensajes que la otra persona envió en sus conversaciones y los reportes se conservan, pero ya no están vinculados a usted. No puede eliminar su cuenta mientras uno de sus artículos esté entregado a otra persona. Si usted pidió prestado un artículo y todavía lo tiene más de 30 días después de la entrega, aun así puede eliminar su cuenta: el registro del préstamo queda abierto para que el prestador pueda cerrarlo, pero ya no muestra su nombre, su nota de solicitud ni sus mensajes. [NEEDS REVIEW: afirmación legal. Basado en supabase/13-loan-integrity.sql (delete_my_account), que todavía no se ha ejecutado.] [TO CONFIRM: cuánto tiempo se conservan los registros del servidor y los registros guardados. El abogado debe revisar si hay obligaciones legales de conservación. Basado en supabase/05-messages-and-deletion.sql, que todavía no se ha ejecutado.]
+
+*Direcciones de encuentro:* cuando usted cambia una dirección de encuentro, la anterior se sobrescribe; no se conservan versiones anteriores. La dirección se conserva mientras una publicación está retirada, y se elimina cuando usted elimina la publicación o su cuenta. La copia del prestatario se elimina cuando el artículo se devuelve (en buen estado o dañado) o cuando la solicitud se rechaza o se cancela. Los contadores que limitan las búsquedas de direcciones conservan su ID de usuario durante el día de la búsqueda y el día siguiente, y se eliminan la próxima vez que el sitio usa su servicio de direcciones de respaldo después de ese plazo. [NEEDS REVIEW: basado en las eliminaciones en cascada y en el disparador loan_meeting_places de supabase/23-item-locations.sql (aplicado), y en geocode_usage.] [TO CONFIRM: cuánto tiempo conservan las copias de seguridad de Supabase los datos eliminados.]
 
 ### Sus opciones
-Puede editar su perfil y sus publicaciones en la aplicación, y eliminar su cuenta en cualquier momento. Para otras preguntas sobre sus datos, escríbanos a [contact email].
+Puede editar su perfil y sus publicaciones en la aplicación, incluida la dirección de encuentro de una publicación y si muestra una zona más amplia, y eliminar su cuenta en cualquier momento. Puede rechazar el acceso a su ubicación, o volver a desactivarlo en la configuración de su navegador o de su dispositivo. Si la página de inicio dejó de preguntar y usted quiere que vuelva a preguntar, toque «Cerca de mí» o «Más cercanos» y permita la ubicación, o borre los datos de este sitio en su navegador. [NEEDS REVIEW: opciones de dirección de encuentro y de ubicación agregadas para el lote G; volver a preguntar agregado el 2026-11-03.] Para otras preguntas sobre sus datos, escríbanos a [contact email].
 
 ### Edad
 El sitio es para personas de 18 años o más. No recopilamos a sabiendas datos de menores de 18 años.
@@ -511,7 +552,12 @@ Regla: el sitio nunca muestra la dirección de correo de ningún usuario, ni siq
 
 **Título de /messages:** Mensajes
 **Introducción de /messages:** Una conversación por préstamo. Úsala para acordar una hora y un lugar para la entrega.
-**Estado vacío:** Todavía no hay conversaciones. Cuando un prestador apruebe una solicitud, podrás chatear aquí.
+**Estado vacío:** Todavía no hay conversaciones. Aquí aparecen las solicitudes que envías o recibes.
+(Cambio del 2026-10-31: ahora hay una conversación desde el momento en que se envía una solicitud; se puede escribir solo después de que el prestador aprueba. Se reemplazó el estado vacío anterior, «Once a lender approves a request, you can chat here.».)
+**Estado de la fila, solicitud todavía sin responder (lo ve el prestador):** Esperando tu respuesta
+**Estado de la fila, solicitud todavía sin responder (lo ve el prestatario):** Esperando la respuesta del prestador
+**Línea de la fila, préstamo abierto:** una de las tres líneas de la fecha de devolución de la sección 30.4 (Fecha de devolución aún sin acordar / Fecha de devolución propuesta: {date} (aún sin acordar) / Fecha de devolución acordada: {date})
+**Línea de la fila, la otra persona propuso una fecha:** Esperando tu respuesta
 **Fila de la lista:** {Name} sobre {item}
 **Título de la conversación:** {item} con {Name}
 **Texto de ejemplo del campo:** Escribe un mensaje
@@ -521,7 +567,8 @@ Regla: el sitio nunca muestra la dirección de correo de ningún usuario, ni siq
 **Consejo para reunirse:** Si pueden, reúnanse en un lugar público.
 **Banner de préstamo terminado:** Este préstamo terminó. Todavía pueden escribirse sobre un reclamo por daños.
 (Decisión del responsable del sitio: las conversaciones siguen abiertas después de que termina un préstamo. No hay estado de solo lectura para los préstamos terminados.)
-**Todavía sin aprobar (si se abre antes):** Los mensajes se habilitan cuando el prestador aprueba la solicitud.
+**Todavía sin aprobar (lo ve el prestatario):** Los mensajes se habilitan cuando el prestador aprueba la solicitud.
+**Todavía sin aprobar (lo ve el prestador, en la página de la tarjeta de solicitud):** Los mensajes se habilitan cuando apruebas la solicitud.
 **Error:** No se pudo enviar tu mensaje. Inténtalo de nuevo.
 
 ### 17.7 /settings
@@ -551,12 +598,16 @@ Regla: el sitio nunca muestra la dirección de correo de ningún usuario, ni siq
   - Tu lugar en cualquier fila
   - Tus solicitudes pendientes y aprobadas (se cerrarán automáticamente)
   - El texto de los mensajes que enviaste (se reemplaza por «[message removed]»)
+  - Las notas que escribiste al pedir artículos prestados
 - **Encabezado de lo conservado:** Qué se conservará (ya no vinculado a ti)
 - **Lista de lo conservado:**
-  - Registros de préstamos: nombre del artículo, fechas, precio por daños, notas de daños y estado
+  - Registros de préstamos: nombre del artículo, fechas, precio por daños, notas de daños y estado. Si todavía tienes un artículo prestado, el registro queda abierto para que el prestador pueda cerrarlo, sin tu nombre.
   - Los mensajes que la otra persona envió en tus conversaciones
   - Reportes
-- **Advertencia de préstamos abiertos (bloquea la eliminación):** Tienes artículos entregados en este momento. Termina esos préstamos antes de eliminar tu cuenta.
+- **Advertencia de préstamos abiertos (bloquea la eliminación), cadena única, usar esta si el código no puede distinguir a los prestadores de los prestatarios:** Todavía hay un préstamo en curso. Los prestadores pueden eliminar su cuenta cuando sus artículos hayan vuelto. Los prestatarios pueden eliminar la suya 30 días después de la entrega.
+- **Advertencia de préstamos abiertos, dos variantes, usar estas si el código puede distinguirlos:**
+  - Prestador: Tienes artículos entregados en este momento. Termina esos préstamos antes de eliminar tu cuenta.  (la cadena existente, sin cambios)
+  - Prestatario, dentro de los 30 días posteriores a la entrega: Tienes en préstamo un artículo que se entregó hace menos de 30 días. Devuélvelo o inténtalo de nuevo cuando hayan pasado 30 días desde la entrega.
 - **Indicación de confirmación:** Escribe DELETE para confirmar.
 - **Texto de ejemplo del campo:** DELETE
 - **Botones:** Eliminar mi cuenta / Cancelar
@@ -615,9 +666,9 @@ Sin emoji. Las ilustraciones siguen el estilo de la sección 14.
 
 **Pantalla 1: Bienvenida**
 - **Título:** Te damos la bienvenida a project-arcade
-- **Texto:** Una biblioteca de equipo sin fines de lucro, gestionada por vecinos. El sitio en sí no cobra nada. Está en pre-alpha, así que las cosas pueden cambiar.
+- **Texto:** Una biblioteca de equipo sin fines de lucro, gestionada por vecinos. El sitio en sí no cobra nada. Está en alpha, así que las cosas pueden cambiar.
 - **Botón:** Siguiente
-- **Ilustración:** La máquina de arcade de la portada, con una banderita de bienvenida arriba y una etiqueta pequeñita de «pre-alpha» a un costado.
+- **Ilustración:** La máquina de arcade de la portada, con una banderita de bienvenida arriba y una etiqueta pequeñita de «alpha» a un costado.
 
 **Pantalla 2: Pedir prestado y devolver**
 - **Título:** Haz fila, pide prestado, devuelve
@@ -639,14 +690,22 @@ Sin emoji. Las ilustraciones siguen el estilo de la sección 14.
 
 ### 18.2 Barra inferior en dispositivos móviles
 
-Etiquetas, en orden: **Inicio** / **Explorar** / **Publicar** / **Fila** / **Perfil**
-(Usar íconos de Lucide: house, search, plus, list o clock, user.)
+Etiquetas, en orden: **Inicio** / **Prestar** / **Mensajes** / **Perfil**
+(Cambio de navegación del 2026-10-31, decisión del usuario. Íconos de Lucide (components/mobile/bottom-nav.tsx): House, Handshake, MessagesSquare, UserRound. Las cuatro pestañas se ven iguales: «Prestar» ya no se resalta en rojo. «Mensajes» queda al lado de «Perfil». Las cuatro etiquetas ya existen en el código («Home», «Lending», «Messages», «Me»); no hay cadenas nuevas.)
+(«Explorar» y «Fila» ya no son pestañas. Ya no hay una página «Explorar» aparte (2026-11-01): los resultados del campo de búsqueda y de los chips reemplazan las filas de artículos en la propia página de inicio, y las filas vuelven cuando se quitan los filtros. /browse redirige a la página de inicio (sección 31). La fila se abre desde el botón redondo de arriba a la derecha de la barra superior de inicio, con la etiqueta «Mi fila» (sección 31.1). Barra anterior, que ya no existe: Home / Browse / Lending / Queue / Me.)
+Sin sesión iniciada, al tocar «Prestar», «Mensajes» o «Perfil» se va al inicio de sesión y después se vuelve a la página (?next=), como antes. La página de un artículo (/item/{id}) pertenece a la pestaña «Inicio».
 
 ### 18.3 Entradas de la página «Perfil» (Me)
 
-- **Mensajes** (línea secundaria: Chatea con prestadores y prestatarios)
-- **Configuración** (línea secundaria: Perfil y cuenta)
-- **Cerrar sesión**
+La página «Perfil» solo existe con la sesión iniciada (sin sesión, la pestaña «Perfil» lleva al inicio de sesión). De arriba hacia abajo: la tarjeta del perfil, las estadísticas, un aviso cuando hay solicitudes esperando (sección 30.6) y luego el enlace a «Prestar» (título: Prestar, línea secundaria: Tus publicaciones y lo que prestaste; sección 30.1). (El bloque «Apariencia» salió de la página «Perfil» el 2026-11-01; ahora es una página propia, sección 35, que se abre desde Configuración.)
+
+Filas en celulares, en este orden:
+- **Mi fila** (línea secundaria: Tu lugar en cualquier fila)  (las dos existen; fuera de aquí, el botón de la fila solo está en la barra superior de inicio)
+- **Configuración** (línea secundaria: Perfil y cuenta)  (existente)
+- **Idioma** (línea secundaria: el idioma actual en su propio nombre, por ejemplo «English», «Français»; abre la página «Idioma», sección 32)  (la etiqueta existe; la línea secundaria es el nombre propio del idioma que viene del código, no una cadena traducida)
+- **Enviar comentarios** (línea secundaria: ¿Encontraste un error o tienes una idea?)  (existente, sección 19)
+- **Cerrar sesión**  (existente)
+(Se eliminó el 2026-10-31: la fila «Messages» / «Chat with lenders and borrowers», porque «Mensajes» ahora es una pestaña de la barra inferior. La clave «Chat with lenders and borrowers» ya no está en el código; tampoco la antigua etiqueta de pestaña «Queue» (el encabezado «Queue» de la página del artículo usa su propia clave). Los visitantes sin sesión llegan a la página «Idioma» desde el pie de página o directamente en /{locale}/language, que es pública.)
 
 ### 18.4 Configuración: Este dispositivo
 
@@ -664,7 +723,7 @@ Separado de Reportar. Reportar es solo para abusos relacionados con artículos y
 **Línea secundaria (página «Perfil»):** ¿Encontraste un error o tienes una idea?
 
 **Título del cuadro de diálogo:** Enviar comentarios
-**Introducción:** project-arcade está en pre-alpha, así que tus comentarios ayudan muchísimo. Cuéntanos qué no funciona, qué no se entiende o qué falta.
+**Introducción:** project-arcade está en alpha, así que tus comentarios ayudan muchísimo. Cuéntanos qué no funciona, qué no se entiende o qué falta.
 
 **Tipo (elige uno):** Error / Idea / Otro
 **Etiqueta del mensaje:** ¿Qué tienes en mente?
@@ -714,14 +773,13 @@ Revisión de los textos provisionales del desarrollador. Se mantienen, salvo que
 **Página 404 (texto visible, reemplaza la sugerencia anterior):** se mantiene el «404» grande.
 - **Título:** Nada en este estante
 - **Cuerpo:** Esa página o ese artículo no existe, o lo quitaron.
-- **Botón principal:** Explorar el catálogo (va a /browse)
-- **Enlace secundario (nuevo):** Volver al inicio
+- **Botón principal:** Volver al inicio  (cadena existente. Cambiado el 2026-11-01: se quitó «Browse the catalogue» de aquí, porque ambos botones iban a la página de inicio una vez que «Explorar» se unió a ella.)
 **Título de la pestaña del navegador (404):** Página no encontrada
 **Meta descripción (404):** La página o el artículo que buscabas no existe, o lo quitaron.
 (Se retiró la sugerencia anterior de usar «Página no encontrada» como título visible y un cuerpo nuevo: el texto visible actual encaja con la marca, es correcto tanto para páginas como para artículos y ya está implementado.)
 (La página de error genérica ya usa «Algo salió mal» con «Intentar de nuevo» y «Volver al inicio», sección 17.9.)
 
-## 23. /list: selector de fotos personalizado
+## 23. /lending/new: selector de fotos personalizado
 
 Reemplaza el control propio del navegador («Choose files» / «Elegir archivos») por un botón en el idioma del sitio. Se mantienen la etiqueta existente «Fotos» y la indicación existente «Unas cuantas fotos claras ayudan a que los prestatarios se animen. Hasta 8.» (ya están en el código, así que el límite de fotos no se repite aquí; la indicación no menciona un límite de tamaño, así que no se agrega ninguno).
 
@@ -740,12 +798,14 @@ Reemplaza el control propio del navegador («Choose files» / «Elegir archivos�
 **Mensajes de error (el código ya los usa):**
 - Demasiadas fotos: Puedes agregar hasta 8 fotos. Elige menos.
 - No es una imagen: Elige solo archivos de imagen.
+- Ninguna foto elegida (ahora se necesita una foto para publicar, decisión del usuario del 2026-10-24; aparece debajo del campo «Fotos» al pulsar «Publicar» sin ninguna foto): Agrega al menos una foto.
+(La etiqueta «Fotos» y la indicación «Unas cuantas fotos claras ayudan a que los prestatarios se animen. Hasta 8.» se quedan como están: la indicación se sigue leyendo bien y no necesita decir «obligatorio».)
 
 ## 24. Apariencia / modo oscuro
 
-Se muestra en la página «Perfil», en Configuración, y como botón en el encabezado de la página en computadoras de escritorio. Etiquetas cortas; las tres opciones son de una sola elección (grupo de opciones, radio group).
+Dónde se muestra (desde el 2026-11-01): en su propia página, /{locale}/appearance (sección 35), que se abre desde la fila «Apariencia» de Configuración; y como el menú de tema del pie de página (sección 27). La página «Perfil» y el encabezado de computadoras de escritorio ya no lo tienen. Etiquetas cortas; las tres opciones son de una sola elección (grupo de opciones, radio group). Los textos de abajo los comparten la página y el menú del pie de página.
 
-**Título de la sección:** Apariencia
+**Título:** Apariencia
 **Explicación corta debajo del título:** Elige cómo se ve el sitio en este dispositivo.
 (Se guarda solo en este dispositivo, igual que la configuración de vibración, así que la línea dice «en este dispositivo».)
 
@@ -757,12 +817,9 @@ Se muestra en la página «Perfil», en Configuración, y como botón en el enca
 
 **Etiqueta del grupo para lectores de pantalla (grupo de opciones):** Tema
 
-**Botón del encabezado en computadoras de escritorio:**
-- Visible: solo un ícono (sol / luna / monitor de Lucide, decorativo, aria-hidden)
-- Etiqueta para lectores de pantalla (botón): Cambiar tema
-- Estado actual, que se lee junto con el botón o se muestra como su texto emergente (tooltip) (una sola cadena, {theme} = Sistema / Claro / Oscuro): Tema: {theme}
-  - Ejemplos: Tema: Sistema, Tema: Claro, Tema: Oscuro
-(Se mantiene «Cambiar tema» como nombre del botón y «Tema: Oscuro» como texto emergente o descripción, para que tanto la acción como el estado actual estén disponibles. {theme} se traduce con las mismas palabras de las tres opciones de arriba.)
+**Fila de Configuración:** Apariencia (línea secundaria: la elección actual, es decir, «Sistema», «Claro» u «Oscuro»)  (las dos existen; ícono SunMoon de Lucide, decorativo)
+
+(Se eliminó el 2026-11-01, junto con el botón del encabezado de computadoras de escritorio: "Change theme", que ya no está en el código ni en los diccionarios. "Theme: {theme}" se eliminó al mismo tiempo y se restauró el mismo día como nombre accesible del menú de tema del pie de página, sección 27.)
 
 ## 25. Página de acceso a la beta
 
@@ -798,7 +855,7 @@ Una página pública con lo que cambió en el sitio, de lo más reciente a lo m�
 
 **Título de la página y h1:** Novedades
 **Título de la pestaña del navegador:** Novedades
-**Introducción (una línea):** project-arcade es un proyecto sin fines de lucro y todavía está en pre-alpha. Esto es lo que hemos cambiado hasta ahora.
+**Introducción (una línea):** project-arcade es un proyecto sin fines de lucro y todavía está en alpha. Esto es lo que hemos cambiado hasta ahora.
 **Estado vacío (sin entradas):** Todavía no hay nada que mostrar. Vuelve pronto.
 **Etiqueta del enlace en el pie de página:** Novedades
 **Etiqueta de la fecha junto a cada grupo de cambios:** se usa la fecha con el formato del idioma de quien visita; sin ninguna palabra extra.
@@ -806,17 +863,34 @@ Una página pública con lo que cambió en el sitio, de lo más reciente a lo m�
 
 ### Grupos de cambios (de lo más reciente a lo más antiguo)
 
-**Próximamente** (sin fecha; 3号 lo pasa a un grupo con fecha al desplegar)
+**2026-11-04** (fecha provisional en content/changelog.ts; poner la fecha real de publicación al lanzar)
+- Encabezado: Nueva página «Prestar» y fechas de devolución
+- Hay una nueva página «Prestar». Muestra lo que está listo para entregar, lo que tienes prestado y tus publicaciones.
+- Ahora puedes editar una publicación después de publicarla, incluidas sus fotos.
+- Ahora cada préstamo tiene una fecha de devolución. El prestador la propone al aprobar y el prestatario la acepta o sugiere otra. Después, cualquiera de los dos puede proponer una nueva fecha.
+- Ahora cada solicitud se abre como una conversación y la respondes ahí. Se puede escribir en cuanto el prestador aprueba la solicitud.
+(Fuente de verdad: content/changelog.ts, copiado palabra por palabra el 2026-10-31; la tercera viñeta se reescribió ese mismo día, cuando cambió el diseño de la fecha de devolución. Ninguna viñeta promete que alguien vaya a responder o devolver a tiempo. La etiqueta «Próximamente» sigue sin usarse.)
+
+**2026-11-04**
+- Encabezado: Ya en alpha: presta y pide prestado de verdad
+- Ahora el sitio está en alpha: las publicaciones, las solicitudes, las filas, los mensajes, las devoluciones y los reportes ya funcionan de verdad. Es posible que todavía haya algunas cosas por pulir.
+- Publica tu equipo con fotos. Los datos de ubicación se eliminan de las fotos antes de que se suban.
+- Los prestadores ahora pueden aprobar, rechazar y entregar los artículos, y retirar, volver a publicar o eliminar sus publicaciones.
+- La página Explorar tiene un mapa que muestra cuántos artículos hay en cada ciudad y, cuando publicas equipo, eliges tu ciudad de una lista.
+- El selector de idioma ahora abre un menú que funciona igual en todos los dispositivos.
+(La fuente de verdad de estas cinco viñetas y del encabezado es content/changelog.ts, escrito por 1号 el 2026-10-24; aquí se copian palabra por palabra. La tercera viñeta se dividió en dos oraciones el 2026-10-24 y luego, el 2026-10-31, se reemplazó por «Lenders can now approve, decline and hand items over, and take down, relist or delete their listings.». Este grupo nunca se había publicado (sale en el mismo lanzamiento que el grupo del 2026-10-31), así que se corrigió antes del lanzamiento en lugar de conservarse como historial.)
+
+**2026-10-23**
 - Encabezado: Acceso a la beta privada
 - Durante la beta privada, quienes visitan el sitio ingresan una contraseña de acceso antes de poder verlo.
 - Solo tienes que ingresarla una vez en cada dispositivo, y sirve por un tiempo.
-(No se agrega la fecha de este grupo ni se mueve hasta que la página esté en vivo. «Por un tiempo» es a propósito: la cookie dura 30 días, pero la duración exacta no es una promesa a los usuarios.)
+(Este grupo fue «Próximamente» hasta que la página de la contraseña se publicó el 2026-10-23. «Por un tiempo» es a propósito: la cookie dura 30 días, pero la duración exacta no es una promesa a los usuarios. Ningún grupo usa ya la etiqueta «Próximamente»; se mantiene la cadena, porque la página puede volver a mostrarla para un grupo futuro todavía no publicado.)
 
 **2026-10-22**
 - Encabezado: Modo oscuro y japonés
 - Elige el tema Sistema, Claro u Oscuro con el botón de tema o en tu configuración.
 - Ahora el sitio también está en japonés, así que está disponible en 12 idiomas.
-- Mientras estemos en pre-alpha, el sitio no aparece en los buscadores.
+- Mientras estemos en alpha, el sitio no aparece en los buscadores.
 - La página «Revisa tu correo» ahora te dice desde qué dirección llegan nuestros correos.
 - Al eliminar tu cuenta, escribir DELETE ahora también funciona con letras de ancho completo.
 
@@ -857,6 +931,668 @@ Una página pública con lo que cambió en el sitio, de lo más reciente a lo m�
 
 ---
 
+## 27. Menú de tema del pie de página (reemplaza el panel de tema del encabezado en computadoras de escritorio)
+
+El botón de tema del encabezado en computadoras de escritorio y su panel se eliminaron el 2026-11-01. Ahora el tema se elige en la página «Apariencia» (sección 35) o desde el pie de página. No hay textos nuevos: todo lo de abajo ya existe en la sección 24.
+
+**Menú de tema del pie de página (un menú desplegable, como el menú de idioma del pie de página)**
+- El botón muestra un ícono (sol / luna / monitor, decorativo), la elección actual («Sistema», «Claro» u «Oscuro») y una flecha (chevron).
+- Su nombre accesible: Tema: {theme}  ({theme} = Sistema / Claro / Oscuro, las mismas palabras que las opciones de la sección 24; por ejemplo, «Tema: Claro»). El texto visible es la elección actual, y el nombre la contiene (WCAG 2.5.3). Esta cadena se eliminó junto con el botón del encabezado y se restauró el 2026-11-01 para el menú del pie de página; las traducciones anteriores se restauraron tal como estaban.
+- Título del menú: Tema
+- Opciones: Sistema / Claro / Oscuro, cada una con su descripción de una línea de la sección 24. La seleccionada se indica con una marca de verificación (decorativa) y la anuncia el rol de opción (radio).
+(Ya no existe el antiguo botón del pie de página que pasaba por los tres temas uno tras otro.)
+
+**Entradas del pie de página (solo aspecto visual, sin cambios de texto):** Términos, Registrarse, Novedades, Enviar comentarios, el menú de idioma y el menú de tema son botones simples sin subrayado, con áreas táctiles de 44 px.
+
+## 28. Mapa en Explorar (fase 1)
+
+Fuente: docs/map-plan.md, aprobado por el usuario para la fase 1. Esta sección cubre las nueve declaraciones obligatorias de la sección 11 de ese plan, además del selector y los estados que las rodean. Cadenas cortas e independientes; sin emojis. Todo lo que suene legal está marcado como **needs review** (necesita revisión). El mapa muestra solo ciudades (círculos con la cantidad de artículos), nunca una dirección ni un marcador por artículo.
+
+Actualización 2026-11-01: «Explorar» se unió a la página de inicio, así que el selector Lista / Mapa y el mapa están ahora en la página de inicio.
+
+Estado: solo texto. Nada de esto está en vivo. No se debe incorporar la 28.2 a la sección 15 (la página de privacidad) hasta que el mapa se lance, porque la página de privacidad solo debe describir lo que el sitio realmente hace.
+
+### 28.1 Textos de la interfaz
+
+**Selector Lista / Mapa**
+- Nombre accesible del selector (lista de pestañas): Vista de exploración
+- Pestaña 1: Lista
+- Pestaña 2: Mapa
+(La pestaña Lista sigue siendo la vista predeterminada y es la alternativa en texto del mapa.)
+(Desde el 2026-11-01 el selector está siempre arriba de la página de inicio, tanto con las filas de artículos como con resultados. Cada pestaña tiene un ícono decorativo de Lucide (List, Map; aria-hidden). Una excepción: hasta que se aplique supabase/22, no hay selector con «Gratis» ni con «Listo para pedir prestado». La elección se guarda en la dirección (?view=map), pero cambiar de pestaña no agrega un paso al historial del navegador.)
+
+**Mapa**
+- Nombre accesible de la región del mapa (aria-label): Mapa de ciudades con artículos disponibles
+- Línea de ayuda debajo del mapa: El mapa muestra ciudades, no direcciones. Cada círculo indica cuántos artículos se comparten en esa ciudad.
+- Indicación hacia la versión en texto: Usa la pestaña Lista para ver una versión en texto.
+- Carga: Cargando el mapa...
+- Error (falla WebGL, el script o los mosaicos; la lista sigue visible debajo): No se pudo cargar el mapa. Usa la lista en su lugar.
+- Vacío (ninguna ciudad tiene artículos todavía): Todavía no hay artículos en el mapa.
+- Vacío para una zona (vista de lista, después de filtrar por una ciudad): Todavía no hay artículos en esta zona.
+(Las dos líneas de vacío son distintas a propósito: la primera es todo el mapa; la segunda, una sola ciudad.)
+
+**Lista «Artículos por zona» (enlaces reales, debajo del mapa; también se muestra cuando el mapa falla)**
+- Título: Artículos por zona
+- Texto del enlace de cada ciudad (plural: one / many / other):
+  - one: {area}: {count} artículo
+  - many: {area}: {count} artículos
+  - other: {area}: {count} artículos
+- {area} es el nombre de la ciudad tal como está guardado; no se traduce. Cada enlace lleva a la lista de artículos filtrada por esa ciudad.
+
+**Línea de conteo arriba de la lista cuando se elige una ciudad (se lee en voz alta cuando cambia)**
+- Cuando se muestran todos los artículos de la ciudad: la misma línea «{area}: {count} artículo / artículos» de arriba.
+- Cuando la ciudad tiene más artículos de los que muestra la lista (nuevo, 2026-11-01; el plural sigue a {count}, el total; {shown} es cuántos se muestran, los más recientes primero):
+  - one: {area}: los {shown} más recientes de {count} artículo
+  - many: {area}: los {shown} más recientes de {count} artículos
+  - other: {area}: los {shown} más recientes de {count} artículos
+- Nombre accesible del enlace: el texto visible, sin etiqueta extra.
+
+**Selector de ciudad (formulario de publicación; reemplaza el campo de texto libre «Zona de recogida»)**
+- Etiqueta: Ciudad
+- Texto de ejemplo (cerrado): Elige tu ciudad
+- Texto de ejemplo del cuadro de búsqueda (abierto): Busca una ciudad
+- Sin resultados: No se encontraron ciudades. Intenta escribirla de otra forma.
+- Patrón de opción, con región (por ejemplo, «Portland, Oregon, United States»): {city}, {region}, {country}
+- Patrón de opción, sin región (por ejemplo, «Singapore, Singapore»; solo se usa cuando el lugar no tiene nombre de región en los datos, así que la parte vacía y su coma nunca se muestran): {city}, {country}
+- Línea de ayuda debajo del selector: Solo guardamos la ciudad que elijas, nunca tu dirección.
+- Error cuando no se elige nada: Elige una ciudad.
+
+**Alternativa cuando no se elige un lugar o falta la localidad**
+- Opción al final de la lista: Mi ciudad no está en la lista
+- Etiqueta del campo de texto después de elegirla: Tu ciudad
+- Ayuda del campo de texto: Se mostrará en tu publicación, pero no en el mapa.
+(Las publicaciones existentes con ciudades en texto libre aparecen solo en la lista, no en el mapa, hasta que su dueño elija una ciudad. No hace falta ninguna cadena extra para eso.)
+
+**Etiquetas de los controles del mapa (se pasan a MapLibre como su opción `locale`, así que siguen el idioma de la página)**
+Comprobado con maplibre-gl 6.13.0, la versión instalada: la biblioteca recibe un objeto `locale` con estos ID y toma el aria-label del lienzo (canvas) de `Map.Title`. Solo los controles que mostramos necesitan cadenas.
+- NavigationControl.ZoomIn: Acercar
+- NavigationControl.ZoomOut: Alejar
+- Map.Title (nombre accesible del lienzo): Mapa
+- AttributionControl.ToggleAttribution: Mostrar créditos del mapa
+- AttributionControl.MapFeedback: no se usa (hay que ocultar este enlace; lleva a la página de comentarios de la propia biblioteca, no a la nuestra)
+- NavigationControl.ResetBearing: no hace falta (la rotación está desactivada en un mapa de ciudades); si se muestra el botón de brújula, usar: Restablecer la orientación al norte
+- No hacen falta salvo que se activen más adelante: pantalla completa, geolocalización (no se usa: nuestro propio botón «Cerca de mí» hace esa función; cambiado el 2026-11-03, el motivo anterior «no pedimos la ubicación» ya no es cierto), globo, relieve, escala y el texto de ayuda de los gestos cooperativos.
+(Las etiquetas de zoom reutilizan las palabras en inglés de la propia biblioteca, así que la traducción es la palabra normal para «zoom in» / «zoom out».)
+**¿Puede «Mapa de ciudades con artículos disponibles» ser la etiqueta del lienzo?** Sí, pero entonces la página anunciaría el mismo nombre largo dos veces (el contenedor de la región y el lienzo que está dentro). Recomendación: mantener «Mapa de ciudades con artículos disponibles» en el contenedor de la región y usar el corto «Mapa» para el lienzo (Map.Title). «Mapa» es la misma palabra que la pestaña Mapa, así que es una sola entrada del diccionario.
+
+**Atribución y créditos**
+- Control de atribución en el mapa y línea de créditos debajo del mapa: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors
+  - Qué redacción se usó y por qué: la página de inicio de OpenFreeMap dice que la atribución es obligatoria y su página de términos dice «none specified» (no se especifica). El plan sigue la página más estricta. Esta línea nombra a los tres (OpenFreeMap, OpenMapTiles, OpenStreetMap), con los signos © que piden las licencias de OpenMapTiles y OpenStreetMap. MapLibre agrega su propio control a partir del archivo de estilo; ese control debe quedar visible y su texto debe coincidir con esta línea. [TO CONFIRM: la cadena de atribución exacta del JSON de estilo que usa 1号; si es distinta, prevalece el JSON de estilo. NEEDS REVIEW.]
+- Crédito de los datos de ciudades en el pie de página o en Acerca de: Datos de ciudades de GeoNames, con licencia CC BY 4.0.
+  (El nombre GeoNames enlaza a geonames.org y «CC BY 4.0», a la página de la licencia; los destinos de los enlaces son código, no texto.)
+
+### 28.2 Declaraciones para la página de privacidad (se incorporan a la sección 15 cuando se lance el mapa)
+
+Todas las líneas de abajo están marcadas como **needs review** (necesitan revisión de un abogado). Describen el plan, no código publicado. Las dos primeras son las líneas exactas propuestas en el plan; las demás se redactaron a partir de las secciones 2 y 11 del plan.
+
+**En «Qué recopilamos», reemplazar «zona de recogida» en el punto de Publicaciones por:** la ciudad que usted elige para la recogida (elegida de una lista pública de ciudades).
+(Texto actual de la sección 15: «Publicaciones: títulos, descripciones, categorías, estado, zona de recogida, los precios que fija...». El punto «ciudad o zona» del perfil no cambia: es un campo de texto libre del perfil y no alimenta el mapa.)
+
+**Nueva subsección «Ubicación y mapas» (NEEDS REVIEW)**
+
+Qué guardamos sobre la ubicación
+- Cada publicación está vinculada a una ciudad de una lista pública de ciudades. No guardamos direcciones, posiciones GPS ni la ubicación de su dispositivo.
+- Nunca le pedimos a su navegador su ubicación.
+- Las únicas coordenadas en nuestra base de datos son los puntos centrales de las ciudades de esa lista. Nada sobre dónde se encuentra un visitante.
+- El mapa muestra un círculo por ciudad con la cantidad de artículos. Nunca muestra un marcador para un solo artículo ni para una persona.
+
+Mapas
+- Cuando usted abre la pestaña Mapa, su navegador carga los mosaicos del mapa desde OpenFreeMap. Ese servicio puede ver su dirección IP, el tipo de navegador, la página de la que viene y qué parte del mapa está mirando. No le enviamos los datos de su cuenta ni de sus publicaciones. Consulte sus términos en openfreemap.org.
+- Los mosaicos del mapa se cargan solo cuando usted abre la pestaña Mapa, no cuando se carga la página. [Checked by 1号 on 2026-11-01: en la vista «Lista» de la página de inicio no se contacta ningún servidor de mapas al cargar la página; los mosaicos del mapa se piden solo después de abrir «Mapa».]
+- OpenFreeMap usa una red de distribución de contenido (Cloudflare) para servir los mosaicos, así que su solicitud puede pasar por ella. [TO CONFIRM: el papel de Cloudflare y dónde se procesan las solicitudes; desconocemos cómo conservan OpenFreeMap o Cloudflare las direcciones IP. NEEDS REVIEW.]
+- Si usted no abre la pestaña Mapa, no se hace ninguna solicitud al mapa. La pestaña Lista muestra los mismos artículos en texto.
+- Servicio de mapas: el servicio lo opera un tercero sin garantía de servicio. Si no está disponible, el mapa no se cargará y usted puede usar la lista en su lugar.
+
+Cookies y el mapa
+- [TO CONFIRM: si el servidor del mapa establece alguna cookie. No sabemos de ninguna. Esto debe comprobarse con el panel de red y registrarse en «Analítica y cookies» antes del lanzamiento. NEEDS REVIEW.]
+
+Créditos
+- Los datos de ciudades provienen de GeoNames y tienen licencia CC BY 4.0. Los datos del mapa provienen de los colaboradores de OpenStreetMap y de OpenMapTiles, y los sirve OpenFreeMap.
+
+Preguntas sobre los mapas o sus datos de ubicación: [contact email]. [NEEDS REVIEW]
+
+**Cambios en líneas de privacidad existentes cuando se lance el mapa (NEEDS REVIEW)**
+- En «Compartir datos» (el párrafo que nombra a Resend y a los proveedores de alojamiento), agregar OpenFreeMap como destinatario de las direcciones IP de los visitantes cuando la pestaña Mapa está abierta. No agregarlo a la lista de encargados del tratamiento que reciben datos de la cuenta: no recibe ninguno.
+- La línea «Esto no es una cookie y no se nos envía» (almacenamiento local) no cambia. Si el mapa o la vista de lista recuerdan la última pestaña en el almacenamiento local, hay que agregarlo a esa oración; eso no está en el plan, así que aquí no se escribe ninguna cadena.
+- Los términos (sección 8) no necesitan cambios por el mapa; no se debe agregar allí ninguna promesa sobre el mapa.
+
+### 28.3 Nota para 7号 (traductor)
+
+Se mantiene exactamente como está escrito (no se traduce, translitera ni localiza):
+- Nombres de servicios y de datos: OpenFreeMap, OpenMapTiles, OpenStreetMap, GeoNames, Cloudflare, CC BY 4.0, openfreemap.org, geonames.org.
+- Los signos © y la línea «OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors» completa: es un crédito de licencia. Solo la palabra «contributors» puede traducirse si la convención legal local lo exige; si hay dudas, se mantiene toda la línea en inglés y no se agrega nada. [NEEDS REVIEW]
+- Marcadores de posición: {area}, {count}, {city}, {region}, {country} y el literal [contact email]. Los nombres de ciudades, regiones y países dentro de {city}, {region} y {area} vienen de los datos, así que no están en los diccionarios.
+
+Se traducen normalmente: las etiquetas de las pestañas (List, Map), todas las demás cadenas de la 28.1 y las declaraciones de privacidad de la 28.2 (las líneas de privacidad también necesitan revisión de un abogado en cada idioma). Plurales: «{area}: {count} item / items» necesita las formas plurales de cada idioma, como en la sección 23.
+Los conteos de marcadores cambiarán cuando se refleje esta sección: los documentos de textos ganan los marcadores [TO CONFIRM] y [NEEDS REVIEW] escritos arriba. Hay que reflejarlos tal como están e informarme los nuevos conteos.
+
+## 29. Textos encontrados en el código que todavía no están en este archivo (revisión pendiente)
+
+Tomados de la lista de claves del desarrollador (80 claves nuevas; 73 no estaban en este archivo y 7 ya estaban). Se copian exactamente como están en el código, para que los diccionarios y este archivo coincidan. Todavía NO han pasado por la revisión de textos: las notas de abajo son mi primera lectura, y todo lo que señalo se queda en el código hasta que yo indique lo contrario. Cuando una cadena repite una regla del SQL, se indica el archivo. Aquí no se inventa redacción legal.
+
+### 29.1 Textos por área
+
+**Préstamos y solicitudes (lado del prestatario)**
+- Ya pediste prestado este artículo.
+- Esta persona ya pidió el artículo. Mejor responde su solicitud.
+- Ya hay alguien en la fila de este artículo. Mejor haz fila.
+- Ya estás en la fila de este artículo.
+- Este artículo no está disponible ahora mismo.
+- Esto todavía no está disponible. Inténtalo más tarde.
+- No se pudo enviar tu solicitud. Inténtalo de nuevo.
+- Tienes 10 solicitudes abiertas. Espera a que te respondan algunas antes de pedir más.  (supabase/13: 10 solicitudes abiertas)
+- Pediste este artículo demasiadas veces. Inténtalo de nuevo en unos días.  (supabase/13: 3 solicitudes por artículo en 7 días)
+- Solicitado el {date}
+- Ofrecido
+- Ofrecido el {date}
+
+**Préstamos y solicitudes (lado del prestador; desde el 2026-10-31 la tarjeta de solicitud está en la conversación del préstamo, ver la sección 30.5)**
+- {name} quiere pedir prestado {item}.
+- Aprobar
+- Rechazar
+- ¿Rechazar esta solicitud?
+- {name} verá que dijiste que no.
+- Solicitud rechazada.
+- Solicitud aprobada. Ya puedes escribirle a {name} sobre la entrega.
+- Acuerda arriba una fecha de devolución y, en los mensajes de abajo, una hora y un lugar para la entrega. Márcalo como entregado cuando ya lo tenga.  (desde el 2026-10-31; se eliminó la línea anterior, «Agree a handoff time and place in Messages...»)
+- Marcar como entregado
+- ¿Marcar como entregado?
+- Hazlo cuando {name} ya tenga el artículo. Cuando vuelva, revísalo en «Prestados ahora».
+- Marcado como entregado.
+- Cancelar préstamo
+- ¿Cancelar este préstamo?
+- {name} verá que el préstamo se canceló y tu artículo vuelve a estar disponible.
+- Préstamo cancelado.
+- Este artículo está retirado o ya está prestado. Vuelve a publicarlo o rechaza la solicitud.
+- Puedes reportar daños a partir de una hora después de la entrega.  (supabase/13: damage_too_soon, 1 hora)
+
+**Fila**
+- Se le ofreció {item} a {name}, la siguiente persona en la fila.
+- Si no responde, puedes omitir su turno y ofrecérselo a la siguiente persona.
+- ¿Omitir este turno?
+- {name} pierde este turno y se le ofrece a la siguiente persona en la fila.
+- Turno omitido. Ahora se le ofrece a la siguiente persona en la fila.
+- Puedes esperar en hasta 20 filas a la vez.  (supabase/14: 20 entradas activas en filas)
+- No se pudo actualizar tu fila. Inténtalo de nuevo.
+
+**Tus publicaciones**
+- Publicado
+- Retirado
+- Retirar
+- Se retiró: {title}.
+- Solo tú puedes ver las publicaciones retiradas. Puedes volver a publicarlas cuando quieras.
+- Volver a publicar
+- Se volvió a publicar: {title}.
+- Eliminar esta publicación
+- ¿Eliminar esta publicación?
+- Esto elimina {title} y sus fotos, y quienes estén esperando en su fila pierden su lugar. No se puede deshacer. Si prefieres pausarla, retírala.
+- Se eliminó: {title}.
+- No se pudo eliminar la publicación. Inténtalo de nuevo.
+- Este artículo tiene una solicitud o un préstamo sin cerrar. Primero responde la solicitud o termina el préstamo, o mejor retira la publicación.
+- Este artículo está prestado. Primero termina el préstamo.
+- Ver tu publicación
+- No se pudo publicar tu artículo. Inténtalo de nuevo.
+- Tu publicación está guardada, pero todavía no es pública.
+- Tu publicación está guardada, pero todavía no es pública: {count} fotos no se subieron.
+- Puedes tener hasta 25 publicaciones activas. Primero retira una.  (supabase/11: 25 activas)
+- Llegaste a 60 publicaciones. Primero elimina una.  (supabase/11: 60 en total)
+- Agregaste muchas publicaciones en la última hora. Inténtalo más tarde.  (supabase/11: 10 por hora)
+
+**Fotos**
+- Agrega al menos una foto.  (error debajo del campo «Fotos»; ahora una publicación necesita al menos 1 foto)
+- Preparando fotos…
+- Subiendo foto {n} de {total}…
+- Publicando…
+- Cada foto puede pesar hasta 25 MB. Elige una más pequeña.  (components/listing/photos.ts: límite del archivo de entrada)
+- No pudimos leer una de tus fotos. Prueba con una foto JPEG, PNG o WebP.
+- Llegaste al límite de fotos. Elimina una publicación que ya no necesites e inténtalo de nuevo.  (supabase/12: 150 fotos)
+
+**Mensajes y reportes**
+- Esta conversación llegó a su límite de mensajes.  (supabase/13: 300 por conversación)
+- Enviaste muchos mensajes en la última hora. Espera un poco e inténtalo de nuevo.  (supabase/13: 30 por hora)
+- No se pudo enviar tu reporte. Inténtalo de nuevo.
+- Ya reportaste esto. Gracias, le echaremos un vistazo.  (supabase/13: un reporte abierto por persona y por elemento reportado)
+- Enviaste muchos reportes hoy. Inténtalo de nuevo mañana.  (supabase/13: 10 por día)
+
+**Cuentas eliminadas (se muestran cuando la otra persona eliminó su cuenta)**
+- (artículo eliminado)
+- {item} con una cuenta eliminada
+- Cuenta eliminada sobre {item}
+- Una cuenta eliminada quiere pedir prestado {item}.
+- Se le ofreció {item} a una cuenta eliminada, la siguiente en la fila.
+- {item}, en préstamo a una <b>cuenta eliminada</b>. Revisa el artículo y cuéntanos. Con esto se cierra el préstamo.
+- Solicitud aprobada.  (confirmación cuando la cuenta de la otra persona está eliminada: la versión sin nombre de «Solicitud aprobada. Ya puedes escribirle a {name} sobre la entrega.»)
+- La solicitud se marcará como rechazada.  (versión sin nombre de «{name} verá que dijiste que no.»)
+- Hazlo cuando el artículo ya se haya entregado. Cuando vuelva, revísalo en «Prestados ahora».  (versión sin nombre de «Hazlo cuando {name} ya tenga el artículo...»)
+- El préstamo se cancelará y tu artículo volverá a estar disponible.  (versión sin nombre de «{name} verá que el préstamo se canceló...»)
+- Se omite este turno y se le ofrece a la siguiente persona en la fila.  (versión sin nombre de «{name} pierde este turno...»)
+(La etiqueta «Cuenta eliminada» ya está en las secciones 16 y 17.6. Estas once cadenas (seis que nombran la cuenta eliminada y cinco versiones sin nombre de líneas de quien presta en components/incoming-requests.tsx) usan las mismas palabras en oraciones completas, así que el orden de las palabras se puede ajustar en cada idioma. «<b>...</b>» es marcado de formato: en la traducción hay que mantenerlo alrededor de las mismas palabras.)
+
+**Todo el sitio (redacción con alpha)**
+- {site} es un proyecto sin fines de lucro y todavía está en alpha. Esto es lo que hemos cambiado hasta ahora.
+- {site} está en alpha, así que tus comentarios ayudan muchísimo. Cuéntanos qué no funciona, qué no se entiende o qué falta.
+(La palabra de la etapa en el código ahora es «alpha»; este archivo ya dice alpha en las secciones 1, 18, 19 y 20. La introducción de la sección 26 y una línea de los cambios se actualizaron para que coincidan; la línea más antigua «lleva una etiqueta de pre-alpha» describe el lanzamiento del 2026-10-19 y se mantiene como historial.)
+
+### 29.2 Primera lectura: puntos por resolver (no se cambió nada en el código)
+- «Retirar» / «Retirado» (Take down / Taken down) es la palabra que se usa para ocultar una publicación. Hay que mantenerla en todas partes (sin mezclarla con «ocultar» ni «despublicar»); la acción «Volver a publicar» (Relist) es su opuesto.
+- «Ofrecido» (Offered) no lleva complemento. Es la etiqueta de un estado de la fila. Hay que comprobar que se entienda bien junto a «Ofrecido el {date}».
+- Los mensajes de límite dicen «muchos» / «muchas» (a lot of) en lugar de dar números para los límites de frecuencia (publicaciones por hora, mensajes por hora, reportes por día). Está bien: los números pueden cambiar en el SQL sin cambiar el texto. Donde el código sí muestra un número (10 solicitudes abiertas, 25 publicaciones activas, 60 publicaciones, 20 filas, 25 MB), esos números deben coincidir con el SQL. Si un límite cambia en el SQL, hay que cambiar también el texto.
+- «No se pudo... Inténtalo de nuevo.» (Couldn't ... Please try again.) es el estilo de error común y coincide con el resto del sitio.
+- Ortografía (en inglés): el 2026-10-24 se decidió usar «handoff» en todas partes (sin guion); «handed off» se mantiene para el estado. Se cambiaron las tres líneas que decían «hand-off» (las advertencias de préstamos abiertos de la 17.7 y la oración sobre la eliminación de la sección 15). (Nota de traducción: en español se usa «entrega» / «entregado» en ambos casos, así que esto no cambia la traducción.)
+
+### 29.3 Límites de uso justo (DRAFT, needs review) (BORRADOR, necesita revisión; para los términos o unas preguntas frecuentes, no para content/legal)
+Para que el sitio sea justo y para frenar los abusos, limitamos cuánto puede hacer una persona en poco tiempo, por ejemplo, cuántas publicaciones, solicitudes, mensajes o reportes puede enviar. Estos límites pueden cambiar, y podemos eliminar contenido o restringir una cuenta que abuse del sitio.
+(Segunda opción, más corta, para unas preguntas frecuentes: Para que todo sea justo, cada persona tiene límites en la cantidad de publicaciones, solicitudes, mensajes y reportes que puede hacer a la vez o en poco tiempo. Si llegas a uno, espera un rato y vuelve a intentarlo.)
+[NEEDS REVIEW: redacción legal, en especial «podemos eliminar contenido o restringir una cuenta». Los límites en sí están en supabase/11, 12, 13 y 14, y ninguno de esos archivos se ha ejecutado todavía. No poner números exactos en los términos; pueden cambiar.]
+
+## 30. Prestar, fecha de devolución, editar publicación y tarjeta de solicitud (ronda de interfaz del 2026-10-31)
+
+Redactado a partir de las 64 cadenas nuevas y las 7 eliminadas que listó 1号 (g-keys.txt; luego 1号 aplicó mis cambios de redacción, h-keys.txt, el 2026-10-31, y esta sección ahora muestra la redacción final del código) y de la lectura del código (solo lectura: app/[locale]/lending/, app/[locale]/item/[id]/edit/, components/incoming-requests.tsx, components/request-form.tsx, components/list-form.tsx, components/borrowing/shared.ts, components/listing/shared.ts, components/messages/thread-view.tsx). Todas las cadenas de abajo están copiadas del código. Ya no hay nada aquí que esté esperando un cambio. Dinero: nada de esto recibe ni guarda un pago, y ninguna línea promete que alguien vaya a responder, entregar o devolver a tiempo.
+
+### 30.1 Página «Prestar» (/lending, solo con sesión iniciada)
+
+«List» ahora es «Lending» (Prestar). La página es la pestaña de quien presta: lo que está listo para entregar, lo que está prestado y las publicaciones propias de la persona.
+
+**Título de la página, título de la pestaña del navegador, enlace del encabezado, pestaña de la barra inferior:** Prestar
+**Subtítulo:** Lo que prestaste y tus publicaciones.
+**Botón (abre el formulario para publicar, 30.2):** Publica tu equipo
+**Encabezado, aprobados y esperando la entrega:** Listos para entregar
+**Encabezado, entregados:** Prestados ahora
+**Línea corta cuando no hay nada prestado (se muestra debajo de «Prestados ahora» cuando hay algo listo para entregar):** Ahora mismo no tienes nada prestado.
+**Estado vacío (nada listo para entregar y nada prestado):** Ahora mismo no tienes nada prestado. Para prestar algo, presiona «Publica tu equipo».
+(Debajo de estas secciones, la página muestra «tus publicaciones» con el bloque existente My listings; sus cadenas están en la sección 29.1, «Tus publicaciones».)
+
+**Tarjeta de un préstamo listo para entregar**
+- Título de la tarjeta con un nombre: {item}, para {name}
+- Título de la tarjeta, cuenta del prestatario eliminada: {item}, para una cuenta eliminada
+- Línea de devolución: una de las tres líneas de la 30.4 (Fecha de devolución aún sin acordar / Fecha de devolución propuesta: {date} (aún sin acordar) / Fecha de devolución acordada: {date})
+- Indicación: Acuerda la fecha de devolución y la entrega en Mensajes y luego márcalo como entregado ahí.
+- Botón (lleva a la conversación del préstamo, 30.5): Abrir la solicitud
+(«{item}, para {name}»: {name} es un enlace al perfil del prestatario. La fecha se muestra con la abreviatura de la zona horaria, por ejemplo «Nov 7, 2026, 5:00 PM EST» en inglés.)
+
+**Entrada en la página «Perfil» (celulares) y enlace del perfil**
+- Título: Prestar
+- Línea secundaria: Tus publicaciones y lo que prestaste
+
+### 30.2 Página del formulario para publicar (/lending/new)
+
+El formulario y los textos de su página no cambian (sección 4: el título «Publica tu equipo», la introducción, la frase de tranquilidad y los textos de ayuda de los campos). Solo cambió la dirección, de /list a /lending/new; /list redirige. En los celulares, la barra para volver regresa a «Prestar».
+
+### 30.3 Editar publicación (/item/{id}/edit, solo para el dueño)
+
+El dueño de una publicación ve «Editar publicación» en la página del artículo en lugar del botón de solicitud. Abre el mismo formulario de la 30.2, ya completado.
+
+**Enlace en la página del artículo y título de la página (h1, pestaña del navegador, barra para volver):** Editar publicación
+**Botón en cada tarjeta de My listings (página «Prestar»):** Editar
+**Bloque de fotos, etiqueta de la lista para lectores de pantalla:** Fotos de esta publicación
+**Botón para quitar una foto conservada (solo ícono; etiqueta para lectores de pantalla):** Quitar foto {n}
+**Línea debajo de las fotos conservadas (plural: one / many / other):**
+- one: Se conserva {count} foto. Las fotos nuevas se agregan después de ella.
+- many: Se conservan {count} fotos. Las fotos nuevas se agregan después de ellas.
+- other: Se conservan {count} fotos. Las fotos nuevas se agregan después de ellas.
+**Cuando se quitaron todas las fotos conservadas:** No se conserva ninguna foto. Agrega al menos una abajo.
+**Etiqueta del campo de visibilidad y nombre del grupo de botones de opción:** Visibilidad
+(Las opciones son las existentes «Publicado» y «Retirado», con el texto de ayuda existente «Solo tú puedes ver las publicaciones retiradas. Puedes volver a publicarlas cuando quieras.»)
+**Cuando el artículo está prestado (reemplaza las opciones):** Este artículo está prestado, así que no puedes retirarlo hasta que termine el préstamo. Aun así, puedes cambiar los demás datos.
+(Cambio del 2026-10-31: el texto anterior, «...it stays on loan until the loan is finished», decía lo mismo dos veces y no decía qué es lo que la persona no puede hacer.)
+**Después de guardar:** Cambios guardados.
+**Enlace después de guardar:** Volver a tus publicaciones
+**No se puede volver a publicar porque la publicación no tiene fotos (se muestra en la tarjeta de la publicación en My listings y lo devuelve la acción «Volver a publicar»):** Esta publicación no tiene fotos, así que no se puede volver a publicar. Primero edítala para agregar una foto.
+(Reemplaza «This listing has no photos, so it can't be relisted. Delete it and list it again with photos.», que ya no es cierto porque ahora una publicación se puede editar.)
+(Las cadenas existentes para guardar se mantienen: Guardar cambios / Guardando… / No se pudieron guardar tus cambios. Inténtalo de nuevo.)
+
+### 30.4 Fecha de devolución (cada préstamo tiene una; la acuerdan las personas)
+
+Cómo funciona (decisión del usuario del 2026-10-31, reemplaza la primera versión de esta sección):
+- El prestatario no elige una fecha al enviar la solicitud. El prestador propone una fecha de devolución al aprobar la solicitud.
+- El prestatario la acepta o sugiere otra. Después, cualquiera de las dos personas puede proponer una nueva fecha en la conversación del préstamo, y la otra persona la acepta o sugiere otra.
+- Una vez acordada, la fecha acordada sigue vigente hasta que la otra persona acepte una nueva propuesta. Una nueva propuesta nunca la elimina; se muestra aparte, y hay como máximo una propuesta pendiente a la vez (decisión del usuario F3, supabase/18-return-time-stands.sql; redacción en la 30.4f, en el código desde el 2026-11-01).
+- «Marcar como entregado» funciona solo cuando las dos personas acordaron una fecha de devolución y esa fecha todavía no llegó. Una propuesta pendiente no lo bloquea. Después de la entrega, un préstamo más largo es simplemente una nueva propuesta.
+- Como máximo, 30 días a partir de ahora. Se muestra en la zona horaria de quien la ve.
+- La página del artículo le muestra a cualquier persona, sin nombres, cuándo se espera que vuelva el artículo (30.4d).
+- Es un acuerdo entre las dos personas: el sitio no la hace cumplir, no envía recordatorios sobre ella ni cobra nada por el retraso (supabase/16-loan-return-date.sql: «Display only: there is NO overdue enforcement, reminder or penalty»). [NEEDS REVIEW: (1) confirmar con el abogado que los términos (sección 8) no necesitan una oración que diga que la fecha de devolución es un acuerdo entre las personas. (2) La página del artículo le muestra la fecha de devolución prevista a cualquier persona, también a los visitantes que no iniciaron sesión (supabase/16: item_return_time se le concede a anon). La sección 15, «Qué pueden ver otros usuarios», ahora lo dice (agregado el 2026-10-31 por decisión del usuario, como borrador pendiente de la revisión del abogado); los términos (sección 8) no cambiaron.]
+
+**30.4a Diálogo para aprobar (prestador)**
+- Título: ¿Aprobar esta solicitud?
+- Cuerpo: Propón una fecha de devolución. El prestatario puede aceptarla o sugerir otra en los mensajes.
+- Etiqueta del campo: Devolver a más tardar
+- Botón de fecha, sin nada elegido: Elegir una fecha  (sin etiqueta aparte para lectores de pantalla; el texto visible es el nombre)
+- Botón de fecha, etiqueta para lectores de pantalla, con fecha elegida: Fecha de devolución: {date}  ({date} se escribe igual que la fecha visible en el botón)
+- Calendario, botones anterior / siguiente: Mes anterior / Mes siguiente
+- Lista de horas, texto de ejemplo y etiqueta para lectores de pantalla: Hora
+- Lista de minutos, texto de ejemplo: Min
+- Lista de minutos, etiqueta para lectores de pantalla: Minutos
+- Indicación debajo del campo: Hasta 30 días a partir de ahora. Las horas se muestran en tu zona horaria ({zone}).
+- Indicación antes de que la página termine de cargar en el navegador: Hasta 30 días a partir de ahora.
+- Botones: Aprobar / Volver
+- Después de aprobar: Solicitud aprobada. Ya puedes escribirle a {name} sobre la entrega.  (versión sin nombre: Solicitud aprobada.)
+(Regla de la zona horaria: {zone} y la zona que se muestra después de cada fecha son siempre la abreviatura corta, por ejemplo EST. Si el idioma de la página solo tiene un desfase horario para esa zona (por ejemplo, GMT-5 o GMT+1), se usa la abreviatura común en inglés cuando existe y, si no, el desfase. Fuente: timeZoneLabel en components/request-form.tsx.)
+
+**30.4b Bloque de la fecha de devolución en la tarjeta de solicitud (las dos personas, en la conversación del préstamo)**
+La primera línea del bloque dice en qué estado está la fecha:
+- Nada propuesto: Fecha de devolución aún sin acordar
+- Propuesta por quien la ve: Tu propuesta: {date}
+- Propuesta por la otra persona: Propuesta de {name}: {date}  (aquí el nombre no es un enlace)
+- Propuesta por una persona cuya cuenta se eliminó: Propuesta de una cuenta eliminada: {date}
+- Las dos personas la acordaron: Fecha de devolución acordada: {date}
+Una nota debajo, según el estado:
+- Nada propuesto: Propón una fecha de devolución. La otra persona puede aceptarla o sugerir otra.
+- Propuesta por quien la ve, en espera: Esperando a {name}.  (solo se muestra cuando la cuenta de la otra persona todavía existe)
+- Propuesta por la otra persona: Esperando tu respuesta
+- La fecha propuesta ya pasó: Esta fecha propuesta ya pasó. Sugiere otra fecha.
+- Acordada, la fecha ya pasó, lo ve el prestatario: La fecha de devolución acordada ya pasó. Acuerda una nueva antes de la entrega.  (el prestador ve la misma oración como error junto a «Marcar como entregado», 30.4c)
+- Acordada, la fecha ya pasó, préstamo entregado: La fecha de devolución ya pasó.
+Botones:
+- Aceptar esta fecha  (solo la persona que no la propuso)
+- Proponer una fecha de devolución  (todavía no hay nada propuesto)
+- Cambiar tu propuesta  (quien la ve la propuso y todavía no está acordada)
+- Sugerir otra fecha  (todos los demás casos)
+Campo para proponer:
+- Etiqueta del campo: Nueva fecha de devolución
+- Nota, cuando existe una fecha acordada: La fecha acordada sigue vigente hasta que la otra persona acepte la nueva.
+- Botones: Enviar propuesta / Volver
+- Confirmaciones: Propuesta enviada. / Se acordó la fecha de devolución.
+
+**30.4c Marcar como entregado (prestador)**
+- El diálogo muestra: Fecha de devolución acordada: {date}
+- Si todavía no está acordada, el error es: Podrás marcarlo como entregado cuando los dos hayan acordado una fecha de devolución.
+- Si la fecha acordada ya pasó: La fecha de devolución acordada ya pasó. Acuerda una nueva antes de la entrega.
+
+**30.4d Formas de una línea en las listas y en la página del artículo**
+Las mismas tres líneas que en la 30.4b, usadas en la lista de Mensajes, la tarjeta de «Listos para entregar», «Prestados ahora» y la página del artículo:
+- Fecha de devolución aún sin acordar
+- Fecha de devolución propuesta: {date} (aún sin acordar)
+- Fecha de devolución acordada: {date}
+En la página del artículo, se muestra a cualquier persona y sin nombres (la cuenta regresiva se calcula en el navegador de quien visita y el código le da formato en el idioma de la página, por ejemplo «dentro de 3 días» o «dentro de 5 horas»; no se traduce aparte):
+- Acordada y todavía por llegar: Devolución prevista: {date} ({countdown})
+- Lo mismo, antes de conocer el reloj del navegador: Devolución prevista: {date}
+- Acordada, la fecha ya pasó: La fecha de devolución ya pasó.
+- Solo propuesta: Fecha de devolución propuesta: {date} (aún sin acordar)
+- Nada propuesto: Fecha de devolución aún sin acordar
+
+**30.4e Errores (debajo del campo o en la tarjeta)**
+- Nada elegido: Elige una fecha y una hora de devolución.
+- En el pasado: Elige una fecha de devolución posterior a este momento.
+- A más de 30 días: La fecha de devolución puede ser como máximo dentro de 30 días.
+- El préstamo ya terminó: La fecha de devolución no se puede cambiar una vez terminado el préstamo.
+- Préstamo de otras personas: Solo el prestador y el prestatario pueden cambiar la fecha de devolución.
+- La propusiste tú, así que no puedes aceptarla: Propusiste esta fecha. La otra persona tiene que aceptarla.
+- La otra persona la cambió mientras la estabas viendo: La fecha de devolución cambió mientras tanto. Revisa la nueva.
+- Un prestatario fija una fecha al enviar la solicitud (no es posible desde las pantallas; es un mensaje de seguridad): El prestador propone la fecha de devolución al aprobar la solicitud.
+
+**30.4f La fecha acordada sigue vigente (F3, en el código desde el 2026-11-01)**
+
+Contrato: supabase/18-return-time-stands.sql (3号). La tarjeta muestra hasta dos líneas: la fecha acordada (si la hay) y, debajo, la propuesta pendiente (si la hay). Antes del primer acuerdo solo está la propuesta. Las líneas que no aparecen aquí no cambian.
+
+Estados de la tarjeta (primera línea / segunda línea / nota / botones):
+- Acordada, nada pendiente: Fecha de devolución acordada: {date} / (ninguna) / (ninguna) / Sugerir otra fecha
+- Acordada, propuesta de quien la ve pendiente: Fecha de devolución acordada: {date} / Tu nueva propuesta: {date} / Esperando a {name}. / Cambiar tu propuesta
+- Acordada, propuesta de la otra persona pendiente: Fecha de devolución acordada: {date} / Nueva fecha propuesta por {name}: {date} / Esperando tu respuesta / Aceptar la nueva fecha, Sugerir otra fecha
+- Acordada, propuesta pendiente de una cuenta eliminada: Fecha de devolución acordada: {date} / Nueva fecha propuesta por una cuenta eliminada: {date} / Esperando tu respuesta / Aceptar la nueva fecha, Sugerir otra fecha
+- Sin acordar, propuesta de quien la ve: Tu propuesta: {date} / (ninguna) / Esperando a {name}. / Cambiar tu propuesta
+- Sin acordar, propuesta de la otra persona: Propuesta de {name}: {date} / (ninguna) / Esperando tu respuesta / Aceptar esta fecha, Sugerir otra fecha
+- Sin acordar, propuesta de una cuenta eliminada: Propuesta de una cuenta eliminada: {date} / (ninguna) / Esperando tu respuesta / Aceptar esta fecha, Sugerir otra fecha
+- Nada acordado y nada propuesto (solo préstamos antiguos): Fecha de devolución aún sin acordar / Propón una fecha de devolución. La otra persona puede aceptarla o sugerir otra. / Proponer una fecha de devolución
+(«Esperando a {name}.» no se muestra cuando la cuenta de la otra persona se eliminó, como antes. Una fecha pendiente que ya pasó muestra la nota existente «Esta fecha propuesta ya pasó. Sugiere otra fecha.» y no tiene botón para aceptar; la fecha acordada de arriba sigue vigente.)
+
+Cadenas nuevas:
+- Tu nueva propuesta: {date}
+- Nueva fecha propuesta por {name}: {date}  (el nombre no es un enlace, como en «Propuesta de {name}: {date}»)
+- Nueva fecha propuesta por una cuenta eliminada: {date}
+- Aceptar la nueva fecha  (botón cuando existe una fecha acordada; «Aceptar esta fecha» se mantiene para el primer acuerdo)
+
+Cadenas cambiadas (anterior -> nueva; las anteriores ya no están en el código ni en los diccionarios):
+- Debajo del campo para proponer, cuando existe una fecha acordada: «This replaces the agreed time until the other person accepts the new one.» -> «La fecha acordada sigue vigente hasta que la otra persona acepte la nueva.»
+- La fecha acordada pasó antes de la entrega (nota del prestatario y error del prestador junto a «Marcar como entregado», 30.4c): «The agreed return time has passed. Propose a new one before the handoff.» -> «La fecha de devolución acordada ya pasó. Acuerda una nueva antes de la entrega.»  (una propuesta sola ya no habilita la entrega; tiene que aceptarse)
+
+Sin cambios y todavía correctas: la línea del diálogo de entrega «Fecha de devolución acordada: {date}» y su error «Podrás marcarlo como entregado cuando los dos hayan acordado una fecha de devolución.»; las líneas de las listas de la 30.4d (las listas muestran la fecha acordada cuando la hay y, si no, la propuesta; la lista de Mensajes agrega «Esperando tu respuesta» cuando hay una propuesta pendiente de la otra persona); la página del artículo (la fecha acordada o, antes del acuerdo, la propuesta, nunca una propuesta pendiente más reciente); «La fecha de devolución ya pasó.» después de la entrega; el diálogo para aprobar; los errores de la 30.4e.
+
+### 30.5 Tarjeta de solicitud en la conversación del préstamo
+
+La tarjeta de solicitud del prestador pasó de la página del perfil a la conversación del préstamo, arriba de los mensajes (/messages/{loanId}). Las solicitudes en espera también aparecen en la lista de Mensajes (30.6). Los mensajes se habilitan solo después de que el prestador aprueba.
+
+**Título de la tarjeta, vista del prestador**
+- En espera o aprobada: {name} quiere pedir prestado {item}.  (existente)
+- Entregado: {name} tiene {item}.
+- Cualquier otro caso (solicitud rechazada o cancelada, artículo devuelto): {name} te pidió prestado {item}.
+**Título de la tarjeta, vista del prestatario**
+- Entregado: {name} te prestó {item}.
+- Cualquier otro caso: Le pediste prestado {item} a {name}.
+**Las mismas líneas cuando la otra persona eliminó su cuenta**
+- Una cuenta eliminada quiere pedir prestado {item}.  (existente, sección 29.1)
+- Una cuenta eliminada tiene {item}.
+- Una cuenta eliminada te pidió prestado {item}.
+- Una cuenta eliminada te prestó {item}.
+- Le pediste prestado {item} a una cuenta eliminada.
+(En las líneas con {name}, el nombre es un enlace al perfil de la persona.)
+
+**Indicación en la tarjeta**
+- Prestador, aprobada: Acuerda arriba una fecha de devolución y, en los mensajes de abajo, una hora y un lugar para la entrega. Márcalo como entregado cuando ya lo tenga.
+- Prestador, entregado: Cuando vuelva, revísalo en <link>Prestados ahora</link>, dentro de «Prestar».
+  («<link>...</link>» es un enlace a la página «Prestar»: hay que mantener el marcado alrededor de las palabras «Prestados ahora».)
+- Prestatario, aprobada: Acuerda arriba una fecha de devolución y, en los mensajes de abajo, una hora y un lugar para la entrega.
+**En la página del artículo, el cuadro de la solicitud propia del prestatario, después de que el prestador aprobó:** El prestador aprobó tu solicitud y propuso una fecha de devolución. En Mensajes, acéptala o sugiere otra, y acuerda una hora y un lugar para la entrega.
+**Una vez acordada la fecha de devolución y mientras todavía no llega (de la prueba en el navegador de 1号 del 2026-10-31, en el código desde el 2026-11-01; las indicaciones de arriba se mantienen para cuando todavía no hay una fecha acordada o la fecha acordada ya pasó):**
+- Prestador, aprobada: Acuerda en los mensajes de abajo una hora y un lugar para la entrega. Márcalo como entregado cuando ya lo tenga.
+- Prestatario, aprobada: Acuerda en los mensajes de abajo una hora y un lugar para la entrega.
+- Página del artículo, el cuadro de la solicitud propia del prestatario: Tu solicitud está aprobada y la fecha de devolución ya está acordada. En Mensajes, acuerda una hora y un lugar para la entrega.
+(Ninguna cadena existente servía: la anterior «Agree a handoff time and place in Messages...» se eliminó y no está en ningún diccionario.)
+**Nota debajo de la conversación mientras la solicitud espera, vista del prestador:** Los mensajes se habilitan cuando apruebas la solicitud.
+**Nota debajo de la conversación mientras la solicitud espera, vista del prestatario:** Los mensajes se habilitan cuando el prestador aprueba la solicitud.
+**Encabezado de la sección de ofrecimientos de la fila para tus artículos:** Tus artículos ofrecidos a quien sigue en la fila
+**Estado vacío de los ofrecimientos de la fila:** Ahora mismo no hay artículos ofrecidos esperando respuesta.
+(Se eliminaron el 2026-10-31: «Requests for your items» y «No requests right now.», porque las solicitudes ya no tienen su propia lista. Las cadenas existentes de la fila se mantienen: Ofrecido / Ofrecido el {date} / Se le ofreció {item} a {name}, la siguiente persona en la fila. / Omitir.)
+
+### 30.6 Lista de mensajes y perfil
+
+**Lista de mensajes: estado vacío:** Todavía no hay conversaciones. Aquí aparecen las solicitudes que envías o recibes.
+**Lista de mensajes: estado debajo de una conversación cuya solicitud todavía no tiene respuesta**
+- Eres el prestador: Esperando tu respuesta
+- Eres el prestatario: Esperando la respuesta del prestador
+**Lista de mensajes: préstamo abierto:** la línea de la fecha de devolución de la 30.4d; cuando la otra persona propuso una fecha, una segunda línea dice: Esperando tu respuesta
+**Perfil: bloque de enlace a Mensajes (solo se muestra cuando hay algo esperando; plural: one / many / other)**
+- one: {count} solicitud esperando tu respuesta
+- many: {count} solicitudes esperando tu respuesta
+- other: {count} solicitudes esperando tu respuesta
+- one: {count} artículo ofrecido a quien sigue en la fila, todavía sin respuesta
+- many: {count} artículos ofrecidos a quien sigue en la fila, todavía sin respuesta
+- other: {count} artículos ofrecidos a quien sigue en la fila, todavía sin respuesta
+(La página del perfil ya no lista las solicitudes; las dos líneas son un solo enlace a Mensajes.)
+
+### 30.7 Propuestas de redacción (todas aplicadas)
+
+1号 aplicó el 2026-10-31 las seis propuestas de mi primera revisión (contenido de h-keys.txt); de la 30.1 a la 30.6 se muestra la redacción final del código:
+1. Error de fecha de devolución faltante -> «Elige una fecha y una hora de devolución.»
+2. Texto de bloqueo por préstamo -> «Este artículo está prestado, así que no puedes retirarlo hasta que termine el préstamo. Aun así, puedes cambiar los demás datos.»
+3. «La fecha de devolución no se puede cambiar una vez terminado el préstamo.»
+4. Botón de fecha: sin etiqueta aparte cuando está vacío; la etiqueta de la fecha elegida usa el mismo texto que el botón (WCAG 2.5.3).
+5. El botón de la página «Prestar» es «Publica tu equipo» (y el estado vacío dice «presiona “Publica tu equipo”»).
+6. La zona horaria siempre se muestra como una abreviatura corta (EST); ver la regla en la 30.4.
+
+Segunda revisión (rediseño de la fecha de devolución, 2026-10-31): se revisaron las 31 cadenas nuevas y todas están bien tal como están escritas (lenguaje sencillo, sin emojis, sin promesas de entrega, de pago ni de devolución a tiempo, «handoff» escrito como una sola palabra, sin nombres en la página pública del artículo). 1号 aplicó los tres cambios de redacción el 2026-10-31 (la redacción final está en la 30.5):
+1. Cuadro del prestatario en la página del artículo, solicitud aprobada -> «El prestador aprobó tu solicitud y propuso una fecha de devolución. En Mensajes, acéptala o sugiere otra, y acuerda una hora y un lugar para la entrega.»
+2. Indicación del prestador en la tarjeta, solicitud aprobada -> «Acuerda arriba una fecha de devolución y, en los mensajes de abajo, una hora y un lugar para la entrega. Márcalo como entregado cuando ya lo tenga.»
+3. Indicación del prestatario en la tarjeta, solicitud aprobada -> «Acuerda arriba una fecha de devolución y, en los mensajes de abajo, una hora y un lugar para la entrega.»
+
+### 30.8 Nota para 7号 (traductor)
+
+Se traduce normalmente: todo lo de arriba. Todo es definitivo. Redacciones anteriores que ya no existen y no se deben traducir: «List an item», «Choose a return date», «Please choose the date and time you'll return it by.», «Return by {date}», «No return time set yet.», «Set return time», «Change return time», «Save return time», «Return time changed.», «Only the lender can change the return time.», «This return time has passed. Set a new one.» y «Agree the handoff in Messages, then mark it as handed off there.».
+- Plurales (formas one / other en inglés): «{count} photo(s) kept ...» (30.3), «{count} request(s) waiting for your answer», «{count} queue offer(s) not answered yet» (30.6). Se usan las formas plurales de cada idioma, como en la sección 23 (en español: one / many / other).
+- «<link>Out on loan</link>» (30.5): hay que mantener las etiquetas alrededor de las palabras que nombran el encabezado «Out on loan». En todos los idiomas, las palabras dentro de las etiquetas deben coincidir con la traducción del encabezado «Out on loan» y del nombre de la página «Lending» (en español: «Prestados ahora» y «Prestar»).
+- «Min» (30.4) es la forma corta de «Minutes» y tiene que seguir siendo corta; «Hour» es la etiqueta de una lista de horas.
+- «{item}, for {name}» y «A deleted account has {item}.» son fragmentos de oración formados por tres partes; el orden de las palabras puede cambiar en cada idioma.
+- «Ready to hand over» es un encabezado sobre la acción (entregar), no sobre el sustantivo «handoff». Hay que mantener «handoff» para el sustantivo en todos los demás lugares (en español: «Listos para entregar» para el encabezado y «entrega» para el sustantivo).
+- Las fechas de las líneas de la fecha de devolución («Agreed return time: {date}» y las demás) las formatea el código; no se traduce la fecha. «({countdown})» en «Expected back {date} ({countdown})» es un tiempo relativo (por ejemplo, «in 3 days») que el código arma en el idioma de la página: hay que mantener los paréntesis y el marcador.
+- «Return by» se sigue usando, pero solo como etiqueta del campo en el diálogo para aprobar.
+- «Waiting for your answer» se usa en dos lugares (una solicitud que espera al prestador y una fecha propuesta que te espera a ti): está bien usar una sola traducción para los dos.
+
+## 31. Página de inicio: búsqueda, filtros rápidos y filas de artículos (cambio de navegación del 2026-10-31)
+
+Decisión del usuario del 2026-10-31: la página de inicio (en celulares y en computadoras de escritorio) se organiza como el inicio de una app de compras, con nuestro propio estilo. De arriba hacia abajo: un campo de búsqueda, una fila de chips, filas de artículos y luego las secciones existentes. Las cadenas marcadas como «existente» ya están en el código y en los diccionarios; se reutilizan tal cual. Redacción final de 1号, 2026-11-01. Actualización 2026-11-01: «Explorar» se unió a la página de inicio; los resultados de la búsqueda y de los chips reemplazan las filas de artículos en el mismo lugar, y /browse redirige a /. Claves nuevas en esta sección y en la sección 32: «Quick filters», «Just listed», «{count} free item(s)», «{count} item(s) ready to borrow» y la descripción de la página «Idioma».
+
+### 31.1 Barra superior (celulares)
+
+**Botón de la fila (redondo, solo ícono, arriba a la derecha de la barra superior de inicio)**
+- Etiqueta para lectores de pantalla: Mi fila  (existente: enlace del encabezado y título de la página de la fila)
+- Ícono: ListOrdered de Lucide, como en el enlace del encabezado de computadoras de escritorio, decorativo (aria-hidden). Sin insignia con el número.
+
+### 31.2 Campo de búsqueda
+
+Ancho completo, arriba de todo en la página. Los resultados se muestran en el mismo lugar, en la página de inicio.
+- Etiqueta (lectores de pantalla): Buscar equipo  (existente)
+- Texto de ejemplo: Busca carpas, cámaras, juegos…  (existente)
+- Botón para enviar (solo ícono; etiqueta para lectores de pantalla): Buscar  (existente)
+(Un campo de búsqueda real que envía a /?q=..., tal como lo construyó 1号. Una búsqueda nueva conserva la categoría actual y descarta la ciudad y «Gratis» / «Listo para pedir prestado». Siempre abre la vista Lista, porque el mapa no se filtra con palabras de búsqueda (una búsqueda en el Mapa parecería no hacer nada). Igual en celulares y en computadoras de escritorio. Las mismas cadenas que la búsqueda del encabezado de computadoras de escritorio. La sección principal ya no tiene su propio campo de búsqueda.)
+
+### 31.3 Chips (una fila que se desplaza hacia los lados)
+
+En orden: **Todas**, **Gratis**, **Listo para pedir prestado** y luego las 8 categorías (Herramientas manuales, Cámaras, Campamento, Juegos, Instrumentos, Deportes, Cocina, Fiestas y eventos, todas existentes). Cada chip muestra en el mismo lugar los resultados de ese filtro.
+- Todas  (existente; también en celulares desde el 2026-11-01, como en computadoras de escritorio. Aparece seleccionado cuando no hay ningún filtro. Con palabras de búsqueda, las conserva y quita la categoría.)
+En la vista de ciudad (una ciudad elegida en el mapa), ningún chip aparece seleccionado, porque tocar cualquier chip sale de esa ciudad. La ciudad cuenta como un filtro, así que Todas tampoco aparece seleccionado ahí.
+- Gratis  (existente: la etiqueta de precio «Gratis» en las tarjetas de artículos y en el formulario para publicar; mismo significado, artículos que se pueden pedir prestados sin tarifa)
+- Listo para pedir prestado  (existente: la etiqueta de estado del artículo; se eligió el 2026-10-31 en lugar de un nuevo «Available now», para que coincida con la fila «Listos para pedir prestado ahora» y no necesite traducción nueva)
+- Nombre del grupo para lectores de pantalla (nav): Filtros rápidos  (nueva)
+Direcciones: «Gratis» abre /?free=1, «Listo para pedir prestado» abre /?ready=1 y una categoría abre /?category={slug}.
+**Línea con el número encima de los resultados (se lee en voz alta cuando cambia), solo con ?free=1 o ?ready=1 y sin palabras de búsqueda ni categoría (plural: =0 / one / many / other, tal como está en el diccionario):**
+- =0: Ningún artículo gratis
+- one: {count} artículo gratis
+- many: {count} artículos gratis
+- other: {count} artículos gratis
+- =0: Ningún artículo listo para pedir prestado
+- one: {count} artículo listo para pedir prestado
+- many: {count} artículos listos para pedir prestado
+- other: {count} artículos listos para pedir prestado
+(nuevas; con una categoría o palabras de búsqueda se aplican las líneas de número existentes, por ejemplo «{count} artículos en {category}»)
+
+### 31.4 Filas de artículos
+
+Cada fila tiene un título, tarjetas que se desplazan hacia los lados y, salvo «Recién publicados», un enlace «Ver todo» (existente). Una fila sin artículos no se muestra, así que no hace falta una línea para la fila vacía.
+- Listos para pedir prestado ahora  (existente; «Ver todo» abre /?ready=1)
+- Recién publicados  (nueva: las publicaciones más recientes; sin enlace «Ver todo», quitado el 2026-11-01 por decisión del usuario)
+- Una fila por cada categoría que tenga artículos, con el nombre de la categoría como título  (existente; «Ver todo» abre /?category={slug})
+- Cerca de ti  (nueva el 2026-11-03, la primera fila cuando se muestra: hasta 12 de las 120 publicaciones más recientes cuya zona pública está a 50 km o menos de quien mira la página, de la más cercana a la más lejana, con una etiqueta de distancia. Se muestra solo cuando la ubicación está permitida y al menos una publicación está así de cerca, aunque repita una fila de abajo (una excepción a la regla de no repetir artículos, decisión del responsable D3). Sin enlace «Ver todo». Se calcula en el navegador; consulta la sección 15, «Ubicación de su dispositivo».)
+**Catálogo vacío (no hay ningún artículo; las filas se reemplazan por un solo cuadro):** Aquí todavía no hay nada. Sé la primera persona en <link>publicar algo</link>.  (existente, sección 7)
+
+### 31.5 El resto de la página
+
+Debajo de las filas, sin cambios: la sección principal (sección 2), los números (artículos publicados / miembros / comisiones de la plataforma), Cómo funciona (sección 3) y la sección sin fines de lucro (sección 5). La sección principal pierde su propio campo de búsqueda (decidido el 2026-10-31): el campo de búsqueda de arriba es el único. No cambia ninguna cadena.
+
+## 32. Página «Idioma» (segundo nivel)
+
+Se abre desde la fila «Idioma» de la página «Perfil» (sección 18.3); sin sesión, desde el pie de página o directamente en /{locale}/language, que es pública. El encabezado de computadoras de escritorio ya no tiene selector de idioma; el pie de página mantiene su selector tal como está (sección 22).
+
+**Título de la página (h1, pestaña del navegador, barra para volver):** Idioma  (existente)
+**Descripción de una línea debajo del título:** Elige el idioma del sitio. Tu elección se guarda en este dispositivo.  (nueva; confirmado por 1号: la elección se guarda solo en la cookie pa_locale, no en la cuenta, de acuerdo con la sección 15: «A language cookie remembers the language you chose. It lasts 1 year.»)
+**La lista:** cada idioma en su propio nombre («English», «Français», «日本語»…), que viene del código, sin traducir.
+**Idioma actual:** se indica con el estado seleccionado más un ícono de marca de verificación (decorativo), sin ninguna palabra ni oración extra (decidido el 2026-10-31: sin etiqueta «Current»). Los lectores de pantalla lo obtienen del estado marcado del botón de opción, o de aria-current en una lista de enlaces.
+**Nombre del grupo para lectores de pantalla (grupo de botones de opción):** Idioma  (existente)
+(No cambia el aviso de las páginas legales: las páginas traducidas de términos y privacidad mantienen su aviso de traducción no oficial, sección 21.)
+
+## 33. Actualizaciones en vivo y control de lectura
+
+(Esta sección todavía no se traduce: espera la tanda de tiempo real [realtime] y las claves finales de 1号.)
+
+## 34. Cadenas de la ronda de hallazgos (2026-11-01)
+
+Las escribió 1号 durante la ronda de hallazgos y se revisaron aquí. Lenguaje sencillo, sin emoji, sin promesas de pago ni de devolución a tiempo.
+
+- **Formulario de solicitud, el dueño cambió el precio por daños mientras el prestatario tenía la página abierta (supabase/17):** El precio por daños de este artículo acaba de cambiar. Revísalo de nuevo antes de enviar tu solicitud.  (se mantiene como se escribió)
+- **Omitir un turno de la fila que ya no está esperando (respondido, omitido o vencido, por ejemplo en otra pestaña):** Este turno ya no está esperando. Ya se respondió, se omitió o se acabó el tiempo.
+- **Formulario para publicar, la base de datos rechazó la ruta de una foto (invalid_photo_path, supabase/11):** No se pudieron guardar tus fotos. Vuelve a elegirlas.  (se mantiene; estilo de error compartido «No se pudo... Vuelve a...»)
+**La eliminación de la cuenta falló después de que el primer paso ya se había ejecutado (2026-11-01).** El aviso que aparece depende del camino (components/settings/actions.ts). Si todavía no había cambiado nada, aparece el aviso simple «No se pudo eliminar tu cuenta. Inténtalo de nuevo.».
+
+Camino principal (una vez aplicado supabase/20; el primer paso, prepare_account_deletion, cierra las solicitudes y préstamos abiertos, termina los turnos de la fila en los artículos de la persona y retira las publicaciones; nada de eso se puede deshacer):
+- También se borraron las fotos: Tu cuenta no se eliminó. Las solicitudes y préstamos abiertos se cerraron, y tus publicaciones están retiradas sin sus fotos. Puedes volver a intentarlo sin problema. Para volver a publicar una publicación, primero agrégale fotos.
+- No se borraron fotos, la persona tenía publicaciones: Tu cuenta no se eliminó. Las solicitudes y préstamos abiertos se cerraron, y tus publicaciones están retiradas. Puedes volver a intentarlo sin problema.
+- No se borraron fotos, sin publicaciones: Tu cuenta no se eliminó. Las solicitudes y préstamos abiertos se cerraron. Puedes volver a intentarlo sin problema.
+(Escrito a partir de la revisión de 4号: una persona que se rinde en este punto igual tiene que saber que sus solicitudes y préstamos se cerraron. Los turnos de la fila se omiten a propósito: los lugares de la persona en las filas de otras personas no se tocan, así que mencionar los turnos podría confundirla sobre su propia fila. Se quitó «todavía», porque es posible que la persona no vuelva a intentarlo.)
+
+Camino anterior (antes de aplicar supabase/20; no cierra solicitudes ni préstamos, solo retira las publicaciones disponibles; estos dos avisos se borrarán cuando 20 esté en producción):
+- También se borraron las fotos: Tu cuenta todavía no se eliminó. Tus publicaciones están retiradas y sus fotos se borraron. Puedes volver a intentarlo sin problema. Para volver a publicar una publicación, primero agrégale fotos.
+- Publicaciones retiradas, no se borraron fotos: Tu cuenta todavía no se eliminó. Tus publicaciones están retiradas por ahora, así que puedes volver a intentarlo sin problema.
+(El primero reemplaza a "Your account wasn't deleted, but photos were already removed from your listings.", que ya no está en el código ni en los diccionarios.)
+
+## 35. Página «Apariencia» (segundo nivel)
+
+Una página pública en /{locale}/appearance, a la que también se llega sin sesión, con el mismo diseño que la página «Idioma» (sección 32). La elección se aplica al instante. Se abre desde la fila «Apariencia» de Configuración (sección 24) con la sesión iniciada; sin sesión, en su dirección (el menú de tema del pie de página cambia el tema directamente, sin abrir la página). La barra para volver lleva a Configuración con la sesión iniciada, y a Inicio en los demás casos. No hay textos nuevos.
+
+**Título de la página (h1, pestaña del navegador, barra para volver):** Apariencia  (existente)
+**Descripción de una línea debajo del título:** Elige cómo se ve el sitio en este dispositivo.  (existente)
+**Las opciones:** Sistema / Claro / Oscuro como filas de opción (radio), cada una con su descripción de una línea (sección 24).
+**Nombre del grupo para lectores de pantalla (grupo de opciones):** Tema  (existente)
+
+## 36. Botones del encabezado de página que se acoplan a la barra superior en el móvil (BodyHeader, 2026-11-01)
+
+En el móvil, un botón del encabezado de la página (BodyHeader) se acopla al final de la barra superior cuando pasas de largo al desplazarte. Desde 360px de ancho, el botón acoplado muestra su icono y una etiqueta corta (la prop `short` de BodyHeaderButton); por debajo de 360px muestra solo el icono. Su nombre accesible sigue siendo la etiqueta completa. La etiqueta corta debe aparecer tal cual dentro de la etiqueta completa, para que el texto visible forme parte del nombre accesible (WCAG 2.5.3).
+
+- **Página Prestar, «Publica tu equipo» (icono Plus), etiqueta corta:** Publica
+  (Clave "body header short::List", separada de la pestaña de vista "List" del catálogo, que es un sustantivo.)
+- **Página Perfil, «Ver tu perfil público» (icono UserRound), etiqueta corta:** Perfil público
+  (Clave "body header short::Public profile".)
+- **Enlace «Configuración» de la página Perfil y «Reportar» en un perfil público:** También se acoplan, pero conservan su texto completo, así que no tienen etiqueta corta.
+- **Título acoplado, al tocarlo vuelve al principio de la página (nombre accesible del botón del título; solo se lee en voz alta, no se muestra):** {title}, volver arriba
+  (Clave "docked title::{title}, back to top". {title} es el título de la página, que puede ser el nombre de una persona o de un artículo; el código lo aísla con bdi. Ejemplo: «Prestar, volver arriba». El texto visible es el propio título, así que forma parte del nombre (WCAG 2.5.3).)
+
+## 37. Dirección de encuentro, zonas aproximadas y el mapa (lote G, 2026-11-02)
+
+Fuente: el rediseño de ubicación v2 (archivo de diseño del 2026-11-02, con las decisiones del propietario del mismo día). Nada de esto está en vivo hasta que se lance el lote G. Todas las cadenas son nuevas salvo las marcadas como «existente». Voz: de juego, cercana y directa; sin emojis. El código da formato a las distancias y los números en el idioma de la página; {area}, {address}, {label}, {name} y {lender} vienen de los datos y nunca se traducen.
+
+### 37.1 Formulario de publicación: dirección de encuentro
+
+Sustituye al selector de ciudad y su alternativa (sección 28.1) y el texto de ayuda «Zona de recogida» (sección 4).
+- **Etiqueta del campo:** Dirección de encuentro
+- **Ayuda bajo el campo:** Dónde lo entregarás: una biblioteca, la entrada de un parque o tu puerta. Los demás solo ven la zona aproximada hasta que apruebes una solicitud.
+- **Marcador de posición:** Empieza a escribir una dirección
+- **Lista de sugerencias (lectores de pantalla):** Sugerencias de direcciones
+- **Mientras se busca la dirección escrita (estado, se lee en voz alta):** Buscando la dirección…
+- **Texto escrito que se encontró (estado bajo el campo):** Marcador colocado en {label}
+  ({label} es la dirección que encontró el servicio; las palabras del prestador se quedan en el campo.)
+- **Envío detenido para que el prestador revise el marcador encontrado:** Revisa el marcador y vuelve a publicar.
+- **Error, no se dio dirección:** Agrega una dirección de encuentro.
+- **Error, sin coincidencias:** No encontramos esa dirección. Revisa cómo está escrita o prueba con una calle o un lugar cercano.
+- **Error, el servicio de direcciones no funciona o no responde:** La búsqueda de direcciones no funciona ahora mismo. Inténtalo de nuevo en un momento.
+- **Error, demasiadas búsquedas:** Son muchas búsquedas. Espera un minuto e inténtalo de nuevo.
+
+**Zona más amplia**
+- **Casilla:** Mostrar una zona más amplia (unos 5 km)
+- **Se muestra cuando la zona más amplia se activó automáticamente (no se encontró nombre de barrio ni de localidad):** No encontramos el nombre de un barrio aquí, así que los demás ven una zona más amplia (unos 5 km).
+- **Línea fija bajo la casilla:** Los demás pueden ver las zonas de todas tus publicaciones en tu perfil.
+
+**Usar mi ubicación actual** (botón con contorno y el icono LocateFixed)
+- **Botón:** Usar mi ubicación actual
+- **Mientras se localiza (estado, se lee en voz alta):** Buscando tu ubicación…
+- **Después de rellenar la dirección:** Comprueba que esta sea la dirección correcta.
+- **Posición demasiado imprecisa (más de 300 m):** Tu ubicación es demasiado imprecisa aquí. Escribe la dirección.
+- **Permiso rechazado:** La ubicación está desactivada para este sitio. Escribe la dirección o activa la ubicación (mira abajo).
+- **Posición no disponible:** Tu dispositivo no pudo encontrar tu ubicación. Escribe la dirección.
+- **Tiempo agotado:** Encontrar tu ubicación tardó demasiado. Inténtalo de nuevo o escribe la dirección.
+- **Botón para reintentar (existente):** Intentar de nuevo
+
+**Cómo volver a activar la ubicación** (se muestra con las líneas de «Permiso rechazado», aquí y en el mapa; una línea por plataforma)
+- **iPhone y iPad (Safari; cambiado el 2026-11-03, agrega el ajuste por sitio, ya que Safari vuelve a preguntar en la mayoría de las visitas salvo que el sitio esté configurado en Permitir):** En iPhone o iPad: abre Ajustes, luego Apps, luego Safari, luego Ubicación, y elige Preguntar o Permitir. Además, comprueba que Servicios de ubicación (en Privacidad y seguridad) esté activado para Sitios web de Safari. Después recarga esta página e inténtalo de nuevo.
+  (Reemplaza «On iPhone or iPad: open Settings, then Privacy & Security, then Location Services, and make sure it's on for Safari Websites. Then reload this page and try again.» 6号 actualiza los tres lugares donde se usa: area-map.tsx, sortable-grid.tsx y listing/address-field.tsx.)
+- **Chrome (Android y computadoras):** En Chrome: toca el icono que está junto a la dirección web, abre Permisos (o Configuración del sitio) y permite Ubicación. Luego inténtalo de nuevo.
+(TO CONFIRM on real devices before launch: the menu names on current iOS and Chrome; 6号 checks them in the browser test.)
+(TO CONFIRM: Spanish menu names not known for certain: iOS «Apps» (the Settings entry added in iOS 18), «Ubicación» and the choices «Preguntar» / «Permitir» under Safari, «Servicios de ubicación» (some regions use «Localización») and «Sitios web de Safari»; Chrome «Configuración del sitio».)
+
+**Crédito del servicio de direcciones** (texto sin formato bajo el campo de dirección, con «Geoapify» como enlace a geoapify.com; sin logotipo)
+- Con tecnología de <link>Geoapify</link>
+
+**Introducción de la página /lending/new** (app/[locale]/lending/new/page.tsx:25, cambiada): ¿Tienes equipo que te gustaría prestar? Agrégalo aquí. Toma un par de minutos: un título, unas cuantas fotos, el estado en que está y un lugar de encuentro.
+
+### 37.7 Novedades (G)
+
+- **2026-11-04 (formerly 2026-10-24), bullet 4 (replaces the city-list bullet):** Hay un mapa de los artículos y, cuando publicas equipo, agregas un lugar de encuentro. Los demás solo ven la zona aproximada.
+- **Release entry (2026-11-04; covers batch G and everything since), heading:** Lugares de encuentro, un mapa y artículos cerca de ti
+  - Ahora cada publicación tiene un lugar de encuentro. Mueve el mapa bajo el pin, toca «Usar este punto» y agrega el número si ayuda. Los demás solo ven una zona aproximada hasta que apruebes su solicitud.
+  - El mapa muestra los artículos por zona aproximada. Si permites la ubicación, se abre en tu zona, y una nueva fila «Cerca de ti» en la página de inicio te muestra artículos cercanos.
+  - La página de inicio ahora te pide tu ubicación al abrirse. Si dices que no, todo lo demás sigue funcionando. Tu ubicación se queda en tu dispositivo.
+  - Cuando se conoce tu ubicación, las listas de resultados se abren ordenadas por «Más cercanos», y cada tarjeta muestra a qué distancia aproximada está.
+  - En el teléfono, publicar un artículo ahora va de una pregunta en una, con un repaso de todo al final. Toca «Volver» o desliza hacia atrás para cambiar una respuesta.
+  - Puedes cancelar tu propia solicitud hasta que te entreguen el artículo.
+
+37.2 a 37.9: la traducción llegará cuando las cadenas entren en el código (P2).
+
 ## Términos por confirmar (nota de traducción, no es texto de la página)
 
 Estos términos son provisionales y necesitan la confirmación del usuario. Una vez confirmados, hay que reemplazarlos de forma uniforme en todo el archivo.
@@ -873,7 +1609,7 @@ Estos términos son provisionales y necesitan la confirmación del usuario. Una 
 | pre-alpha | pre-alpha (sin traducir) | versión temprana, alfa previa | La insignia se mantiene en inglés; en el texto se explica como «versión temprana». |
 | gear | equipo | cosas, artículos, herramientas | «Equipo» funciona como sustantivo incontable y tiene sabor de juego (como el equipo de un personaje). Para una cosa concreta se usa «artículo». |
 | listing | publicación | anuncio, artículo publicado, ficha | «Anuncio» suena a venta; «publicación» es neutro. |
-| list (verbo) / List your gear | publicar / Publica tu equipo | ofrecer, subir, poner en préstamo | Coincide con «publicación» y con la etiqueta de la barra inferior «Publicar». |
+| list (verbo) / List your gear | publicar / Publica tu equipo | ofrecer, subir, poner en préstamo | Coincide con «publicación» y con el botón «Publica tu equipo» de la página Prestar. (Desde 2026-10-31 la pestaña de la barra inferior es «Prestar», no «Publicar».) |
 | catalogue | catálogo | inventario, colección | Estándar y claro. |
 | handoff | entrega | intercambio, encuentro, recogida | «Entrega» cubre recoger y devolver. Para el acto de devolver se usa «devolución». |
 | Returned OK | Devuelto en buen estado | Devuelto bien, Todo bien, Devuelto sin daños | Claro y sin ambigüedad; algo más largo que el inglés. |
@@ -889,9 +1625,9 @@ Estos términos son provisionales y necesitan la confirmación del usuario. Una 
 | cookies | cookies (sin traducir, en cursiva opcional) | galletas, galletas informáticas, archivos de cookies | «Cookies» es lo que se usa en avisos de privacidad y en navegadores en español en toda Latinoamérica. «Galletas» se entiende como calco y suena raro. |
 | hash | hash (sin traducir: «un hash») | valor hash, resumen criptográfico, huella digital | En los textos técnicos en español se suele dejar «hash». «Resumen criptográfico» es correcto pero poco conocido; «huella digital» se confunde con la huella dactilar. |
 | Appearance | Apariencia | Aspecto, Visualización | Término habitual en la configuración de sistemas operativos y apps en español (sección 24). |
-| System / Light / Dark | Sistema / Claro / Oscuro | Automático / Claro / Oscuro; Usar el del sistema | Cortos y habituales en apps. «Claro» y «Oscuro» en masculino concuerdan con «tema» en «Tema: {theme}». «Automático» (como en iOS y macOS) es otra opción para «System». |
+| System / Light / Dark | Sistema / Claro / Oscuro | Automático / Claro / Oscuro; Usar el del sistema | Cortos y habituales en apps. «Claro» y «Oscuro» en masculino concuerdan con «tema» en «Tema: {theme}» ("Theme: {theme}" se restauró el 2026-11-01 como nombre accesible del menú de tema del pie de página, sección 27). «Automático» (como en iOS y macOS) es otra opción para «System». |
 | theme | tema | modo, estilo | «Tema claro / tema oscuro» es lo habitual en navegadores y apps. |
-| dark mode | modo oscuro | tema oscuro | Nombre común de la función; en las etiquetas de la interfaz se usa «tema oscuro» para coincidir con «Tema: {theme}». |
+| dark mode | modo oscuro | tema oscuro | Nombre común de la función; en las etiquetas de la interfaz se usa «tema oscuro» para coincidir con «Tema: {theme}» ("Theme: {theme}" se restauró el 2026-11-01 para el menú del pie de página, sección 27). |
 
 ## Preguntas que requieren coordinación o soporte en el código (nota de traducción)
 

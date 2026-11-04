@@ -2,17 +2,19 @@
 
 Voice: game-style, friendly, direct. No hype, no promises the site can't keep (the site handles no payments and no disputes in v1).
 
+Button length (from 4号's button review, 2026-11-02): keep button labels to about 40 characters in English, and in translations where you can. Buttons are pills that wrap to at most two lines in a fixed 44px height, so much longer labels overflow at 320px.
+
 ## 1. Site name and tagline (DECIDED)
 
 **Site name:** project-arcade
-**Small line under the name:** pre-alpha
+**Small line under the name:** alpha
 **Tagline:** Borrow gear. Return gear. Repeat.
 
 (Earlier options Gear Arcade, Lend Quest and The Queue are dropped. The name is written lowercase with a hyphen, as in the domain.)
 
-**Pre-alpha notice (footer or small banner):** project-arcade is in pre-alpha. It's an early version, so features and data may change or be reset.
+**Alpha notice (footer or small banner):** project-arcade is in alpha. It's an early version, so features and data may change or be reset.
 **Short form (badge tooltip):** Early version. Things may change.
-**Longer form (about page or first visit):** You're early. project-arcade is a pre-alpha community project, so expect rough edges, changing features, and the odd reset. Tell us what's broken or confusing with Send feedback (see section 19).
+**Longer form (about page or first visit):** You're early. project-arcade is an alpha community project, so expect rough edges, changing features, and the odd reset. Tell us what's broken or confusing with Send feedback (see section 19).
 
 Short meta description (~150 chars): A non-profit community lending library for gear. Browse, queue up, borrow from people nearby, and pass it on. No ads, no site fees.
 
@@ -22,8 +24,7 @@ Short meta description (~150 chars): A non-profit community lending library for 
 
 **Subhead:** A community lending library for gear. Browse what people near you are willing to lend, add it to your queue, and pick it up when it's your turn.
 
-**Primary button:** Browse the catalogue
-**Secondary button:** List your gear
+**Button:** List your gear  (the only button, in the filled primary style. "Browse the catalogue" was removed from the hero on 2026-11-01, when Browse merged into the home page.)
 
 **Hero footnote:** Non-profit. No ads. No platform fees.
 
@@ -36,9 +37,9 @@ Short meta description (~150 chars): A non-profit community lending library for 
 3. **Borrow** — The lender approves your request and you agree a handoff time and place. Take it, use it, enjoy it.
 4. **Return** — Bring it back in the condition you got it. The lender marks it returned and the next person in line is up.
 
-**Closing line:** Got something gathering dust? [List it](/list) and let someone else get some use out of it.
+**Closing line:** Got something gathering dust? [List it](/lending/new) and let someone else get some use out of it.
 
-## 4. /list page intro
+## 4. /lending/new page intro (the list form; the old /list address redirects here)
 
 **Title:** List your gear
 
@@ -47,7 +48,7 @@ Short meta description (~150 chars): A non-profit community lending library for 
 **Field helper text**
 - **Free or fee:** Lending is free by default. If you'd like a small fee, you can set one. Any fee is agreed and paid directly between you and the borrower, not through this site.
 - **Damage price:** What the borrower owes if the item comes back damaged or lost. Set it to something fair, like a repair cost or what it would cost to replace. Borrowers see it before they request.
-- **Pickup area:** Pick a city or general area. Don't put your exact address in the listing.
+- **Pickup area:** Pick a city or general area. Don't put your exact address in the listing.  (Retired with batch G: replaced by the meeting address field, section 37.1.)
 
 **Reassurance line:** You approve every request. You can say no, and you can take a listing down at any time.
 
@@ -78,7 +79,7 @@ Normal wear and tear isn't damage. When in doubt, take photos at handoff and at 
 
 **Short version (for tooltips/checkout step):** Damage price: what you'd owe the lender if this comes back damaged or lost. Settled directly between you two.
 
-## 6a. /list damage price question
+## 6a. /lending/new damage price question
 
 **Question title:** If this gets damaged or lost, what should the borrower pay?
 
@@ -237,7 +238,9 @@ Shown to the lender when the borrower hands the item back.
 **Option 2 — Damaged or lost**
 - **Label:** Damaged or lost
 - **Description:** The item came back damaged, or didn't come back. The damage price of {amount} applies.
-- **Optional note field label:** What happened? (optional)
+- **Note field label (required):** What happened?
+- **Note rule:** The note is required when reporting damage: at least 10 characters.
+- **Error if too short:** Please describe the damage in at least 10 characters.
 - **Note placeholder:** e.g. cracked screen, missing parts
 - **Reminder:** You and the borrower settle this directly. The site doesn't collect or hold payment. Photos from handoff and return can help.
 - **Confirmation:** Marked as damaged. The damage price of {amount} applies; sort it out with the borrower.
@@ -253,9 +256,9 @@ Shown to the lender when the borrower hands the item back.
 
 ## 14. Illustration briefs (for SVG, no emoji anywhere)
 
-Style: flat, thick dark outlines, hard offset shadows, bold flat colours, matching the neo-brutalism theme. No emoji in copy or UI; use Lucide icons or these SVG illustrations instead.
+Style (updated 2026-11-01): the existing illustrations keep their drawing as described below. No shadows of any kind (no drawn offset shapes, no CSS shadows on the illustration frame). They always use the light-theme colours, also in dark mode (the illustration frame has a .theme-light scope); colours come only from the theme tokens in app/globals.css (currentColor or token fills). Thick outlines are allowed in our own SVGs. In dark mode, the area that holds an illustration gets the light-theme background, so the illustration looks the same as in light mode; the rest of the card stays dark. No gradients, no glow. No emoji in copy or UI; use Lucide icons or these SVG illustrations instead.
 
-**Homepage hero:** A chunky arcade cabinet in the centre with a wide screen showing a grid of gear tiles (a camera, a tent, a drill-free toolbox, a guitar). A hand reaches out from the left holding a box, and another hand from the right takes one. Hard drop shadow under the cabinet, a few small stars or sparks around it.
+**Homepage hero:** A chunky arcade cabinet in the centre with a wide screen showing a grid of gear tiles (a camera, a tent, a drill-free toolbox, a guitar). A hand reaches out from the left holding a box, and another hand from the right takes one. A few small stars or sparks around it.
 
 **Step 1, Browse:** A big magnifying glass over a tile grid of gear cards, one card highlighted with a thick outline.
 
@@ -265,7 +268,7 @@ Style: flat, thick dark outlines, hard offset shadows, bold flat colours, matchi
 
 **Step 4, Return:** A box coming back along a curved arrow towards the first person, with a small check mark on the box, and the next figure in line waving.
 
-**Empty catalogue:** An empty shelf with a single lonely price-tag-style label hanging, and a small "+" button glowing at the end of the shelf.
+**Empty catalogue:** An empty shelf with a single lonely price-tag-style label hanging, and a small round "+" button at the end of the shelf.
 
 **Empty queue:** An empty conveyor belt or queue lane with footprints leading in, and a small flag at the start of the line.
 
@@ -275,7 +278,7 @@ Style: flat, thick dark outlines, hard offset shadows, bold flat colours, matchi
 
 **Title:** Privacy policy
 
-**Last updated:** Oct 20, 2026
+**Last updated:** Nov 3, 2026
 
 > **TODO before launch:** set the real publish date in "Last updated" on both the terms (section 8) and the privacy policy (section 15). Today's Oct 20, 2026 is a draft date. Update all translated copies too. From then on, change the date whenever the content changes.
 
@@ -284,17 +287,50 @@ Style: flat, thick dark outlines, hard offset shadows, bold flat colours, matchi
 ### What we collect
 - **Account details:** your email address (verified at sign-up) and sign-in information.
 - **Profile:** display name, city or area, and any other profile details you choose to add.
-- **Listings:** titles, descriptions, categories, condition, pickup area, prices you set (fee and damage price) and the photos you upload.
+- **Listings:** titles, descriptions, categories, condition, the meeting place you confirm on a map (its exact coordinates) and the address text for it, whether you chose a wider area, the approximate area and area name worked out from them, prices you set (fee and damage price) and the photos you upload. See "Location and maps" below. [NEEDS REVIEW: based on the item_locations table and the items columns approx_lat, approx_lng, approx_step and city in supabase/23-item-locations.sql (applied).]
 - **Borrowing records:** requests, queue entries, approvals, handoff and return markings (OK or damaged), and related notes.
 - **Reports:** reports you send, and reports made about you or your listings.
 - **Feedback:** if you use Send feedback, we store your message, the type you chose (bug, idea or other), the page you were on, and a short note about your browser. If you're signed in, it's linked to your account. If you add a reply contact, we store that too. [TO CONFIRM: exact fields, based on supabase/08-feedback.sql, which did not exist yet when this was written.]
 - **Basic technical data:** when you visit, our hosting and analytics providers process basic technical information, such as the pages you view, your approximate location (country or region), and your browser and device type. See "Analytics and cookies" below. [TO CONFIRM: server logs and IP address handling by Vercel and Supabase. NEEDS REVIEW.]
 
 ### Where it is stored
-Your account, profile, listings, borrowing records and photos are stored with Supabase (database, authentication and file storage). The data is stored in Canada (Supabase region ca-central-1). The website is hosted on Vercel.
+Your account, profile, listings, borrowing records and photos are stored with Supabase (database, authentication and file storage). The data is stored in Canada (Supabase region ca-central-1). The website is hosted on Vercel. Before a photo is uploaded, your browser re-saves it as a new image file, which removes the hidden data a photo can carry, such as its GPS position and camera details. Photos stay stored until you remove them from the listing, delete the listing, or delete your account. [NEEDS REVIEW: based on components/listing/photos.ts (the photo is redrawn onto a canvas and saved as a new JPEG) and the photo clean-up in components/listing/actions.ts, components/loans/actions.ts and components/settings/actions.ts.] [TO CONFIRM: test with a real phone photo that has a GPS position.]
 
 ### What other users can see
-Your public profile is visible to other users. It shows your display name, city or area (if you add one), bio, the month and year you joined, and your listings with their photos. It also shows simple counts: how many items you have listed, lent out and borrowed, how many came back OK, and how many were damaged or lost (as lender and as borrower). It does not list who you lent to or borrowed from. [NEEDS REVIEW: checked against components/profile-stats.tsx and the profile page on 2026-10-20; recheck if the profile changes.] Your exact address should not be put in listings. Your email address is never shown publicly. Once a request is approved, lender and borrower contact each other only through the site's in-app messages.
+Your public profile is visible to anyone, whether or not they are signed in. It shows your display name, city or area (if you add one), bio, the month and year you joined, and your listings with their photos. It also shows simple counts: how many items you have listed, lent out and borrowed, how many came back OK, and how many were damaged or lost (as lender and as borrower). It does not list who you lent to or borrowed from. [NEEDS REVIEW: checked against components/profile-stats.tsx and the profile page on 2026-10-20; recheck if the profile changes.]
+
+**Your profile record is public (DRAFT, needs review).** The record behind your profile can be read by anyone, including people who are not signed in. It holds your display name, city or area, bio, the link to your avatar image if you have one, the date you joined, and whether you confirmed that you are 18 or older and when you confirmed it. Do not put anything in your bio or city that you don't want public. [NEEDS REVIEW: based on the profiles table and the policy profiles_select (using true) in supabase/02-rls.sql, and the SELECT grant on profiles to anon in supabase/09-table-grants.sql. Whether the age confirmation and avatar link should stay in the public record is an owner decision; nothing was changed in the database.]
+
+**Counts anyone can look up (DRAFT, needs review).** For any member, anyone can look up these counts: items they have listed that are not hidden; loans they completed as a lender; their lent items that came back damaged or lost; and, as a borrower, items they returned OK and items they returned damaged or lost. [NEEDS REVIEW: based on the function profile_stats in supabase/06-queue-fixes.sql, which is executable by anon and authenticated (supabase/09-table-grants.sql); 6号 confirmed it is intentionally public, including the borrowed-damaged count.]
+
+**Queues (DRAFT, needs review).** The owner of an item can see who is waiting in the queue for it, and the note on each queue entry, if there is one. Other members cannot see each other's queue entries. How many people are waiting for an item is public. [NEEDS REVIEW: based on the policy queue_select in supabase/02-rls.sql and the function item_queue_length in supabase/01-schema.sql, executable by anon.] If an item is out on loan, its page shows to anyone when it is expected back, without naming the people involved. [NEEDS REVIEW: based on the function item_return_time in supabase/16-loan-return-date.sql, executable by anon; it returns only the return time and whether both people agreed, never a name, a loan or a message.] Photos you upload for a listing are public: anyone who has the link to a photo can open it, whether or not they are signed in. [NEEDS REVIEW: based on supabase/03-storage.sql, where the item-photos bucket is public.] Don't put an exact address in a listing's title or description: the meeting address field is the place for it, and only the borrower you approve sees it. [NEEDS REVIEW: replaces "Your exact address should not be put in listings." for batch G.] Your email address is never shown publicly. Once a request is approved, lender and borrower contact each other only through the site's in-app messages.
+
+### Location and maps (DRAFT, needs review)
+
+**What we store about location**
+- When you list an item, you pick a meeting place: the spot where you hand it over, such as a library, a park entrance or your door. You move a map under a fixed pin and confirm the spot. You can search for a place or start from your current location, and the map can also open on your current area by itself (see "Your device location" below). We then fill in an address for that spot, which you can edit, for example "Library, north door". We store the spot you confirm (its exact coordinates; if the map was on your current position and you confirmed it there, that is where you were), the address text and whether you chose a wider area. Through the site only you can read them (the borrower you approve gets the address, see below); the people who run the site can read the database. [NEEDS REVIEW: based on the item_locations table (owner can read only their own rows, written only through set_item_location) in supabase/23-item-locations.sql (applied), and the map picker on the listing form (changed 2026-11-02: the stored point is the confirmed spot, no longer the address service's point; changed 2026-11-03: the map can open on the current position by itself, zoomed out, owner decision D5).]
+- From the spot you confirm we work out a public approximate area and an area name (such as a neighbourhood and a city). Anyone can see them, including visitors who are not signed in. The area sits on a grid that is shifted by a secret amount fixed for each lender, so the point shown can be up to about 1.5 km from your meeting place, or about 7 km if you choose a wider area. Several listings at the same place share one area. If no neighbourhood or town name is found for your spot, the wider area is used automatically. Your public profile shows the areas of all your listings together with your name. [NEEDS REVIEW: based on location_offsets, item_location_cell and the items columns approx_lat, approx_lng, approx_step and city in supabase/23-item-locations.sql (applied), and the labelling steps in components/listing/actions.ts.]
+- The borrower you approve gets the exact address as text on that loan's messages page, from the moment you approve while the item is approved or handed off. It is the address at the time you approved: if you change it later, they see the change only if you tap "Share updated address". Once the item is returned, or the request is declined or cancelled, they can no longer see it on the site, but they may have noted it down. They never get the coordinates. [NEEDS REVIEW: based on loan_meeting_places, loan_meeting_place and share_meeting_place in supabase/23-item-locations.sql (applied).]
+- Listings made before meeting addresses were added have no meeting area until you add one. They still appear in the list and in search, but not on the map. The city or area you type on your profile is not used for the map. [NEEDS REVIEW]
+
+**Your device location**
+- On the home page, we ask your browser for permission to use your location when the page opens, once it has loaded and not while the welcome screens are showing. We don't ask there if, on this device, you said no before (to that question or to one of the buttons below) or an earlier question got no answer. Your device remembers this only while your browser keeps this site's data: Safari may clear it after about a week without a visit, and private windows forget it when they close. Your browser may also ask again on later visits by its own rules (Safari does, unless the site is set to Allow in its settings). When you tap "Near me" or "Use my current location", we ask your browser for your position. "Nearest" does the same only when your position isn't already known in that tab; otherwise it uses the known one. If an earlier question, such as the home page's, is still waiting for your answer, a tap waits for that answer instead of asking a second time. You can say no and everything else still works, and you can turn it off again in your browser or device settings. [NEEDS REVIEW: the home page asks on open, owner decision 2026-11-03; the skip flag is the pa:location-ask entry in local storage (components/my-position.ts); Safari's clearing after 7 days without a visit is its tracking prevention; the buttons: 4号 verification 2026-11-03, checked against components/my-position.ts (readPosition), sortable-grid.tsx, area-map.tsx and listing/address-field.tsx: Nearest uses a position already known in the tab, Near me and "Use my current location" always call readPosition, and a tap joins a request that is still open (for up to 30 seconds).]
+- Both maps (the home map and the map on the listing form) can show your current position as a dot. The dot appears by itself when a map opens if you said yes to location on this site in this tab (including on the home page), or if your browser reports that you have already allowed it; otherwise only after you tap "Use my current location" or "Near me". Your position is kept in that tab's memory until you close or reload the tab, and is used for the maps, the "Near you" row and the Nearest sort. It is never sent to us, never stored and never put in the page address. [NEEDS REVIEW: position dot on both maps, added 2026-11-02; checked on the G build 2026-11-03 (4号, R4 item 8): with permission granted, opening the Map tab starts watchPosition, and no request URL or body carried the (fake) position in any scenario; the address bar stays ?view=map. Kept in the tab's memory and used for Near you: home location change, 2026-11-03.]
+- If you have said yes to location on this site, the Map tab on the home page opens centred on your area, rounded to about 11 km, and zoomed out far enough to show at least the nearest item. The map tile service (OpenFreeMap) can then tell your rough area from the map tiles it sends. In the same case, the map on the listing form opens on your current area by itself, zoomed out to street-area level, and you need to zoom in before "Use this spot" works. OpenFreeMap can then tell roughly where you are (to within a couple of kilometres) from the map tiles it sends for that area. Your position itself is never sent to us. [NEEDS REVIEW: listing map opens on the current area when permission is already granted, user decision 2026-11-02 after 4号's review; it opens zoomed out and needs a zoom-in before "Use this spot", owner decision D5 2026-11-03; the home map centres on the position rounded to 0.1 degrees, at zoom 10 or less, 2026-11-03 (components/area-map.tsx).]
+- "Near me" on the map, the "Near you" row on the home page and the Nearest sort: your position stays in your browser and is never sent to us or stored. Your browser works out distances from the public approximate areas of listings already on the page: "Near you" shows up to 12 of the newest 120 listings whose area is within 50 km of you, nearest first; Nearest sorts the newest 60 that match, or every item in a map area you chose. When your position is known, lists of results open sorted by Nearest. When you tap "Near me", the map moves to your area, so the map tile service sees that area, as it does for any map view. The photos of the listings shown, and their pages if you hover over or tap one, load from our site as they do for any listing on screen, so which listings you were shown can hint at your rough area. [NEEDS REVIEW: Near you and Nearest as the default when a position is known, home location change 2026-11-03 (lib/location.ts, components/catalogue/home-shelves.tsx and sortable-grid.tsx); cards ordered by position do not load their pages ahead of time when they come into view.]
+- "Use my current location" on the listing form: the map moves to your position; nothing is sent yet. When you tap "Use this spot", the spot under the pin (which can be your current position) becomes the listing's meeting point (it is stored when you publish or save the listing), and a rounded version of it (about 110 m or less) is sent to the address service (see "Sharing") to find the street (or, if that service is unavailable or switched off, through our server to the backup service), and the exact spot goes to our server to work out the public area. [NEEDS REVIEW: based on the Near me button and the sort (components/area-map.tsx), the map picker on the listing form (changed 2026-11-02) and app/api/geocode/route.ts.]
+
+**Maps**
+- When a map is shown, your browser loads map tiles from OpenFreeMap. That service can see your IP address, your browser type, our site's address (not the page), and which part of the map you are looking at. We do not send it your account or listing data. See its terms at openfreemap.org.
+- Map tiles load only when you open the Map tab or a map link, and on the listing form while one of its maps is on screen: the meeting-place map (on a computer as soon as the form opens, on a phone at the meeting-place step) and, on a phone, the overview's preview of the public area, which is where editing a listing opens. Otherwise no map request is made, and the List tab shows the same items as text. [NEEDS REVIEW: checked on the G build 2026-11-03 (4号, network check); the phone overview case added after the G review (F14, components/list-form.tsx and components/listing/area-preview.tsx).]
+- The map shows each item as an approximate area, grouped when several are close together. It never shows a meeting address or an exact point. Search words, the category and the Free and Ready to borrow filters apply to the map as they do to the list. If you tap "Search this area", the page address includes the edges of the visible map area, rounded to about half the visible width; page addresses are sent to our analytics without that part (see "Analytics and cookies"). A page address with those edges still reaches our hosting and database providers like any page request, and may appear in their logs. It holds the area you chose, not your position, and nothing adds it by itself. [NEEDS REVIEW: whether the hosting and database logs keep page addresses has not been checked.] [NEEDS REVIEW: based on map_points in supabase/23-item-locations.sql (applied), components/area-map.tsx and the bbox rounding in batch G.]
+- OpenFreeMap serves its tiles through a content delivery network (Cloudflare), so your request passes through it. [NEEDS REVIEW: tiles.openfreemap.org answered with "server: cloudflare" in the 2026-11-03 network check.] [TO CONFIRM: where Cloudflare processes requests, and how long OpenFreeMap or Cloudflare keep IP addresses; we do not know. NEEDS REVIEW.]
+- The map service is run by a third party and comes without a service guarantee. If it is unavailable, the map will not load and you can use the list instead.
+- The map host set no cookies in our check. [NEEDS REVIEW: network check of the G build on 2026-11-03 (4号); recheck if the map service changes.]
+
+**Credits.** Map data comes from OpenStreetMap contributors and OpenMapTiles, served by OpenFreeMap. Address search uses OpenStreetMap's Nominatim service, with LocationIQ.com as a backup. Addresses and area names come from OpenStreetMap data (© OpenStreetMap contributors, ODbL 1.0).
+
+Questions about maps or your location data: [contact email].
 
 ### Analytics and cookies (DRAFT, needs review)
 We use Vercel Web Analytics to count visits to pages, so we can see which parts of the site are used. Based on Vercel's documentation (docs "Privacy and Compliance", last updated 2026-06-26):
@@ -303,23 +339,23 @@ We use Vercel Web Analytics to count visits to pages, so we can see which parts 
 - It does not collect information that would let anyone follow you across different websites or apps, and it is used for combined statistics only.
 - Each page view can include: the time, the page path, the referring page, approximate location (country, region, city), operating system and version, browser and version, and device type (mobile, tablet or desktop).
 
-Before a page view is sent, we remove item, loan and profile IDs from the page path, and we remove query parameters and anything after a # sign. Links from our emails (the /auth/... pages that open when you click a sign-up or password-reset link) are not reported at all, and other pages are reported by their path only, such as /en/login. We don't send your user ID. We can't change the referring page, which the analytics tool includes by itself. [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20.]
+Before a page view is sent, we remove item, loan and profile IDs from the page path, and we remove query parameters and anything after a # sign. Links from our emails (the /auth/... pages that open when you click a sign-up or password-reset link) are not reported at all, and other pages are reported by their path only, such as /en/login. When the home page is opened with a search or filters, the view is reported as /{language}/results/ followed by the category, "free" or "ready", "search" if words were typed and "area" if a map area was chosen, never the words or the area itself. We don't send your user ID. We can't change the referring page, which the analytics tool includes by itself. [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20; the /results/ path from 4号's check of the G build on 2026-11-03.]
 
 We don't use this to show ads, and we don't sell it.
 
 Cookies: the site sets only cookies it needs to work (two kinds, plus a third during the private beta).
 - A sign-in cookie, set by our sign-in provider (Supabase), keeps you signed in. It can be split into several parts.
 - A language cookie remembers the language you chose. It lasts 1 year.
-- While the private beta password is switched on, an access cookie called pa_access remembers that you entered the password. It lasts 30 days and contains no personal information. We stop setting it when the password is switched off. [NEEDS REVIEW: cookie name, 30-day lifetime and "only while the password is on" are from the coordinator's brief, not yet checked in code.]
+- While the private beta password is switched on, an access cookie called pa_access remembers that you entered the password. It lasts 30 days and contains no personal information. We stop setting it when the password is switched off. [NEEDS REVIEW: checked in code on 2026-11-03 (4号, R4 item 14): pa_access lasts 30 days (lib/access.ts) and is set only by /access/check when SITE_ACCESS_PASSWORD is set; the language cookie lasts 1 year (components/locale-switcher.tsx).]
 
-The site also stores your vibration setting, your theme choice (Light or Dark; nothing is stored if you leave it on System) and your progress through the welcome screens in your browser's local storage on your own device. This is not a cookie and is not sent to us.
+The site also stores your vibration setting, your theme choice (Light or Dark; nothing is stored if you leave it on System), your progress through the welcome screens, whether the home page should skip asking for your location (set when you say no or a question gets no answer, removed when you say yes; it holds no position) and, after an address lookup, the time of the last lookup (so lookups stay at least a second apart) in your browser's local storage on your own device. For the current session it may also note that lookups switched to the backup service. These are not cookies and are not sent to us. [NEEDS REVIEW: the two lookup entries from 4号's check of the G build on 2026-11-03; the location entry (pa:location-ask) from the home location change, 2026-11-03.]
 
-We don't set advertising or cross-site tracking cookies. [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20; recheck when anything is added.]
+We don't set advertising or cross-site tracking cookies. [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20; recheck when anything is added.] The map is covered in "Location and maps" above.
 
 [TO CONFIRM from Vercel or the dashboard, not stated in the docs page above: (1) whether IP addresses are stored or only used briefly to work out approximate location; (2) how long aggregated analytics data is kept; (3) where analytics data is stored and processed. Do not publish a claim on these until checked.]
 
 ### How we use it
-To run the site: show listings, manage queues and requests, let lenders and borrowers contact each other, handle reports, and keep the site safe.
+To run the site: show listings with their approximate areas and on the map, show listings near you first (worked out in your browser), manage queues and requests, give the meeting address to the borrower you approve, let lenders and borrowers contact each other, handle reports, and keep the site safe. [NEEDS REVIEW: meeting places added for batch G; listings near you added 2026-11-03.]
 
 ### What we don't do
 - We don't sell your data.
@@ -329,15 +365,23 @@ To run the site: show listings, manage queues and requests, let lenders and borr
 ### Sharing
 We share data with service providers needed to run the site (such as the database and hosting providers). We may disclose information if required by law. [TO CONFIRM / lawyer: full list of processors.]
 
+**Map tiles (OpenFreeMap) (DRAFT, needs review).** When a map is shown, your browser asks OpenFreeMap, a third-party service, for map tiles, and it can see your IP address. We do not send it your account or listing data. See "Location and maps" above. [NEEDS REVIEW: OpenFreeMap receives visitors' IP addresses, not account data, so it is not listed with the processors above.]
+
+**Address lookup (OpenStreetMap's Nominatim, with LocationIQ as a backup) (DRAFT, needs review).** To find places and addresses on the listing form, your browser contacts Nominatim, the address search run by the OpenStreetMap Foundation (UK), directly. It does this only when you press Search, when you tap "Use this spot", and once when you go on from the meeting place (Next or Done on that step, or Publish or Save) to look up the area's name; never while you type, when the map moves or when a page loads. Nominatim receives: what you type in the search box; when you tap "Use this spot", the spot under the pin rounded to about 110 m or less (street level, so you add the house number yourself; nothing is sent if the map is still on the search result); and the centre of the approximate area, to look up its name. Because your browser makes these requests, the OpenStreetMap Foundation and its content delivery network (Fastly) can see your IP address, your browser and device type, your browser's language setting, and that the request comes from our site. The OpenStreetMap Foundation's privacy policy applies to that data (https://osmfoundation.org/wiki/Privacy_Policy); it says the Foundation may analyse search queries to improve OpenStreetMap, for example to find missing addresses. We don't receive or control its logs. [NEEDS REVIEW: browser-side Nominatim decided by the owner on 2026-11-03; facts from the OSMF privacy policy (last edited 2026-01-25: records include IP address, browser and device type and referring page; data stored in the United Kingdom and the Netherlands; no retention period stated for Nominatim) and the Nominatim usage policy (https://operations.osmfoundation.org/policies/nominatim/). The ~110 m rounding and the triggers were checked in the code and on the G build by 4号 on 2026-11-03.] [TO CONFIRM: Fastly's role and log retention; whether OSMF counts a rounded point as personal data under its usage policy. NEEDS REVIEW.]
+
+If Nominatim is unavailable, switched off, or finds no name for your area, the lookups go through our server to LocationIQ, run by Unwired Labs (India) Pvt Ltd. Then our server sends the request, so LocationIQ sees our server, not your IP address, and we don't send it your name or account details. LocationIQ's privacy policy says it stores IP addresses and statistics about the requests it receives, with no retention period or data location stated. [TO CONFIRM against LocationIQ's privacy policy (https://locationiq.com/privacy, "Last updated May 22, 2020", checked 2026-11-02: "We also collect and store IP addresses to check for abuse", plus API usage stats such as request quantities and timestamps): how long it keeps these and where they are processed. NEEDS REVIEW.] These are the only two address services we use. We may store the addresses and area names they return, as long as we credit OpenStreetMap. [NEEDS REVIEW: OSMF Geocoding Guideline (endorsed 2017-08-24: results "may be stored (either permanently or temporarily)", with credit to OpenStreetMap) and https://locationiq.com/tos ("You can store response data forever"); the underlying data is OpenStreetMap, ODbL 1.0.] Our server keeps the area names it looks up in memory for up to 24 hours, one per public area, with no user data. Your browser keeps search results only in the memory of the open tab (see "Analytics and cookies" for the two entries it stores). [NEEDS REVIEW: from the code, confirmed by the coordinator on 2026-11-03: in-memory cache per public cell, up to 5000 entries per server instance.]
+
 **Email delivery (Resend) (DRAFT, needs review).** We use Resend to send emails for your account: verifying your email, resetting your password, and security notices. These emails come from no-reply@project-arcade.ricebarrel.com. To send them, Resend receives your email address and the content of the message. We use Resend only to send emails that relate to your account, and it receives your email address only for that purpose. We do not send marketing emails. Resend's privacy policy says it transfers data to the United States and processes it there. [TO CONFIRM from Resend: (1) whether Resend acts as our processor and a data processing agreement is in place; (2) how long Resend keeps sent-email content and logs (its privacy policy gives no period); (3) Resend's sub-processors (it lists them at resend.com/legal/subprocessors). Lawyer to check international transfer wording.]
 
 ### Keeping and deleting data
 _Feedback:_ if you delete your account, your feedback is kept but no longer linked to you. [TO CONFIRM: matches `user_id ON DELETE SET NULL` in supabase/08-feedback.sql; retention period and whether a reply contact is also removed.]
 
-You can delete your account yourself in your account settings. When you do, your profile, your items and their photos, and your place in queues are deleted. Your pending and approved requests are closed, and the text of messages you sent is replaced with "[message removed]". Borrowing records (item name, dates, damage price, damage notes and status), messages the other person sent in your conversations, and reports are kept but no longer linked to you. You can't delete your account while you have items currently handed off. [TO CONFIRM: how long logs and kept records are retained. Lawyer to check any legal retention needs. Based on supabase/05-messages-and-deletion.sql, which has not been run yet.]
+You can delete your account yourself in your account settings. When you do, your profile, your items and their photos, and your place in queues are deleted. Your pending and approved requests are closed, and the text of messages you sent is replaced with "[message removed]". Borrowing records (item name, dates, damage price, damage notes and status), messages the other person sent in your conversations, and reports are kept but no longer linked to you. You can't delete your account while one of your items is handed off to someone else. If you borrowed an item and are still holding it more than 30 days after the handoff, you can still delete your account: the borrowing record stays open so the lender can close it, but it no longer shows your name, your request note or your messages. [NEEDS REVIEW: legal claim. Based on supabase/13-loan-integrity.sql (delete_my_account), which has not been run yet.] [TO CONFIRM: how long logs and kept records are retained. Lawyer to check any legal retention needs. Based on supabase/05-messages-and-deletion.sql, which has not been run yet.]
+
+*Meeting addresses:* when you change a meeting address, the old one is overwritten; no earlier versions are kept. The address is kept while a listing is taken down, and deleted when you delete the listing or your account. The borrower's copy is deleted when the item is returned (OK or damaged) or the request is declined or cancelled. The counters that limit address lookups keep your user ID for the day of the lookup and the next day, and are removed the next time the site uses its backup address service after that. [NEEDS REVIEW: based on the cascades and the loan_meeting_places trigger in supabase/23-item-locations.sql (applied), and geocode_usage.] [TO CONFIRM: how long Supabase backups keep deleted data.]
 
 ### Your choices
-You can edit your profile and listings in the app, and delete your account at any time. For other questions about your data, contact us at [contact email].
+You can edit your profile and listings in the app, including a listing's meeting address and whether it shows a wider area, and delete your account at any time. You can refuse location access, or turn it off again in your browser or device settings. If the home page has stopped asking and you want it to ask again, tap "Near me" or "Nearest" and allow location, or clear this site's data in your browser. [NEEDS REVIEW: meeting address and location choices added for batch G; asking again added 2026-11-03.] For other questions about your data, contact us at [contact email].
 
 ### Age
 The site is for people 18 or older. We don't knowingly collect data from anyone under 18.
@@ -495,7 +539,12 @@ Rule: the site never displays any user's email address, including the user's own
 
 **/messages title:** Messages
 **/messages intro:** One conversation per loan. Use it to agree a time and place for the handoff.
-**Empty state:** No conversations yet. Once a lender approves a request, you can chat here.
+**Empty state:** No conversations yet. Requests you send or get show up here.
+(Changed 2026-10-31: a conversation now exists from the moment a request is sent; typing opens only after the lender approves. The earlier empty state, "Once a lender approves a request, you can chat here.", was replaced.)
+**Row status, request not answered yet (lender sees):** Waiting for your answer
+**Row status, request not answered yet (borrower sees):** Waiting for the lender's answer
+**Row line, open loan:** one of the three return time lines in section 30.4 (Return time not agreed yet / Proposed return time: {date} (not agreed yet) / Agreed return time: {date})
+**Row line, the other person proposed a time:** Waiting for your answer
 **List row:** {Name} about {item}
 **Conversation title:** {item} with {Name}
 **Input placeholder:** Write a message
@@ -505,7 +554,8 @@ Rule: the site never displays any user's email address, including the user's own
 **Meeting tip:** Meet somewhere public if you can.
 **Finished loan banner:** This loan is finished. You can still message each other about a damage claim.
 (Owner decision: threads stay open after a loan ends. There is no read-only state for finished loans.)
-**Not yet approved (if opened early):** Messaging opens once the lender approves the request.
+**Not yet approved (borrower sees):** Messaging opens once the lender approves the request.
+**Not yet approved (lender sees, on the request card's page):** Messaging opens once you approve the request.
 **Error:** Couldn't send your message. Please try again.
 
 ### 17.7 /settings
@@ -535,12 +585,16 @@ Rule: the site never displays any user's email address, including the user's own
   - Your place in any queues
   - Your pending and approved requests (they'll be closed automatically)
   - The text of messages you sent (replaced with "[message removed]")
+  - The notes you wrote when requesting items
 - **Kept heading:** What will be kept (no longer linked to you)
 - **Kept list:**
-  - Borrowing records: item name, dates, damage price, damage notes and status
+  - Borrowing records: item name, dates, damage price, damage notes and status. If you still hold a borrowed item, the record stays open so the lender can close it, without your name.
   - Messages the other person sent in your conversations
   - Reports
-- **Open loans warning (blocks deletion):** You have items that are currently handed off. Finish those loans before deleting your account.
+- **Open loans warning (blocks deletion), single string, use this if the code cannot tell lenders from borrowers:** A loan is still in progress. Lenders can delete their account once their items are back. Borrowers can delete theirs 30 days after the handoff.
+- **Open loans warning, two variants, use these if the code can tell them apart:**
+  - Lender: You have items that are currently handed off. Finish those loans before deleting your account.  (the existing string, unchanged)
+  - Borrower, within 30 days of the handoff: You are borrowing an item that was handed off less than 30 days ago. Return it, or try again once 30 days have passed since the handoff.
 - **Confirm prompt:** Type DELETE to confirm.
 - **Input placeholder:** DELETE
 - **Buttons:** Delete my account / Cancel
@@ -599,9 +653,9 @@ No emoji. Illustrations follow the style in section 14.
 
 **Screen 1: Welcome**
 - **Title:** Welcome to project-arcade
-- **Text:** A non-profit library for gear, run by neighbours. The site itself charges nothing. It's pre-alpha, so things may change.
+- **Text:** A non-profit library for gear, run by neighbours. The site itself charges nothing. It's in alpha, so things may change.
 - **Button:** Next
-- **Illustration:** The arcade cabinet from the hero, with a small welcome flag on top and a tiny "pre-alpha" tag on its side.
+- **Illustration:** The arcade cabinet from the hero, with a small welcome flag on top and a tiny "alpha" tag on its side.
 
 **Screen 2: Borrow and return**
 - **Title:** Queue up, borrow, return
@@ -623,14 +677,22 @@ No emoji. Illustrations follow the style in section 14.
 
 ### 18.2 Mobile bottom bar
 
-Labels, in order: **Home** / **Browse** / **List** / **Queue** / **Me**
-(Use Lucide icons: house, search, plus, list or clock, user.)
+Labels, in order: **Home** / **Lending** / **Messages** / **Me**
+(Navigation change of 2026-10-31, user decision. Lucide icons (components/mobile/bottom-nav.tsx): House, Handshake, MessagesSquare, UserRound. All four tabs look the same: Lending is no longer highlighted in red. Messages sits next to Me. All four labels already exist in the code ("Home", "Lending", "Messages", "Me"); no new strings.)
+(Browse and Queue are no longer tabs. There is no separate Browse page any more (2026-11-01): results from the search field and the chips replace the item rows on the home page itself, and the rows come back when the filters are cleared. /browse redirects to the home page (section 31). Queue opens from the round button at the top right of the home top bar, labelled "My queue" (section 31.1). Earlier bar, now gone: Home / Browse / Lending / Queue / Me.)
+Signed out, tapping Lending, Messages or Me goes to sign-in and comes back afterwards (?next=), as before. An item page (/item/{id}) belongs to the Home tab.
 
 ### 18.3 "Me" page entries
 
-- **Messages** (subline: Chat with lenders and borrowers)
-- **Settings** (subline: Profile and account)
-- **Sign out**
+The Me page exists only when signed in (signed out, the Me tab goes to sign-in). From the top: profile card, stats, a notice when requests are waiting (section 30.6), then the Lending link (title: Lending, subline: Your listings, and what you have lent out; section 30.1). (The Appearance block left the Me page on 2026-11-01; it is now its own page, section 35, opened from Settings.)
+
+Phone rows, in this order:
+- **My queue** (subline: Your place in any queues)  (both existing; the queue button otherwise lives only on the home top bar)
+- **Settings** (subline: Profile and account)  (existing)
+- **Language** (subline: the current language in its own name, e.g. "English", "Français"; it opens the Language page, section 32)  (label existing; the subline is the language's own name from the code, not a translated string)
+- **Send feedback** (subline: Found a bug or have an idea?)  (existing, section 19)
+- **Sign out**  (existing)
+(Removed 2026-10-31: the row "Messages" / "Chat with lenders and borrowers", because Messages is now a bottom-bar tab. The key "Chat with lenders and borrowers" is gone from the code; so is the old tab label "Queue" (the item page's "Queue" heading uses its own key). Signed-out visitors reach the Language page from the footer, or directly at /{locale}/language, which is public.)
 
 ### 18.4 Settings: This device
 
@@ -648,7 +710,7 @@ Separate from Report. Report is only for abuse of items and users (section 9). S
 **Entry subline (Me page):** Found a bug or have an idea?
 
 **Dialog title:** Send feedback
-**Intro:** project-arcade is pre-alpha, so your notes really help. Tell us what's broken, confusing, or missing.
+**Intro:** project-arcade is in alpha, so your notes really help. Tell us what's broken, confusing, or missing.
 
 **Type (select one):** Bug / Idea / Other
 **Message label:** What's on your mind?
@@ -673,19 +735,19 @@ Separate from Report. Report is only for abuse of items and users (section 9). S
 
 ## 20. Discord
 
-Voice: same as the site. Non-profit, friendly, direct. No emoji. Anything legal-sounding is marked **needs review**. Placeholders: [invite link], [site link], [date]. Contact email for Discord only: colinwilsonfan@gmail.com (the owner's personal address; the site's terms and privacy placeholders are NOT filled yet).
+Voice: same as the site. Non-profit, friendly, direct. No emoji. Anything legal-sounding is marked **needs review**. Placeholders: [invite link], [site link], [date]. Contact email for Discord only: colinwilsonfan@gmail.com (the owner's personal address, an owner decision for the Discord rules only). The site's terms and privacy pages and the site's error texts use the placeholder [contact email], which is NOT filled yet: a dedicated project address will be created first and the personal address must not go on public site pages.
 
 Fee rule used throughout: the site charges nothing and takes no payments. Lenders may choose to charge a small fee; people settle it directly, outside the site. This is never a promise or a service of project-arcade.
 
 ### 20.1 Server description and welcome
 
 **Server description (short):** The community for project-arcade, a free-to-use, non-profit library for lending and borrowing gear. Questions, ideas, and help welcome.
-**Server description (one line, for listings):** Chat, help and news for project-arcade, a non-profit community gear library. Pre-alpha.
+**Server description (one line, for listings):** Chat, help and news for project-arcade, a non-profit community gear library. Alpha.
 
 **Welcome message (posted in #welcome, or sent on join):**
 Welcome to the project-arcade Discord.
 
-project-arcade is a non-profit community library for gear. You browse, queue up, borrow from people nearby, return it, and pass it on. It's pre-alpha, so things will change.
+project-arcade is a non-profit community library for gear. You browse, queue up, borrow from people nearby, return it, and pass it on. It's in alpha, so things will change.
 
 This server is for people 18 and older, like the site. By staying, you confirm you're 18 or older.
 
@@ -762,7 +824,7 @@ The lending itself happens on the site, not here: [site link]
 - **Fixed:** [one to three lines]
 - **Coming next:** [one to three lines]
 - **Help wanted:** [optional: volunteers, testing, feedback]
-- **Reminder:** project-arcade is pre-alpha. Features and data may change. Send feedback on the site.
+- **Reminder:** project-arcade is in alpha. Features and data may change. Send feedback on the site.
 
 **Maintenance notice**
 **Title:** Planned maintenance: [date and time with time zone]
@@ -775,7 +837,7 @@ Maintenance is finished and project-arcade is back. If something still looks wro
 **Title:** New on project-arcade: [feature name]
 - **What it does:** [one or two lines]
 - **How to use it:** [one or two lines, with link]
-- **Good to know:** [limits, pre-alpha caveat]
+- **Good to know:** [limits, alpha caveat]
 - **Tell us what you think:** Send feedback on the site.
 
 ### 20.5 Volunteer recruitment post
@@ -866,14 +928,13 @@ Review of the builder's provisional strings. Kept unless noted.
 **404 page (visible text, replaces the earlier suggestion):** keep the big "404".
 - **Title:** Nothing on this shelf
 - **Body:** That page or item doesn't exist, or it's been taken down.
-- **Primary button:** Browse the catalogue (goes to /browse)
-- **Secondary link (new):** Back to home
+- **Primary button:** Back to home  (existing string. Changed 2026-11-01: "Browse the catalogue" was removed here, because both buttons went to the home page once Browse merged into it.)
 **404 browser tab title:** Page not found
 **404 meta description:** The page or item you were looking for doesn't exist, or it's been taken down.
 (The earlier suggestion "Page not found" as the visible title and a new body was withdrawn: the existing visible text is on-brand, accurate for both pages and items, and already built.)
 (The generic error page already uses "Something went wrong" with Try again and Back to home, section 17.9.)
 
-## 23. /list: custom photo picker
+## 23. /lending/new: custom photo picker
 
 Replaces the browser's own "Choose files" control with a button in the site's language. Keep the existing label "Photos" and the existing hint "A few clear photos help borrowers say yes. Up to 8." (already in the code, so the upload limit is not repeated here; the hint has no size limit, so none is added).
 
@@ -891,12 +952,14 @@ Replaces the browser's own "Choose files" control with a button in the site's la
 **Error lines (confirmed in use by 1号):**
 - Too many: You can add up to 8 photos. Please choose fewer.
 - Not an image: Please choose image files only.
+- None chosen (a photo is now required to publish, user decision 2026-10-24; shown under the Photos field when you press Publish listing with no photo): Please add at least one photo.
+(The label "Photos" and the hint "A few clear photos help borrowers say yes. Up to 8." stay as they are: the hint still reads fine and does not need to say "required".)
 
 ## 24. Appearance / dark mode
 
-Shown on the settings / Me page, and as a button in the desktop page header. Short labels; the three options are a single choice (radio group).
+Where it is shown (since 2026-11-01): on its own page, /{locale}/appearance (section 35), opened from the "Appearance" row in Settings; and as the theme menu in the footer (section 27). The Me page and the desktop header no longer have it. Short labels; the three options are a single choice (radio group). The strings below are shared by the page and the footer menu.
 
-**Section heading:** Appearance
+**Heading:** Appearance
 **Short explanation under the heading:** Choose how the site looks on this device.
 (It is saved on this device only, like the vibration setting, so the line says "on this device".)
 
@@ -908,12 +971,9 @@ Shown on the settings / Me page, and as a button in the desktop page header. Sho
 
 **Group label for screen readers (radio group):** Theme
 
-**Desktop header button:**
-- Visible: icon only (sun / moon / monitor from Lucide, decorative, aria-hidden)
-- Screen reader label (button): Change theme
-- Current state, read with the button or shown as its tooltip (one string, {theme} = System / Light / Dark): Theme: {theme}
-  - Examples: Theme: System, Theme: Light, Theme: Dark
-(Keep "Change theme" as the button's name and "Theme: Dark" as the tooltip/description, so the action and the current state are both available. Translate {theme} using the same words as the three options above.)
+**Settings row:** Appearance (sub-line: the current choice, i.e. "System", "Light" or "Dark")  (both existing; Lucide SunMoon icon, decorative)
+
+(Removed 2026-11-01 with the desktop header button: "Change theme", gone from the code and the dictionaries. "Theme: {theme}" was removed at the same time and restored the same day as the footer theme menu's accessible name, section 27.)
 
 ## 25. Beta access page
 
@@ -949,7 +1009,7 @@ A public page listing what changed on the site, newest first. One sentence per e
 
 **Page title and h1:** What's new
 **Browser tab title:** What's new
-**Intro (one line):** project-arcade is a non-profit and still in pre-alpha. Here is what we've changed so far.
+**Intro (one line):** project-arcade is a non-profit and still in alpha. Here is what we've changed so far.
 **Empty state (no entries):** Nothing to show yet. Check back soon.
 **Footer link label:** What's new
 **Label for the date next to each release group:** use the visitor's formatted date; no extra word.
@@ -957,17 +1017,36 @@ A public page listing what changed on the site, newest first. One sentence per e
 
 ### Release groups (newest first)
 
-**Coming soon** (no date; 3号 moves it into a dated group on deploy)
+**2026-11-04, first group:** Meeting places, a map and items near you (the release entry, worded in section 37.7).
+
+**2026-11-04, second group** (ships with the group above; was the placeholder date 2026-10-31. Owner decision 2026-11-03: every group that never shipped takes the release date, 2026-11-04 in UTC as content/changelog.ts uses.)
+- Heading: A new Lending page and return times
+- There is a new Lending page. It shows what is ready to hand over, what is out on loan, and your listings.
+- You can now edit a listing after you publish it, including its photos.
+- Every loan now has a return time. The lender proposes it when approving, and the borrower accepts it or suggests another. Either of you can propose a new time later.
+- Requests now open as a conversation, and you answer them there. Typing opens once the lender approves.
+(Source of truth: content/changelog.ts, copied word for word on 2026-10-31; the third bullet was rewritten the same day when the return-time design changed. No bullet promises that anyone will answer or return on time. The "Coming soon" label is still unused.)
+
+**2026-11-04, third group** (was 2026-10-24; it never shipped, so it takes the release date too, owner decision 2026-11-03)
+- Heading: Now in alpha: lend and borrow for real
+- The site is now in alpha: listing, requests, queues, messages, returns and reports now really work. Expect a few rough edges.
+- List your gear with photos. Location details are removed from photos before they are uploaded.
+- Lenders can now approve, decline and hand items over, and take down, relist or delete their listings.
+- Browse has a map that shows how many items each city has, and when you list gear you pick your city from a list.
+- The language switcher now opens a menu that works the same on every device.
+(Source of truth for these five bullets and the heading: content/changelog.ts, written by 1号 on 2026-10-24; copied here word for word. The third bullet was split into two sentences on 2026-10-24, then replaced on 2026-10-31 with "Lenders can now approve, decline and hand items over, and take down, relist or delete their listings." This group had never been published (it ships in the same release as the 2026-10-31 group), so it was corrected before release rather than kept as history.)
+
+**2026-10-23**
 - Heading: Private beta access
 - During the private beta, visitors enter an access password before they can see the site.
 - You only need to enter it once on each device for a while.
-(Do not add this group's date or move it until the page is live. "For a while" is deliberate: the cookie lasts 30 days, but the exact length is not a promise to users.)
+(This group was "Coming soon" until the password page shipped on 2026-10-23. "For a while" is deliberate: the cookie lasts 30 days, but the exact length is not a promise to users. The "Coming soon" label is no longer used by any group; keep the string, because the page can show it again for a future unreleased group.)
 
 **2026-10-22**
 - Heading: Dark mode and Japanese
 - Choose a System, Light or Dark theme with the theme button or in your settings.
 - The site is now also in Japanese, so it comes in 12 languages.
-- The site stays out of search engines while we are in pre-alpha.
+- The site stays out of search engines while we are in alpha.
 - The check-your-email page now tells you which address our emails come from.
 - When you delete your account, typing DELETE now also works with full-width letters.
 
@@ -1005,22 +1084,881 @@ A public page listing what changed on the site, newest first. One sentence per e
 
 (Rules for same-day releases: the code should show only the date. The "(first release)" and "(second release)" tags above are for the coordinator and are not part of the copy. Show the heading under the date, so same-day groups stay in the right order: newest first.)
 
-## 27. Desktop header theme panel
+## 27. Footer theme menu (replaces the desktop header theme panel)
 
-The desktop header theme button (section 24) opens a small panel with the same three choices as the Appearance section. No new wording is needed: every string below already exists in section 24, so the dictionaries only need the key reused.
+The desktop header theme button and its panel were removed on 2026-11-01. The theme is now chosen on the Appearance page (section 35) or from the footer. No new strings: everything below exists in section 24.
 
-**Control (button) accessible name:** Change theme
-**Control tooltip / description (current state):** Theme: {theme}  ({theme} = System / Light / Dark)
-**Panel heading (visible, short):** Theme
-(Reuses the radio group label from section 24. A heading is kept so sighted users see what the choices are for; the panel itself is labelled by it. No intro sentence.)
+**Footer theme menu (a dropdown, like the footer language menu)**
+- The button shows an icon (sun / moon / monitor, decorative), the current choice ("System", "Light" or "Dark") and a chevron.
+- Its accessible name: Theme: {theme}  ({theme} = System / Light / Dark, the same words as the options in section 24; e.g. "Theme: Light"). The visible text is the current choice, and the name contains it (WCAG 2.5.3). This string was removed with the header button and restored on 2026-11-01 for the footer menu; the earlier translations were restored as they were.
+- Menu heading: Theme
+- Choices: System / Light / Dark, each with its one-line description from section 24. The selected one is shown by a check mark (decorative) and announced by the radio role.
+(The old footer button that cycled through the three themes is gone.)
 
-**Choices (visible label, then one-line description):**
-- System: System follows your device setting.
-- Light: Light always uses the light theme.
-- Dark: Dark always uses the dark theme.
-(Each choice's accessible name is its visible label; the description is attached with aria-describedby, exactly as in section 24.)
+**Footer entries (look only, no copy change):** Terms, Sign up, What's new, Send feedback, the language menu and the theme menu are all plain buttons without underline, with 44px touch targets.
 
-**Selected state:** no text. The selected choice is shown by a check mark icon (decorative, aria-hidden) and announced by the radio role itself ("selected" / "checked" comes from the screen reader, so it is not translated by us).
-**Close:** Escape or clicking outside closes the panel; no visible Close button, so no string. (If a Close button is added on touch screens, use "Close".)
+## 28. Browse map (phase 1)
 
-**Reuse check:** section 24 strings can be reused as they are. Nothing in this section is new, except that the heading "Theme" is now also visible text (it was only a screen reader label before), so keep its dictionary entry shared with the radio group label.
+> Batch G (2026-11-02): the city picker, its fallback, "Items by area", the city count lines and the GeoNames credit are retired, and the map strings change. See section 37; the map control labels and the OpenFreeMap credit below stay.
+
+Source: docs/map-plan.md, approved for phase 1 by the user. This section covers the nine required statements in that plan's section 11, plus the picker and states around them. Short standalone strings; no emoji. Anything legal-sounding is marked **needs review**. The map shows cities only (circles with item counts), never an address or a pin per item.
+
+Update 2026-11-01: Browse merged into the home page, so the List / Map switch and the map are on the home page now.
+
+Status: copy only. Nothing here is live. Do not merge 28.2 into section 15 (the privacy page) until the map ships, because the privacy page must only describe what the site really does.
+
+### 28.1 Interface strings
+
+**List / Map switch**
+- Accessible name for the switch (tab list): Browse view
+- Tab 1: List
+- Tab 2: Map
+(The List tab stays the default view and is the text alternative for the map.)
+(Since 2026-11-01 the switch is always at the top of the home page, both with the item rows and with results. Each tab has a decorative Lucide icon (List, Map; aria-hidden). One exception: until supabase/22 is applied, there is no switch under Free or Ready to borrow. The choice is kept in the address (?view=map), but switching does not add a step to the browser history.)
+
+**Map**
+- Map region accessible name (aria-label): Map of cities with available items
+- Helper line under the map: The map shows cities, not addresses. Each circle counts the items shared in that city.
+- Pointer to the text version: Use the List tab for a text version.
+- Loading: Loading map...
+- Error (WebGL, script or tiles fail; keep the list visible below): The map could not load. Use the list instead.
+- Empty (no city has items yet): No items on the map yet.
+- Empty for one area (list view, after filtering by a city): No items in this area yet.
+(The two empty lines differ on purpose: the first is the whole map, the second is one city.)
+
+**"Items by area" list (real links, under the map, also shown when the map fails)**
+- Heading: Items by area
+- Link text for each city (plural: one / other):
+  - one: {area}: {count} item
+  - other: {area}: {count} items
+- {area} is the city name as stored; do not translate it. Each link goes to the item list filtered to that city.
+- Link accessible name: the visible text, no extra label.
+
+**Count line above the list when a city is chosen (read out when it changes)**
+- When all of the city's items are shown: the same "{area}: {count} item / items" line as above.
+- When the city has more items than the list shows (new 2026-11-01; plural follows {count}, the total; {shown} is how many are listed, newest first):
+  - one: {area}: the newest {shown} of {count} item
+  - other: {area}: the newest {shown} of {count} items
+
+**City picker (listing form; replaces the free-text "Pickup area" input)**
+- Label: City
+- Placeholder (closed): Choose your city
+- Search box placeholder (open): Search for a city
+- No results: No cities found. Try another spelling.
+- Option pattern, with a region (for example "Portland, Oregon, United States"): {city}, {region}, {country}
+- Option pattern, without a region (for example "Singapore, Singapore"; used only when the place has no region name in the data, so the empty part and its comma never show): {city}, {country}
+- Helper line under the picker: We only store the city you choose, never your street address.
+- Error when nothing is chosen: Please choose a city.
+
+**Fallback when no place is chosen or the town is missing**
+- Option at the bottom of the list: My city is not listed
+- Text field label after choosing it: Your city
+- Text field helper: It will show on your listing but not on the map.
+(Existing listings with free-text cities appear in the list only, not on the map, until the owner picks a city. No extra string is needed for that.)
+
+**Map control labels (passed to MapLibre as its `locale` option, so they follow the page language)**
+Checked against the installed maplibre-gl 6.13.0: the library takes a `locale` object with these ids, and sets the canvas aria-label from `Map.Title`. Only the controls we show need strings.
+- NavigationControl.ZoomIn: Zoom in
+- NavigationControl.ZoomOut: Zoom out
+- Map.Title (canvas accessible name): Map
+- AttributionControl.ToggleAttribution: Show map credits
+- AttributionControl.MapFeedback: not used (hide this link; it points to the library's own feedback page, not to ours)
+- NavigationControl.ResetBearing: not needed (rotation is turned off for a city map); if the compass button is shown, use: Reset north
+- Not needed unless enabled later: fullscreen, geolocate (not used: our own Near me button does this; changed 2026-11-03, the old reason "we do not ask for location" is no longer true), globe, terrain, scale, cooperative-gestures help text.
+(The zoom labels reuse the library's own English words, so the translation is the normal word for "zoom in" / "zoom out".)
+**Can "Map of cities with available items" be the canvas label?** Yes, but then the page would announce the same long name twice (the region container and the canvas inside it). Recommendation: keep "Map of cities with available items" on the region container and use the short "Map" for the canvas (Map.Title). "Map" is the same word as the Map tab, so it is one dictionary entry.
+
+**Attribution and credits**
+- On-map attribution control and credit line under the map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors
+  - Which wording was used, and why: OpenFreeMap's home page says attribution is required and its terms page says "none specified". The plan follows the stricter page. This line names all three (OpenFreeMap, OpenMapTiles, OpenStreetMap), with the © signs that the OpenMapTiles and OpenStreetMap licences ask for. MapLibre adds its own control from the style file; that control must stay visible and its text should match this line. [TO CONFIRM: the exact attribution string in the style JSON that 1号 uses; if it differs, the style JSON wins. NEEDS REVIEW.]
+- Footer or About credit for city data: City data from GeoNames, licensed under CC BY 4.0.
+  (Link the name GeoNames to geonames.org and "CC BY 4.0" to the licence page; the link targets are code, not copy.)
+
+### 28.2 Privacy page statements (to merge into section 15 when the map ships)
+
+All lines below are **needs review** (lawyer). They describe the plan, not shipped code. The first two are the exact lines proposed in the plan; the rest are drafted from the plan's section 2 and section 11.
+
+**In "What we collect", replace the Listings bullet's "pickup area" with:** the city you choose for pickup (picked from a public list of cities).
+(Current text in section 15: "Listings: titles, descriptions, categories, condition, pickup area, prices you set...". The profile "city or area" bullet is unchanged: it is a free-text profile field and does not feed the map.)
+
+**New subsection "Location and maps" (NEEDS REVIEW)**
+
+What we store about location
+- Each listing is linked to a city from a public list of cities. We do not store street addresses, GPS positions or your device location.
+- We never ask your browser for your location.
+- The only coordinates in our database are the centre points of cities in that list. Nothing about where a visitor is.
+- The map shows one circle per city with a count of items. It never shows a pin for a single item or a person.
+
+Maps
+- When you open the Map tab, your browser loads map tiles from OpenFreeMap. That service can see your IP address, your browser type, the page you came from, and which part of the map you are looking at. We do not send it your account or listing data. See its terms at openfreemap.org.
+- Map tiles load only when you open the Map tab, not when the page loads. [Checked by 1号 on 2026-11-01: on the home page's List view no map host is contacted when the page loads; map tiles are requested only after opening Map.]
+- OpenFreeMap uses a content delivery network (Cloudflare) to serve tiles, so your request may pass through it. [TO CONFIRM: Cloudflare's role and where requests are processed; retention of IP addresses by OpenFreeMap or Cloudflare is unknown to us. NEEDS REVIEW.]
+- If you do not open the Map tab, no map request is made. The List tab shows the same items as text.
+- Map service: the service is run by a third party without a service guarantee. If it is unavailable, the map will not load and you can use the list instead.
+
+Cookies and the map
+- [TO CONFIRM: whether the map host sets any cookie. We do not know of one. This must be checked with the network panel and recorded in "Analytics and cookies" before launch. NEEDS REVIEW.]
+
+Credits
+- City data comes from GeoNames and is licensed under CC BY 4.0. Map data comes from OpenStreetMap contributors and OpenMapTiles, served by OpenFreeMap.
+
+Questions about maps or your location data: [contact email]. [NEEDS REVIEW]
+
+**Changes to existing privacy lines when the map ships (NEEDS REVIEW)**
+- In "Sharing" (the paragraph that names Resend and the hosting providers), add OpenFreeMap as a recipient of visitors' IP addresses when the Map tab is open. Do not add it to the list of processors who receive account data: it receives none.
+- The line "This is not a cookie and is not sent to us" (local storage) is unchanged. If the map or the list view remembers the last tab in local storage, add it to that sentence; that is not in the plan, so no string is written here.
+- The terms (section 8) need no change for the map; do not add a map promise there.
+
+### 28.3 Note for 7号 (translator)
+
+Keep exactly as written (do not translate, transliterate or localise):
+- Service and data names: OpenFreeMap, OpenMapTiles, OpenStreetMap, GeoNames, Cloudflare, CC BY 4.0, openfreemap.org, geonames.org.
+- The © signs and the line "OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors" as a whole: it is a licence credit. Only the word "contributors" may be translated if the local legal convention requires it; if unsure, keep the whole line in English and add nothing. [NEEDS REVIEW]
+- Placeholders: {area}, {count}, {city}, {region}, {country}, and the literal [contact email]. City, region and country names inside {city}, {region}, {area} come from the data, so they are not in the dictionaries.
+
+Translate normally: the tab labels (List, Map), all other strings in 28.1, and the privacy statements in 28.2 (privacy lines also need lawyer review in each language). Plurals: "{area}: {count} item / items" needs the plural forms of each language, as in section 23.
+Marker counts will change when this section is mirrored: copy documents gain the [TO CONFIRM] and [NEEDS REVIEW] markers written above. Mirror them as they are; report the new counts to me.
+
+## 29. Strings found in the code and not yet in this file (review pending)
+
+Listed from the builder's key list (80 new keys; 73 were not in this file, 7 already were). They are copied exactly as in the code, so the dictionaries and this file agree. They have NOT been through copy review yet: the notes below are my first read, and anything I flag stays in the code until I say otherwise. Where a string repeats a rule from the SQL, the file is named. Legal wording is not invented here.
+
+### 29.1 Strings by area
+
+**Loans and requests (borrower side)**
+- You've already asked to borrow this item.
+- This person already asked for the item. Answer their request instead.
+- Someone is already in line for this item. Join the queue instead.
+- You're already in the queue for this item.
+- This item isn't available right now.
+- This isn't available yet. Please try again later.
+- Couldn't send your request. Please try again.
+- You have 10 open requests. Wait for some answers before asking for more.  (supabase/13: 10 open requests)
+- You've asked for this item too often. Please try again in a few days.  (supabase/13: 3 requests per item in 7 days)
+- Requested {date}
+- Offered
+- Offered {date}
+
+**Borrower cancels their own request (batch G; added 2026-11-03 after the G review, F27; reviewed, wording kept as in the code)**
+- **Status line while the item is handed off (no cancel button then):** You're borrowing this item. Return it as agreed with the lender.
+- **Button, while the request is pending or approved:** Cancel request
+- **Confirm dialog title:** Cancel your request?
+- **Dialog text, pending request:** The lender will see that you cancelled it.
+- **Dialog text, approved request:** The lender already approved it. Cancelling frees the item for the next person.
+- **Dialog buttons:** Go back (existing) / Cancel request
+- **Done (status):** Request cancelled.
+  (Used in components/request-form.tsx on the item page and in components/incoming-requests.tsx on the borrower's request list.)
+
+**Loans and requests (lender side; since 2026-10-31 the request card is on the loan's message thread, see section 30.5)**
+- {name} wants to borrow {item}.
+- Approve
+- Decline
+- Decline this request?
+- {name} will see that you said no.
+- Request declined.
+- Approved. You can now message {name} about the handoff.
+- Agree a return time above, and a handoff time and place in the messages below. Mark it as handed off once they have it.  (since 2026-10-31; the line before it, "Agree a handoff time and place in Messages...", was removed)
+- Mark as handed off
+- Mark as handed off?
+- Do this once {name} has the item. When it comes back, check it under Out on loan.
+- Marked as handed off.
+- Cancel loan
+- Cancel this loan?
+- {name} will see that the loan was cancelled, and your item is free again.
+- Loan cancelled.
+- This item is taken down or already out on loan. Relist it, or decline the request.
+- You can report damage from one hour after the handoff.  (supabase/13: damage_too_soon, 1 hour)
+
+**Queue**
+- {item} is offered to {name}, next in line.
+- If they don't answer, you can skip them and offer it to the next person.
+- Skip this offer?
+- {name} loses this turn, and the next person in line gets the offer.
+- Skipped. The next person in line gets the offer.
+- You can wait in up to 20 queues at a time.  (supabase/14: 20 live queue entries)
+- Couldn't update your queue. Please try again.
+
+**Your listings**
+- Listed
+- Taken down
+- Take down
+- Taken down: {title}.
+- Taken-down listings are only visible to you. You can relist them any time.
+- Relist
+- Relisted: {title}.
+- Delete this listing
+- Delete this listing?
+- This deletes {title} and its photos, and anyone waiting in its queue loses their place. This can't be undone. To pause it instead, take it down.
+- Deleted: {title}.
+- Couldn't delete the listing. Please try again.
+- This item has an open request or loan. Answer or finish it first, or take the listing down instead.
+- This item is out on loan. Finish the loan first.
+- View your listing
+- Couldn't publish your listing. Please try again.
+- Your listing is saved but not public yet.
+- Your listing is saved but not public yet: {count} photos didn't upload.
+- You can have up to 25 active listings. Take one down first.  (supabase/11: 25 active)
+- You've reached 60 listings. Delete one first.  (supabase/11: 60 in total)
+- You've added a lot of listings in the last hour. Please try again later.  (supabase/11: 10 per hour)
+
+**Photos**
+- Please add at least one photo.  (error under the Photos field; a listing now needs at least 1 photo)
+- Preparing photos…
+- Uploading photo {n} of {total}…
+- Publishing…
+- Each photo can be up to 25 MB. Please choose a smaller one.  (components/listing/photos.ts: input limit)
+- We couldn't read one of your photos. Please try a JPEG, PNG or WebP photo.
+- You've reached the limit for photos. Delete a listing you no longer need, then try again.  (supabase/12: 150 photos)
+
+**Messages and reports**
+- This conversation has reached its message limit.  (supabase/13: 300 per thread)
+- You've sent a lot of messages in the last hour. Please wait a bit and try again.  (supabase/13: 30 per hour)
+- Couldn't send your report. Please try again.
+- You've already reported this. Thanks, we'll take a look.  (supabase/13: one open report per person and target)
+- You've sent a lot of reports today. Please try again tomorrow.  (supabase/13: 10 per day)
+
+**Deleted accounts (shown when the other person has deleted their account)**
+- (deleted item)
+- {item} with Deleted account
+- Deleted account about {item}
+- A deleted account wants to borrow {item}.
+- {item} is offered to a deleted account, next in line.
+- {item}, borrowed by <b>Deleted account</b>. Check the item and tell us. This closes the loan.
+- Approved.  (confirmation when the other person's account is deleted: the no-name version of "Approved. You can now message {name} about the handoff.")
+- The request will be marked as declined.  (no-name version of "{name} will see that you said no.")
+- Do this once the item has been handed over. When it comes back, check it under Out on loan.  (no-name version of "Do this once {name} has the item...")
+- The loan will be cancelled, and your item is free again.  (no-name version of "{name} will see that the loan was cancelled...")
+- This turn is skipped, and the next person in line gets the offer.  (no-name version of "{name} loses this turn...")
+(The label "Deleted account" itself is already in sections 16 and 17.6. These eleven (six naming the deleted account, five no-name versions of lender lines in components/incoming-requests.tsx) use the same words in full sentences, so word order can be adjusted per language. "<b>...</b>" is formatting markup: keep it in the translation around the same words.)
+
+**Site-wide (alpha wording)**
+- {site} is a non-profit and still in alpha. Here is what we've changed so far.
+- {site} is in alpha, so your notes really help. Tell us what's broken, confusing, or missing.
+(The stage word in the code is now "alpha"; this file already says alpha in sections 1, 18, 19 and 20. Section 26's intro and one changelog line were updated to match; the older changelog line "carries a pre-alpha tag" describes the 2026-10-19 release and stays as history.)
+
+### 29.2 First read: points to settle (nothing changed in the code)
+- "Take down" / "Taken down" is the word used for hiding a listing. Keep it everywhere (do not mix with "hide" or "unlist"); the action "Relist" is its opposite.
+- "Offered" has no object. It labels a queue state. Check that it reads clearly next to "Offered {date}".
+- The limit messages say "a lot of" instead of giving numbers for rate limits (listings per hour, messages per hour, reports per day). That is fine: the numbers can change in SQL without a copy change. Where the code does show a number (10 open requests, 25 active listings, 60 listings, 20 queues, 25 MB), those numbers must match the SQL. If a limit changes in SQL, change the string too.
+- "Couldn't ... Please try again." is the shared error style and matches the rest of the site.
+- Spelling: decided on 2026-10-24 to use "handoff" everywhere (no hyphen); "handed off" stays for the status. The three lines that said "hand-off" (17.7 open-loan warnings, section 15 deletion sentence) were changed.
+
+### 29.3 Fair use limits (DRAFT, needs review; for the terms or an FAQ, not for content/legal)
+To keep the site fair and stop abuse, we limit how much one person can do in a short time, such as how many listings, requests, messages or reports they can send. These limits may change, and we may remove content or restrict an account that abuses the site.
+(Second, shorter option for an FAQ: To keep things fair, each person has limits on how many listings, requests, messages and reports they can make at once or in a short time. If you reach one, wait a while and try again.)
+[NEEDS REVIEW: legal wording, especially "we may remove content or restrict an account". The limits themselves are in supabase/11, 12, 13 and 14, none of which has been run yet. Do not put exact numbers in the terms; they can change.]
+
+## 30. Lending, return time, edit listing and request card (UI round of 2026-10-31)
+
+Written from the 64 new and 7 removed strings 1号 listed (g-keys.txt; 1号 then applied my rewordings, h-keys.txt, on 2026-10-31, and this section now shows the final code wording) and from reading the code (read only: app/[locale]/lending/, app/[locale]/item/[id]/edit/, components/incoming-requests.tsx, components/request-form.tsx, components/list-form.tsx, components/borrowing/shared.ts, components/listing/shared.ts, components/messages/thread-view.tsx). Every string below is copied from the code. Nothing here is waiting on a change any more. Money: nothing here takes or holds a payment, and no line promises that anyone will answer, hand over or return on time.
+
+### 30.1 Lending page (/lending, signed-in only)
+
+"List" is now "Lending". The page is the lender's tab: what is ready to hand over, what is out on loan, and the person's own listings.
+
+**Page title, browser tab title, header link, bottom-bar tab:** Lending
+**Subtitle:** What you have lent out, and your listings.
+**Button (opens the list form, 30.2):** List your gear
+**Heading, approved and waiting for the handoff:** Ready to hand over
+**Heading, handed over:** Out on loan
+**Short line when nothing is out (shown under "Out on loan" when there is something ready):** Nothing of yours is out right now.
+**Empty state (nothing ready and nothing out):** Nothing of yours is out on loan right now. To lend something, press List your gear.
+(Below these sections the page shows "your listings" from the existing My listings block; its strings are in section 29.1, "Your listings".)
+
+**Card for a loan that is ready to hand over**
+- Card title with a name: {item}, for {name}
+- Card title, borrower account deleted: {item}, for a deleted account
+- Return line: one of the three lines in 30.4 (Return time not agreed yet / Proposed return time: {date} (not agreed yet) / Agreed return time: {date})
+- Hint: Agree the return time and the handoff in Messages, then mark it as handed off there.
+- Button (goes to the loan's message thread, 30.5): Open the request
+("{item}, for {name}": {name} is a link to the borrower's profile. The date is shown with the time zone abbreviation, e.g. "Nov 7, 2026, 5:00 PM EST".)
+
+**Me page entry (phones) and profile link**
+- Title: Lending
+- Subline: Your listings, and what you have lent out
+
+### 30.2 List form page (/lending/new)
+
+The form and its page text are unchanged (section 4: title "List your gear", the intro, the reassurance line, the field helpers). Only the address changed from /list to /lending/new; /list redirects. On phones the back bar returns to Lending.
+
+### 30.3 Edit listing (/item/{id}/edit, owner only)
+
+The owner of a listing sees "Edit listing" on the item page instead of the request button. It opens the same form as 30.2, filled in.
+
+**Link on the item page and page title (h1, browser tab, back bar):** Edit listing
+**Button on each card in My listings (Lending page):** Edit
+**Photos block, list label for screen readers:** Photos on this listing
+**Remove button for one kept photo (icon only; screen reader label):** Remove photo {n}
+**Line under the kept photos (plural: one / other):**
+- one: {count} photo kept. New photos are added after it.
+- other: {count} photos kept. New photos are added after them.
+**When every kept photo was removed:** No photos kept. Add at least one below.
+**Visibility field label and radio group name:** Visibility
+(Options are the existing "Listed" and "Taken down", with the existing helper "Taken-down listings are only visible to you. You can relist them any time.")
+**When the item is out on loan (replaces the options):** This item is out on loan, so you can't take it down until the loan is finished. You can still change the other details.
+(Changed 2026-10-31: the earlier "...it stays on loan until the loan is finished" said the same thing twice and did not say what the person cannot do.)
+**After saving:** Changes saved.
+**Link after saving:** Back to your listings
+**Relist refused, the listing has no photos (shown on the listing's card in My listings, and returned by the Relist action):** This listing has no photos, so it can't be relisted. Edit it to add a photo first.
+(Replaces "This listing has no photos, so it can't be relisted. Delete it and list it again with photos.", which is no longer true because a listing can now be edited.)
+(The existing strings for saving stay: Save changes / Saving… / Couldn't save your changes. Please try again.)
+
+### 30.4 Return time (every loan has one; the people agree it)
+
+How it works (user decision 2026-10-31, replaces the first version of this section):
+- The borrower does not pick a time when asking. The lender proposes a return time when approving the request.
+- The borrower accepts it or suggests another. After that either person can propose a new time in the loan's message thread, and the other person accepts it or suggests another.
+- Once agreed, the agreed time stays in force until the other person accepts a new proposal. A new proposal never removes it; it is shown separately, and there is at most one pending proposal at a time (user decision F3, supabase/18-return-time-stands.sql; wording in 30.4f, in the code since 2026-11-01).
+- "Mark as handed off" works only once both people agreed a return time and that time is still ahead. A pending proposal does not block it. After the handoff, a longer loan is simply a new proposal.
+- The time is at most 30 days from now. It is shown in the viewer's own time zone.
+- The item page shows everyone, with no names, when the item is expected back (30.4d).
+- It is an arrangement between the two people: the site does not enforce it, send reminders about it or charge anything for being late (supabase/16-loan-return-date.sql: "Display only: there is NO overdue enforcement, reminder or penalty"). [NEEDS REVIEW: (1) confirm with the lawyer that the terms (section 8) do not need a sentence saying the return time is an arrangement between the people. (2) The item page shows the expected return time to anyone, also visitors who are not signed in (supabase/16: item_return_time is granted to anon). Section 15, "What other users can see", now says so (added 2026-10-31 by the user's decision, as a draft pending lawyer review); the terms (section 8) are unchanged.]
+
+**30.4a Approve dialog (lender)**
+- Title: Approve this request?
+- Body: Propose a return time. The borrower can accept it or suggest another one in the messages.
+- Field label: Return by
+- Date button, nothing chosen: Choose a date  (no separate screen reader label; the visible text is the name)
+- Date button, screen reader label, date chosen: Return date: {date}  ({date} is written the same way as the visible date on the button)
+- Calendar, previous / next buttons: Previous month / Next month
+- Hour list, placeholder and screen reader label: Hour
+- Minutes list, placeholder: Min
+- Minutes list, screen reader label: Minutes
+- Hint under the field: Up to 30 days from now. Times are in your time zone ({zone}).
+- Hint before the page has loaded in the browser: Up to 30 days from now.
+- Buttons: Approve / Go back
+- After approving: Approved. You can now message {name} about the handoff.  (no-name version: Approved.)
+(Time zone rule: {zone} and the zone shown after each date are always the short abbreviation, e.g. EST. If the page language only has an offset for that zone (e.g. GMT-5, GMT+1), the common English abbreviation is used when one exists, else the offset. Source: timeZoneLabel in components/request-form.tsx.)
+
+**30.4b Return time block on the request card (both people, on the loan's message thread)**
+The block's first line says where the time stands:
+- Nothing proposed: Return time not agreed yet
+- Proposed by the viewer: Proposed by you: {date}
+- Proposed by the other person: Proposed by {name}: {date}  (the name is not a link here)
+- Proposed by a person whose account is deleted: Proposed by a deleted account: {date}
+- Both agreed: Agreed return time: {date}
+A note under it, depending on the state:
+- Nothing proposed: Propose a return time. The other person can accept it or suggest another one.
+- Proposed by the viewer, waiting: Waiting for {name}.  (shown only when the other account still exists)
+- Proposed by the other person: Waiting for your answer
+- Proposed time has passed: This proposed time has passed. Suggest another time.
+- Agreed, time has passed, borrower sees: The agreed return time has passed. Agree a new one before the handoff.  (the lender sees the same sentence as an error next to "Mark as handed off", 30.4c)
+- Agreed, time has passed, loan handed over: The return time has passed.
+Buttons:
+- Accept this time  (only the person who did not propose)
+- Propose a return time  (nothing proposed yet)
+- Change your proposal  (the viewer proposed it and it is not agreed yet)
+- Suggest another time  (all other cases)
+Proposal field:
+- Field label: New return time
+- Note, when an agreed time exists: The agreed time stays until the other person accepts the new one.
+- Buttons: Send proposal / Go back
+- Confirmations: Proposal sent. / Return time agreed.
+
+**30.4c Mark as handed off (lender)**
+- The dialog shows: Agreed return time: {date}
+- If not agreed yet, the error is: You can mark it as handed off once you both agree a return time.
+- If the agreed time has passed: The agreed return time has passed. Agree a new one before the handoff.
+
+**30.4d One-line forms in lists and on the item page**
+Same three lines as in 30.4b, used in the Messages list, the Ready to hand over card, Out on loan and the item page:
+- Return time not agreed yet
+- Proposed return time: {date} (not agreed yet)
+- Agreed return time: {date}
+On the item page, shown to everyone and with no names (the countdown is worked out in the visitor's browser and is formatted by the code in the page language, e.g. "in 3 days", "in 5 hours"; do not translate it separately):
+- Agreed and still ahead: Expected back {date} ({countdown})
+- Same, before the browser clock is known: Expected back {date}
+- Agreed, time has passed: The return time has passed.
+- Proposed only: Proposed return time: {date} (not agreed yet)
+- Nothing proposed: Return time not agreed yet
+
+**30.4e Errors (under the field or in the card)**
+- Nothing chosen: Please choose a return date and time.
+- In the past: Please choose a return time later than now.
+- More than 30 days away: The return time can be at most 30 days from now.
+- Loan already over: The return time can't be changed once the loan has ended.
+- Someone else's loan: Only the lender and the borrower can change the return time.
+- You proposed it yourself, so you cannot accept it: You proposed this time. The other person needs to accept it.
+- The other person changed it while you were looking: The return time was changed in the meantime. Check the new one.
+- A borrower sets a time when asking (not possible in the screens; a safety message): The lender proposes the return time when approving the request.
+
+**30.4f Agreed time stands (F3, in the code since 2026-11-01)**
+
+Contract: supabase/18-return-time-stands.sql (3号). The card shows up to two lines: the agreed time (if any), and under it the pending proposal (if any). Before the first agreement there is only the proposal. Lines not listed here are unchanged.
+
+Card states (first line / second line / note / buttons):
+- Agreed, nothing pending: Agreed return time: {date} / (none) / (none) / Suggest another time
+- Agreed, the viewer's proposal pending: Agreed return time: {date} / New time proposed by you: {date} / Waiting for {name}. / Change your proposal
+- Agreed, the other person's proposal pending: Agreed return time: {date} / New time proposed by {name}: {date} / Waiting for your answer / Accept the new time, Suggest another time
+- Agreed, proposal pending from a deleted account: Agreed return time: {date} / New time proposed by a deleted account: {date} / Waiting for your answer / Accept the new time, Suggest another time
+- Not agreed, the viewer's proposal: Proposed by you: {date} / (none) / Waiting for {name}. / Change your proposal
+- Not agreed, the other person's proposal: Proposed by {name}: {date} / (none) / Waiting for your answer / Accept this time, Suggest another time
+- Not agreed, proposal from a deleted account: Proposed by a deleted account: {date} / (none) / Waiting for your answer / Accept this time, Suggest another time
+- Nothing agreed and nothing proposed (only older loans): Return time not agreed yet / Propose a return time. The other person can accept it or suggest another one. / Propose a return time
+("Waiting for {name}." is left out when the other account is deleted, as before. A pending time that has passed shows the existing note "This proposed time has passed. Suggest another time." and no Accept button; the agreed time above it still stands.)
+
+New strings:
+- New time proposed by you: {date}
+- New time proposed by {name}: {date}  (the name is not a link, as in "Proposed by {name}: {date}")
+- New time proposed by a deleted account: {date}
+- Accept the new time  (button when an agreed time exists; "Accept this time" stays for the first agreement)
+
+Changed strings (old -> new; the old ones are gone from the code and the dictionaries):
+- Under the proposal field when an agreed time exists: "This replaces the agreed time until the other person accepts the new one." -> "The agreed time stays until the other person accepts the new one."
+- Agreed time passed before the handoff (borrower note, and the lender's error next to "Mark as handed off", 30.4c): "The agreed return time has passed. Propose a new one before the handoff." -> "The agreed return time has passed. Agree a new one before the handoff."  (a proposal alone no longer unlocks the handoff; it must be accepted)
+
+Unchanged and still correct: the handoff dialog line "Agreed return time: {date}" and its error "You can mark it as handed off once you both agree a return time."; the list lines in 30.4d (lists show the agreed time when there is one, otherwise the proposal; the Messages list adds "Waiting for your answer" when the other person's proposal is pending); the item page (agreed time, or before agreement the proposal, never a newer pending proposal); "The return time has passed." after the handoff; the approve dialog; the errors in 30.4e.
+
+### 30.5 Request card on the loan's message thread
+
+The lender's request card moved from the profile page to the loan's message thread, above the messages (/messages/{loanId}). Waiting requests also show in the Messages list (30.6). Messaging opens only after the lender approves.
+
+**Card title, lender view**
+- Waiting or approved: {name} wants to borrow {item}.  (existing)
+- Handed over: {name} has {item}.
+- Anything else (declined, cancelled, returned): {name} asked to borrow {item}.
+**Card title, borrower view**
+- Handed over: You're borrowing {item} from {name}.
+- Anything else: You asked to borrow {item} from {name}.
+**The same lines when the other person has deleted their account**
+- A deleted account wants to borrow {item}.  (existing, section 29.1)
+- A deleted account has {item}.
+- A deleted account asked to borrow {item}.
+- You're borrowing {item} from a deleted account.
+- You asked to borrow {item} from a deleted account.
+(In the lines with {name}, the name is a link to the person's profile.)
+
+**Hint on the card**
+- Lender, approved: Agree a return time above, and a handoff time and place in the messages below. Mark it as handed off once they have it.
+- Lender, handed over: When it comes back, check it under <link>Out on loan</link> in Lending.
+  ("<link>...</link>" is a link to the Lending page: keep the markup around the words "Out on loan".)
+- Borrower, approved: Agree a return time above, and a handoff time and place in the messages below.
+**On the item page, the borrower's own request box, after the lender approved:** The lender approved your request and proposed a return time. In Messages, accept it or suggest another, and agree a handoff time and place.
+**Once the return time is agreed and still ahead (from 1号's browser test on 2026-10-31, in the code since 2026-11-01; the hints above stay for when no time is agreed yet, or the agreed time has passed):**
+- Lender, approved: Agree a handoff time and place in the messages below. Mark it as handed off once they have it.
+- Borrower, approved: Agree a handoff time and place in the messages below.
+- Item page, the borrower's own request box: Your request is approved and the return time is agreed. In Messages, agree a handoff time and place.
+(No existing string fits: the old "Agree a handoff time and place in Messages..." was removed and is in no dictionary.)
+**Note under the thread while the request waits, lender view:** Messaging opens once you approve the request.
+**Note under the thread while the request waits, borrower view:** Messaging opens once the lender approves the request.
+**Section heading for queue offers on your items:** Queue offers on your items
+**Empty state for queue offers:** No offers waiting right now.
+(Removed on 2026-10-31: "Requests for your items" and "No requests right now.", because requests no longer have their own list. The existing queue strings stay: Offered / Offered {date} / {item} is offered to {name}, next in line. / Skip.)
+
+### 30.6 Messages list and Profile
+
+**Messages list: empty state:** No conversations yet. Requests you send or get show up here.
+**Messages list: status under a conversation whose request is not answered yet**
+- You are the lender: Waiting for your answer
+- You are the borrower: Waiting for the lender's answer
+**Messages list: open loan:** the return time line from 30.4d; when the other person proposed a time, a second line says: Waiting for your answer
+**Profile: link block to Messages (shows only when something is waiting; plural: one / other)**
+- one: {count} request waiting for your answer
+- other: {count} requests waiting for your answer
+- one: {count} queue offer not answered yet
+- other: {count} queue offers not answered yet
+(The profile page no longer lists requests; the two lines are one link to Messages.)
+
+### 30.7 Wording proposals
+
+First pass (applied by 1号 on 2026-10-31, all in the code): the return-time-missing error, the out-on-loan lock text, "The return time can't be changed once the loan has ended.", the date button labels (WCAG 2.5.3), the Lending button "List your gear", and the time zone shown as an abbreviation.
+
+Second pass (return-time redesign, 2026-10-31): the 31 new strings were reviewed and all are fine as written (plain, no emoji, no promise of delivery, payment or on-time return, "handoff" spelled as one word, no names on the public item page). 1号 applied the three rewordings on 2026-10-31 (final wording is in 30.5):
+1. Borrower's approved box on the item page -> "The lender approved your request and proposed a return time. In Messages, accept it or suggest another, and agree a handoff time and place."
+2. Lender's approved hint on the card -> "Agree a return time above, and a handoff time and place in the messages below. Mark it as handed off once they have it."
+3. Borrower's approved hint on the card -> "Agree a return time above, and a handoff time and place in the messages below."
+
+### 30.8 Note for 7号 (translator)
+
+Translate normally: everything above. Everything is final. Earlier wordings that are gone and must not be translated: "List an item", "Choose a return date", "Please choose the date and time you'll return it by.", "Return by {date}", "No return time set yet.", "Set return time", "Change return time", "Save return time", "Return time changed.", "Only the lender can change the return time.", "This return time has passed. Set a new one.", and "Agree the handoff in Messages, then mark it as handed off there.".
+- Plurals (one / other forms): "{count} photo(s) kept ..." (30.3), "{count} request(s) waiting for your answer", "{count} queue offer(s) not answered yet" (30.6). Use the plural forms of each language, as in section 23.
+- "<link>Out on loan</link>" (30.5): keep the tags around the words that name the "Out on loan" heading. In every language the words inside the tags must match the translation of the heading "Out on loan" and of the page name "Lending".
+- "Min" (30.4) is a short form of "Minutes" and must stay short; "Hour" is the label of a list of hours.
+- "{item}, for {name}" and "A deleted account has {item}." are sentence fragments built from three parts; word order may change per language.
+- "Ready to hand over" is a heading about the action (hand over), not the noun "handoff". Keep "handoff" for the noun everywhere else.
+- Dates in the return time lines ("Agreed return time: {date}" and the others) are formatted by the code; do not translate the date. "({countdown})" in "Expected back {date} ({countdown})" is a relative time (e.g. "in 3 days") made by the code in the page language: keep the parentheses and the placeholder.
+- "Return by" is still used, but only as the field label in the Approve dialog.
+- "Waiting for your answer" is used in two places (a request waiting for the lender, and a proposed time waiting for you): one translation for both is fine.
+
+## 31. Home page: search, quick filters and item rows (navigation change of 2026-10-31)
+
+User decision 2026-10-31: the home page (phones and desktop) is laid out like a shopping app's home in our own style. From top to bottom: a search field, a row of chips, rows of items, then the existing sections. Strings marked "existing" are already in the code and dictionaries; reuse them as they are. Final wording from 1号, 2026-11-01. Update 2026-11-01: Browse merged into the home page; search and chip results replace the item rows in place, and /browse redirects to /. New keys in this section and section 32: "Quick filters", "Just listed", "{count} free item(s)", "{count} item(s) ready to borrow", and the Language page description.
+
+### 31.1 Top bar (phones)
+
+**Queue button (round, icon only, top right of the home top bar)**
+- Screen reader label: My queue  (existing: header link and queue page title)
+- Icon: Lucide ListOrdered, as in the desktop header link, decorative (aria-hidden). No count badge.
+
+### 31.2 Search field
+
+Full width, at the top of the page. The results show in place on the home page.
+- Label (screen readers): Search gear  (existing)
+- Placeholder: Search tents, cameras, games…  (existing)
+- Submit button (icon only; screen reader label): Search  (existing)
+(A real search field that submits to /?q=..., as built by 1号. A new search keeps the current category and drops the city and Free / Ready to borrow. It always opens the List view, because the map is not filtered by search words (a search on the Map would look as if nothing happened). The same on phones and desktop. Same strings as the desktop header search. The hero no longer has its own search field.)
+
+### 31.3 Chips (one row, scrolls sideways)
+
+In order: **All**, **Free**, **Ready to borrow**, then the 8 categories (Hand tools, Cameras, Camping, Games, Instruments, Sports, Kitchen, Party & events, all existing). Each chip shows the results for that filter in place.
+- All  (existing; on phones too since 2026-11-01, as on desktop. Selected when no filter is on. With search words, it keeps them and removes the category.)
+In the city view (a city picked on the map), no chip is marked as selected, because tapping any chip leaves that city. The city counts as a filter, so All is not selected there either.
+- Free  (existing: the price label "Free" on item cards and in the list form; same meaning, items you can borrow without a fee)
+- Ready to borrow  (existing: the item status label; chosen 2026-10-31 instead of a new "Available now", so it matches the "Ready to borrow now" row and needs no new translation)
+- Group name for screen readers (nav): Quick filters  (new)
+Addresses: Free opens /?free=1, Ready to borrow opens /?ready=1, a category opens /?category={slug}.
+**Count line above the results (read out when it changes), only with ?free=1 or ?ready=1 and no search words or category (plural: one / other):**
+- one: {count} free item
+- other: {count} free items
+- one: {count} item ready to borrow
+- other: {count} items ready to borrow
+(new; with a category or search words the existing count lines apply, e.g. "{count} items in {category}")
+
+### 31.4 Item rows
+
+Each row has a title, cards that scroll sideways and, except Just listed, a "See all" link (existing). A row with no items is not shown, so no empty-row line is needed.
+- Ready to borrow now  (existing; See all opens /?ready=1)
+- Just listed  (new: the newest listings; no See all link, removed 2026-11-01 by user decision)
+- One row per category that has items, titled with the category name  (existing; See all opens /?category={slug})
+- Near you  (new 2026-11-03, the first row when shown: up to 12 of the newest 120 listings whose public area is within 50 km of you, nearest first, with a distance badge. Shown only when location is allowed and at least one listing is that close, even if it repeats a row below (an exception to the no-repeat rule, owner decision D3). No See all link. Worked out in the browser; see section 15, "Your device location".)
+**Empty catalogue (no items at all, rows replaced by one box):** Nothing here yet. Be the first to <link>list something</link>.  (existing, section 7)
+
+### 31.5 The rest of the page
+
+Below the rows, unchanged: the hero (section 2), the counts (items listed / members / platform fees), How it works (section 3) and the non-profit section (section 5). The hero loses its own search field (decided 2026-10-31): the top search field is the only one. No string changes.
+
+## 32. Language page (second level)
+
+Opened from the "Language" row on the Me page (section 18.3); signed out, from the footer or directly at /{locale}/language, which is public. The desktop header no longer has a language switcher; the footer keeps its switcher as it is (section 22).
+
+**Page title (h1, browser tab, back bar):** Language  (existing)
+**One-line description under the title:** Choose the language for the site. Your choice is saved on this device.  (new; confirmed by 1号: the choice is kept only in the pa_locale cookie, not in the account, matching section 15: "A language cookie remembers the language you chose. It lasts 1 year.")
+**The list:** each language in its own name ("English", "Français", "日本語"…), from the code, not translated.
+**Current language:** shown by the selected state plus a check icon (decorative), with no extra word or sentence (decided 2026-10-31: no "Current" label). Screen readers get it from the radio's checked state, or from aria-current on a link list.
+**Group name for screen readers (radio group):** Language  (existing)
+(No change to the legal-page notice: translated terms and privacy pages keep their unofficial translation notice, section 21.)
+
+
+## 33. Live updates and read tracking (realtime batch, after the alpha release)
+
+Source: docs/realtime-plan.md (4号), sections b5, c5 and c7. Nothing here is in the code yet. [PENDING: the whole section waits for the realtime batch and 1号's final keys.]
+
+### 33.1 New strings (PENDING)
+
+- **Unread badge and the tab or link it sits on, screen reader name (plural: one / other):**
+  - one: {count} unread message
+  - other: {count} unread messages
+  (The visible badge is hidden from screen readers; this string is the name. No badge when there are 0 unread.)
+- **Visible badge above 9:** {count}+  (shown as "9+"; kept as a string because some languages put the plus sign elsewhere)
+- **Screen reader announcement in a conversation when a message arrives:** New message from {name}
+- **Screen reader announcement when the loan card changes because of the other person:** This loan was updated.
+(No visible "connection lost" message: the page catches up by itself. Copy check: nothing here says the other person has read anything; there are no read receipts.)
+
+### 33.2 Privacy page sentence (DRAFT, staged here; not yet in docs/legal-drafts or content/legal)
+
+To go into docs/legal-drafts/en/privacy.md, section "What we collect", as a new bullet right after "Borrowing records" (line 19 today), when the realtime batch ships:
+
+- **Read times and live updates (DRAFT, needs review):** for each conversation, we store when you last opened it, only to count your unread messages. Only you can see this, the other person is not told when you read their messages, and it is deleted with your account. Live updates on the page go through Supabase, our database provider: each update notice contains only internal IDs and a status, never message text or names, and is deleted after about 4 days. [NEEDS REVIEW: based on docs/realtime-plan.md b5 and c7; supabase/18-realtime.sql is not written or run yet. Check the 4-day figure against Supabase's documentation before publishing.]
+
+(Why it is staged here and not in the draft file: bun run i18n:check fails when content/legal/en/privacy.md differs from docs/legal-drafts/en/privacy.md, so a draft-only change would break the check for everyone until it is copied. When the batch ships: paste the bullet into the draft, translate it into the 11 copy docs and drafts, then 1号 or I copy all 12 to content/legal and check with cmp.)
+
+## 34. Findings round strings (2026-11-01)
+
+Written by 1号 during the findings round and reviewed here. Plain, no emoji, no promise of payment or on-time return.
+
+- **Request form, the owner changed the damage price while the borrower had the page open (supabase/17):** The damage price for this item just changed. Please check it again before you send your request.  (kept as written)
+- **Skipping a queue offer that is no longer waiting (answered, skipped or expired, e.g. in another tab):** This offer isn't waiting any more. It was already answered, skipped or ran out of time.  (changed 2026-11-01 from "This offer isn't waiting any more. It was answered or skipped already.", because the offer can also have run out of time; in the code and the dictionaries)
+- **List form, the database refused a photo path (invalid_photo_path, supabase/11):** Couldn't save your photos. Please choose them again.  (kept; shared "Couldn't ... Please ..." error style)
+
+**Delete account failed after the first step had already run (2026-11-01).** Which notice shows depends on the path (components/settings/actions.ts). If nothing had changed yet, the plain "Couldn't delete your account. Please try again." shows.
+
+Main path (once supabase/20 is applied; the first step, prepare_account_deletion, closes any open requests and loans, ends queue offers on the person's items and takes the listings down; none of that can be undone):
+- Photos were removed too: Your account wasn't deleted. Any open requests and loans were closed, and your listings are taken down without their photos. It's safe to try again. To relist a listing, add photos to it first.
+- No photos removed, the person had listings: Your account wasn't deleted. Any open requests and loans were closed, and your listings are taken down. It's safe to try again.
+- No photos removed, no listings: Your account wasn't deleted. Any open requests and loans were closed. It's safe to try again.
+(Written from 4号's review: a person who gives up at this point must still learn that their requests and loans were closed. "Queue offers" is left out on purpose: the person's own places in other people's queues are not touched, so naming offers could mislead them about their own queue. "yet" was dropped, because the person may not try again.)
+
+Older path (before supabase/20 is applied; it closes no requests or loans, it only takes available listings down; these two notices will be deleted once 20 is in production):
+- Photos were removed too: Your account wasn't deleted yet. Your listings are taken down and their photos were removed. It's safe to try again. To relist a listing, add photos to it first.
+- Listings taken down, no photos removed: Your account wasn't deleted yet. Your listings are taken down for now, so it's safe to try again.
+(The first replaces "Your account wasn't deleted, but photos were already removed from your listings.", which is gone from the code and the dictionaries.)
+
+## 35. Appearance page (second level)
+
+A public page at /{locale}/appearance, also reachable signed out, laid out like the Language page (section 32). The choice applies at once. Opened from the "Appearance" row in Settings (section 24) when signed in; signed out, at its address (the footer theme menu changes the theme directly, without opening the page). The back bar goes to Settings when signed in, and to Home otherwise. No new strings.
+
+**Page title (h1, browser tab, back bar):** Appearance  (existing)
+**One-line description under the title:** Choose how the site looks on this device.  (existing)
+**The choices:** System / Light / Dark as radio rows, each with its one-line description (section 24).
+**Group name for screen readers (radio group):** Theme  (existing)
+
+## 36. Page header buttons docked in the phone top bar (BodyHeader, 2026-11-01)
+
+On phones, a button in a page's header area (BodyHeader) docks at the end of the top bar once you scroll past it. From 360px wide, a docked button shows its icon and a short label (the `short` prop of BodyHeaderButton); below 360px it shows the icon only. Its accessible name stays the full label. The short label must appear word for word inside the full label, so the visible text is part of the accessible name (WCAG 2.5.3); translations follow the same rule.
+
+- **Lending page, "List your gear" (Plus icon), short label:** List
+  (Key "body header short::List", kept apart from the browse view tab "List", which is a noun.)
+- **Me page, "See your public profile" (UserRound icon), short label:** Public profile
+  (Key "body header short::Public profile".)
+- **Settings link on the Me page and Report on a public profile:** they dock too, but keep their full text, so they have no short label.
+- **Docked title, tapped to scroll back to the top (accessible name of the title button, read aloud, never shown):** {title}, back to top
+  (Key "docked title::{title}, back to top". {title} is the page title, which can be a person's or an item's name; the code isolates it with bdi. Example: "Lending, back to top". Translations may move {title}. The visible text is the title itself, so it is part of the name (WCAG 2.5.3).)
+
+## 37. Meeting address, approximate areas and the map (batch G, 2026-11-02)
+
+Source: the location redesign v2 (design file of 2026-11-02, with the owner's decisions of the same day: Geoapify as the address service (switched to LocationIQ later the same day), worldwide, a preview pin that can't be dragged, the borrower sees the exact address only while the loan is approved or handed off, and "Search this area" plus a Newest / Nearest sort). Nothing here is live until batch G ships. Every string is new unless marked "existing". Voice: game-style, friendly, direct; no emoji. Distances and numbers are formatted by the code in the page language ({count}, {distance}); {area}, {address}, {label}, {name} and {lender} come from data and are never translated.
+
+### 37.1 Listing form: meeting place (map picker)
+
+Rewritten 2026-11-02 for the map picker (user decision): a fixed pin in the middle of a map; the lender moves the map, then taps "Use this spot", which fills in an address the lender can edit. A search box above the map moves it there; "Use my current location" only centres the map. On phones this is step 8 of the step-by-step form (section 38: "Where will you hand it over?"); from md up it sits in the one-page form. Replaces the city picker and its fallback (section 28.1) and the "Pickup area" helper (section 4).
+
+**Field and helper (existing)**
+- **Field name (overview, "Edit {section}", the one-page form):** Meeting address
+- **Helper under the step title or field name:** Where you'll hand it over: a library, a park entrance or your door. Others only see the rough area until you approve a request.
+
+**Map and pin**
+- **Instruction above the map:** Move the map until the pin is on your meeting place, then tap Use this spot.
+- **Map region label (screen readers):** Map for choosing the meeting place
+- **Button under the map:** Use this spot
+- **After the map was moved again since the last confirm:** You moved the map. Tap Use this spot to use the new spot.
+- **Next or Publish tapped with no confirmed spot:** Choose the meeting place on the map, then tap Use this spot.
+- **Read out after confirming (polite live region):** Meeting place set: {address}
+- **Use this spot tapped while zoomed out (below zoom 14):** Zoom in closer until you can see the streets, then tap Use this spot.
+- **While the address for the spot is looked up (status, existing):** Looking up the address…
+- **No address found for the spot (the address box stays empty and editable):** We couldn't find an address for this spot. Type one in the box below.
+- **Caption under the shaded public area (also on the overview):** Others see the shaded area, not the pin.
+- **Shown instead of the map if it fails to load:** The map could not load. Search for the address, then tap Use this spot.
+
+**Search box (above the map; it moves the map, it doesn't set the spot)**
+Changed 2026-11-03 (owner decision): the browser asks OpenStreetMap's Nominatim, with LocationIQ through our server as the automatic backup. Nominatim's usage policy forbids search-as-you-type, so a search runs only on Enter or the Search button, with no suggestions while typing.
+- **Visible label above the box (also its accessible name):** Find a place
+- **Placeholder:** Type an address or place
+  (Replaces "Start typing an address", which suggested results while typing.)
+- **Button next to the box (existing):** Search
+- **Helper under the box:** Results show after you press Search.
+- **Results list after a search (screen readers):** Search results
+  (Replaces "Address suggestions".)
+- **Status read out when results arrive (polite, plural; 4号 R3, 2026-11-03):** {count} places found
+  (one: "1 place found"; other: "{count} places found". With no results the existing no-results line is used instead.)
+- **Read out after a search moves the map (screen readers only):** Map moved to {label}
+- **Errors (existing):** We couldn't find that address. Check the spelling, or try a nearby street or place. / Address search isn't working right now. Please try again in a moment. / That's a lot of lookups. Please wait a minute and try again.
+- **No place name for the spot, neither the area nor the wider area (open water, remote areas; R3 L1, 2026-11-03; replaces "Address search isn't working right now" in that case):** We couldn't find a place name for this spot. Move the map so the pin is nearer a street or town, then try again.
+- No separate "busy, using a backup" state: the switch to LocationIQ is silent (6号 confirmed 2026-11-03).
+
+**Address box (filled by "Use this spot", editable)**
+- **Label:** Address the borrower gets
+- **Helper:** You can add details, like the door or a landmark. Only the borrower you approve sees it.
+- **Hint after Use this spot fills in a street (the lookup is street-level, about 110 m):** Add the house number or door if it helps.
+- **Error, empty on save (existing; the server also refuses a missing spot):** Please add a meeting address.
+- **Hint when the typed address may not match the pin (6号 confirms if used):** Make sure this address matches the pin.
+
+**Wider area (existing)**
+- **Checkbox:** Show a wider area instead (about 5 km)
+- **Shown when the wider area was switched on automatically (no neighbourhood or town name found):** We couldn't find a neighbourhood name here, so others see a wider area (about 5 km).
+- **Edit form, the spot moved while the box is still ticked (it is not unticked automatically, so the public area never gets more precise without the lender choosing it; 2026-11-03):** The wider area (about 5 km) is still on. Untick it if you want a smaller one.
+- **Static line under the checkbox:** Others can see the areas of all your listings on your profile.
+
+**Use my current location** (outline button with the LocateFixed icon; it only centres the map)
+- **Button (existing):** Use my current location
+- **While locating (status, existing):** Finding your location…
+- **Position rough (over 300 m), the map still centres on the area:** Your location is rough here, so the map shows the area around you. Move it to the exact spot.
+- **Permission refused (existing):** Location is off for this site. Type the address instead, or turn location on (see below).
+- **Position unavailable (existing):** Your device couldn't find your location. Type the address instead.
+- **Timed out (existing):** Finding your location took too long. Try again, or type the address.
+  ("Type the address" in these three still fits: the search box is where you type.)
+- **Retry button (existing):** Try again
+
+**How to turn location back on** (shown with the "Permission refused" lines, here and on the map; one line per platform)
+- **iPhone and iPad (Safari; changed 2026-11-03, adds the per-site setting, since Safari asks again on most visits unless the site is set to Allow):** On iPhone or iPad: open Settings, then Apps, then Safari, then Location, and choose Ask or Allow. Also make sure Location Services (in Privacy & Security) is on for Safari Websites. Then reload this page and try again.
+  (Replaces "On iPhone or iPad: open Settings, then Privacy & Security, then Location Services, and make sure it's on for Safari Websites. Then reload this page and try again." 6号 updates the three call sites: area-map.tsx, sortable-grid.tsx and listing/address-field.tsx.)
+- **Chrome (Android and computers):** In Chrome: tap the icon next to the web address, open Permissions (or Site settings), and allow Location. Then try again.
+(TO CONFIRM on real devices before launch: the menu names on current iOS and Chrome; 6号 checks them in the browser test.)
+
+**Address service credit** (plain text near the search box and map; no logo; changed 2026-11-03)
+- Data © <osm>OpenStreetMap</osm> contributors, ODbL 1.0. Search by <liq>LocationIQ.com</liq>
+  (The same string as the place-data credit in 37.3, so there is one credit everywhere. "OpenStreetMap" links to openstreetmap.org/copyright: OSMF's Attribution Guidelines require apps that use a geocoder built on OpenStreetMap data to credit OpenStreetMap. LocationIQ stays as the backup, and its free plan asks for "a prominent link back to us on your website or app" without an exception for backup use, so the link stays. A separate Nominatim credit is not required. Retires "Search by <link>LocationIQ.com</link>".)
+
+**Page intro on /lending/new** (app/[locale]/lending/new/page.tsx:25, changed; replaces "...the condition it's in, and your area."): Got gear you're happy to lend? Add it here. It takes a couple of minutes: a title, a few photos, the condition it's in, and a meeting place.
+
+### 37.2 My listings and the edit form
+
+- **Badge on a listing with no meeting place yet:** Add a meeting place
+- The edit form asks for a meeting address on the next save, with the same field and errors as 37.1 ("Please add a meeting address.").
+
+### 37.3 Item cards and the item page
+
+- **Item card:** the area name next to the MapPin icon, with no prefix ({area} only). It replaces "Pickup: {city}".
+- **Item card and item page, listing without a meeting place:** Meeting area not set yet
+- **Item page, area block:**
+  - Meeting area: {area}
+  - Within about 1.5 km  (fine area)  /  Within about 7 km  (wider area)
+  - The lender shares the exact address after approving your request.
+
+- **Data credit under the Meeting area block** (plain text, no logo; "OpenStreetMap" links to openstreetmap.org/copyright, "LocationIQ.com" to https://locationiq.com/?ref=link-back): Data © <osm>OpenStreetMap</osm> contributors, ODbL 1.0. Search by <liq>LocationIQ.com</liq>
+  ("OpenStreetMap" links to openstreetmap.org/copyright, "LocationIQ.com" to https://locationiq.com/?ref=link-back. The first sentence is the credit on https://locationiq.com/attribution, checked 2026-11-02. Replaces the earlier draft "Place data © <osm>OpenStreetMap</osm> contributors, search by <liq>LocationIQ</liq>". Stored results keep the data-source credit (OpenStreetMap, ODbL). The same line goes under the meeting-place card in 37.5. Changed 2026-11-02 when the user switched the address service from Geoapify to LocationIQ. Apple Maps Server API was ruled out earlier because its terms forbid storing or publicly showing results.)
+
+### 37.4 Request and approve
+
+- **Request form (borrower):** Meeting area: {area}. You get the exact address when {lender} approves.
+- **Approve dialog (lender):** Approving shares your meeting address with {name}: {address}
+- **Approve dialog, no meeting place set (approval still works):** You haven't set a meeting place yet. You can agree one in messages.
+
+### 37.5 Loan thread (messages)
+
+Shown only while the loan is approved or handed off.
+- **Card heading:** Meeting place
+- **Button:** Copy address
+- **After copying (status):** Address copied
+- **If copying fails:** Couldn't copy. Select the address and copy it yourself.
+- **Lender only, when the listing's address changed after approval:** Share updated address
+- **After sharing (status):** Updated address shared
+- **Lender only, approved or handed off, no meeting place shared yet but the listing has a meeting address (F15, 2026-11-03):** Share meeting address
+  (Shown with the "No meeting place set yet. Agree one here." notice. Shares the listing's current meeting address, like Share updated address.)
+- **After sharing it (status):** Meeting address shared
+  (On failure, the existing save error.)
+- **No meeting place while approved or handed off:** No meeting place set yet. Agree one here.
+- **Under the address on the card:** the data credit from 37.3 (same string).
+- **Line under the message box:** No need to type the address here: messages stay after the loan.
+
+### 37.6 Home map
+
+Replaces the city map strings in section 28.1 (see 37.8).
+- **Map region label (screen readers):** Map of items, approximate areas
+- **Line above the map:** Areas are approximate (about 1.5 km). The List tab shows the same items.
+- **Skip link (visible on focus):** Skip the map
+- **Where the skip link lands (screen-reader text after the map):** End of map
+- **Overlay, filters on and nothing matches:** Nothing matches yet
+- **Button in that overlay:** Clear filters
+- **Overlay, no items at all:** No items on the map yet.  (existing)
+- **Cap notice (plural: one / other):**
+  - one: Showing the newest {count} item
+  - other: Showing the newest {count} items
+- **Popover for one area at full zoom:**
+  - Heading: Items in this area
+  - After the first 20 links (plural: one / other): one: and {count} more / other: and {count} more
+- **Load failure (existing):** The map could not load. Use the list instead.
+
+**Near me** (icon button over the map, LocateFixed)
+- **Your position on both maps (dot; shown by itself once you said yes to location on this site in this tab, including to the home page's question, or when the browser reports it as already allowed; otherwise after Near me or "Use my current location"):** Your location  (the legend for the dot)
+- **Button label (screen readers and tooltip):** Near me
+- **While locating (status):** Finding your location…  (same string as 37.1)
+- **Permission refused:** Location is off for this site, so Near me can't work. You can still move the map yourself.  (plus the help lines from 37.1)
+- **Position unavailable:** Your device couldn't find your location.
+- **Timed out:** Finding your location took too long.  (with "Try again", existing)
+
+**Search this area**
+- **Button (after the map was moved by hand):** Search this area
+- **Button to clear it, same place:** Show all areas
+- **Error when the visible map crosses the date line (180° meridian; the area can't be searched):** This view crosses the date line, so it can't be searched. Move the map a little and try again.
+- **Count line above the list (read out when it changes; plural: one / other):**
+  - one: {count} item in this map area
+  - other: {count} items in this map area
+
+**Sort** (toggle group above the list)
+- **Group name (screen readers):** Sort items
+- **Options:** Newest / Nearest
+- How Nearest works (1号, 2026-11-02): it is never disabled. It sorts the items already in the list by the distance from your position to each item's public area: with no map area chosen, the newest 60 that match; after "Search this area", every item in that area (up to 1000). Items without an area go last, with no distance. When a position is known (from the home page's question, Near me or an earlier tap), each new list of results opens on Nearest; a list already on screen is not re-sorted, and an explicit Newest or Nearest tap is kept for the rest of the tab. A tap on Nearest asks for location only when no position is known; the position stays in browser memory only (2026-11-03).
+- **Read out after Nearest finishes sorting (screen readers; the hint below may follow it):** Sorted by distance.
+- **Hint, only when the list is cut off and no map area is chosen (plural: one / other; {count} is how many were sorted, 60 today):**
+  - one: Sorted the newest {count} item. To sort everything in one spot, move the map there and tap Search this area.
+  - other: Sorted the newest {count} items. To sort everything in one spot, move the map there and tap Search this area.
+  (Replaces the design's "Choose a map area to sort more".)
+- **Location refused (the list stays on Newest; shown with the help lines from 37.1):** Location is off for this site, so Nearest can't sort by distance.
+- **Position unavailable or timed out (the list stays on Newest):** We couldn't find your location, so the list stays on Newest. Try again in a moment.
+- **While locating (status):** Finding your location…  (same string as 37.1)
+- **Distance badge on a card (the code formats {distance} in the page language, e.g. "2 km"):** About {distance} away
+- **Distance badge, wider-area item (about 7 km):** About {distance} away (rough area)
+- **Distance badge, under 1 km:** retired 2026-11-03 (spec P8): a public area can sit about 1.5 km from the meeting place, so "Under 1 km away" claimed more precision than there is. "About {distance} away", with a 1 km minimum, covers it.
+- Items without an area show no badge.
+
+**Cooperative gestures** (MapLibre 6.13 `locale` ids; shown over the map when someone scrolls or drags it with one finger)
+- CooperativeGesturesHandler.WindowsHelpText: Use Ctrl + scroll to zoom the map
+- CooperativeGesturesHandler.MacHelpText: Use ⌘ + scroll to zoom the map
+- CooperativeGesturesHandler.MobileHelpText: Use two fingers to move the map
+
+### 37.7 Changes elsewhere
+
+- **Sections 31.2 and 31.3, search field and chips (with batch G; 1号's URL rules, 2026-11-02):** a search and every chip keep the List / Map view and the map area chosen with "Search this area". A search also keeps the category, Free and Ready to borrow. The Free and Ready to borrow chips still drop the search words and the category, as today. Old ?area= links are ignored. The map always shows the whole selection; the map area narrows only the list, so you can move the map and tap "Search this area" again. When G lands, replace the 31.2 sentence "A new search keeps the current category and drops the city and Free / Ready to borrow. It always opens the List view, because the map is not filtered by search words (a search on the Map would look as if nothing happened)." with: "A new search keeps the List or Map view, the map area, the category, and Free / Ready to borrow." and the 31.3 city-view sentence with: "Old ?area= links are ignored."
+- **Changelog entry formerly dated 2026-10-24, now 2026-11-04** (content/changelog.ts; not published yet, part of batch G, so it is rewritten): replace "Browse has a map that shows how many items each city has, and when you list gear you pick your city from a list." with the final text: There's a map of the items, and when you list gear you add a meeting place. Others only see the rough area. (1号 applies it on release day, together with the release entry below.)
+- **Release changelog entry (batch G and everything since: the street-level meeting spot, the phone listing steps and their Back motion, home location; final 2026-11-03, translations in section 37.7 of the 11 copy docs; replaces the G-only draft):** newest first.
+  - **Date:** 2026-11-04  (the release day in UTC, as YYYY-MM-DD in content/changelog.ts; owner decision 2026-11-03. To move it, change it there and here, with the two groups below it in section 26.)
+  - **Heading:** Meeting places, a map and items near you
+  - Every listing now has a meeting place. Move the map under the pin, tap Use this spot, then add the house number if it helps. Others see only a rough area until you approve their request.
+  - The map shows items by rough area. If you allow location, it opens on your area, and a new Near you row on the home page shows items close by.
+  - The home page now asks for your location when it opens. Say no and everything else still works. Your location stays on your device.
+  - When your location is known, lists of results open sorted by Nearest, and each card shows about how far away it is.
+  - On a phone, listing an item now goes one question at a time, with a check of everything at the end. Tap Back or swipe back to change an answer.
+  - You can cancel your own request until the item is handed over.
+  (Changed 2026-11-03 when the owner decided to release G with everything since. Facts: the fixed-pin picker, Use this spot and the house-number hint (37.1); a public area only before approval (37.3, 37.4); the home map and Near you, within 50 km and up to 12 (37.6, privacy page); the ask on open, after the welcome screens (privacy page); Nearest as the default when a position is known and the outline distance badge (37.6; the badge shows only on cards ordered by distance, so the bullet says "lists of results"); the phone steps, overview and swipe-back (section 38); Cancel request (section 29, batch G, F27). "Your location stays on your device": the position stays in the tab's memory and is never sent to us; the map tile service still sees the area shown, as the privacy page says. Replaces the G draft "Meeting places and a map" with the bullets "Every listing now has a meeting place. Others see only a rough area until you approve their request.", "The map shows items by area. If you allow location, the map opens on your area and the home page shows items near you. Your location stays on your device.", "On a phone, listing an item now goes one question at a time." and the cancel bullet, which stays as it was. Changelog bullets are one msg() each. Not in content/changelog.ts yet: 1号 lands it.)
+- **Profile "City (optional)"** is unchanged.
+
+### 37.8 Retired strings (remove from the code and the 11 dictionaries when batch G lands)
+
+- City picker: "City" (as the listing field), "Choose your city", "Search for a city", "No cities found. Try another spelling.", "{city}, {region}, {country}", "{city}, {country}", "We only store the city you choose, never your street address.", "Please choose a city.", "My city is not listed", "Your city", "It will show on your listing but not on the map."
+- Map: "Map of cities with available items", "The map shows cities, not addresses. Each circle counts the items shared in that city.", "Items by area", "{area}: {count} items", "{area}: the newest {shown} of {count} items", "No items in this area yet."
+- Credits: "City data from <geonames>GeoNames</geonames>, licensed under <license>CC BY 4.0</license>."
+- Item page: "Pickup: {city}"
+- Address field, retired with the map picker (2026-11-02; remove from the code and the 11 dictionaries when 6号's C2 lands): "Pin placed at {label}", "Check the pin, then publish again.", "Check that this is the right address.", "Your location is too rough here. Type the address instead.", and the never-built preview label "Preview of what others see".
+- Listing form: the section 4 helper "Pick a city or general area. Don't put your exact address in the listing." (no longer shown) and the old /lending/new intro ending "...and your area."
+- Retired with the switch to browser-side Nominatim (2026-11-03): "Start typing an address", "Address suggestions", "Search by <link>LocationIQ.com</link>". The proposed "Search is slow right now. Trying again another way…" was not needed and never added.
+- Geoapify credits, retired when the address service switched to LocationIQ (2026-11-02): "Powered by <link>Geoapify</link>" and "Place data © <osm>OpenStreetMap</osm> contributors, powered by <geoapify>Geoapify</geoapify>".
+- Also retired (6号, 2026-11-02): "Use the List tab for a text version." (the line above the map says the same).
+- Distance badge "Under 1 km away" (2026-11-03, spec P8; 6号 drops the km < 1 branch in distance-badge.tsx). The old iPhone help line is replaced, not retired (see 37.1).
+("Profile city" strings stay.)
+
+### 37.9 Privacy page (batch G)
+
+Applied 2026-11-02 to section 15 above, docs/legal-drafts/en/privacy.md and content/legal/en/privacy.md. Every new or changed block carries [NEEDS REVIEW] with its source in the code or SQL; the Geoapify facts carry [TO CONFIRM] until someone checks them against Geoapify's privacy policy and terms. The rewritten statements: the Listings bullet (meeting address and coordinates), "Your exact address should not be put in listings" (now advice to keep addresses out of titles and descriptions), the four "What we store about location" bullets (city list, "We do not ask for a street address", "we never ask your browser for your location", "It never shows a pin for a single item"), the new "Your device location" block, the Maps bullets (when tiles load; what the map shows; "Search this area"), the Credits (GeoNames out, Geoapify in), "How we use it", the new Geoapify paragraph in "Sharing", the new "Meeting addresses" paragraph in "Keeping and deleting data", and "Your choices". The 2026-11-02 network check has to be repeated on the G build (4号, R4).
+Updated 2026-11-02 for the map picker: the stored point is the spot the lender confirms on the map (it can be their current position), and Geoapify receives that spot once plus typed searches; changed blocks carry a new [NEEDS REVIEW]. These two page files must ship only with batch G: until then they describe things the live site does not do yet.
+Updated 2026-11-02 for the switch to LocationIQ (user decision): the processor paragraph in "Sharing" now names LocationIQ (Unwired Labs, India), with what it receives, its privacy-policy facts as [TO CONFIRM] and the storage right from its terms as [NEEDS REVIEW]; the Geoapify facts (EU data centres, 24-hour logs, company and country) are removed; the Credits say "Address search by LocationIQ.com".
+Updated 2026-11-03 for browser-side Nominatim (owner decision): the "Sharing" paragraph now says the browser contacts the OpenStreetMap Foundation's Nominatim (through Fastly, which sees the IP address, browser and referring site) only on Search and "Use this spot", with the spot rounded to about 110 m; cites the OSMF privacy policy and usage policy; LocationIQ is the server-side backup; the "Use my current location" bullet and the Credits changed to match.
+Updated 2026-11-03 after 4号's R4 (the page against the code and a network check of the G build): added the area-name lookup on Next, Done, Publish or Save and the browser's language setting to the Nominatim paragraph; LocationIQ is also used when Nominatim finds no area name; the 24-hour server cache and the tab-only browser cache replace their [TO CONFIRM]; when tiles load on the listing form (computer: when the form opens; phone: at the meeting-place step); the /{language}/results/ analytics path; the two lookup entries in local storage; photos removed from a listing; the lookup counters (the day of the lookup and the next day, removed at the next backup lookup, coordinator's decision instead of a cleanup job); 4号's optional wording ("From the spot you confirm", "to within a couple of kilometres", "our site's address (not the page)", the exact spot going to our server). Stale notes updated: supabase/23 is applied; rounding and triggers checked; no map-host cookies seen; tiles.openfreemap.org is behind Cloudflare, whose retention stays [TO CONFIRM].
+Updated 2026-11-03 (1号's code check): the "Use my current location" bullet no longer says the rounded spot is sent "once"; it goes to the address service and, if that is unavailable or switched off, through our server to the backup service. Mirrored in the 11 translations.
+Updated 2026-11-03 (4号's check, N1 and N2): the rounded spot is now "about 110 m or less" in the "Use my current location" bullet and in the Nominatim paragraph (3 decimal places are about 110 m north to south and less east to west); the same bullet now says the spot is stored when the listing is published or saved, not when "Use this spot" is tapped. Mirrored in the 11 translations; the NEEDS REVIEW notes are unchanged.
+Updated 2026-11-03 for the home location change (owner decisions D1, D3 and D5; spec at the coordinator's home-location-spec.md): the home page now asks for location when it opens, after it has loaded and not over the welcome screens, and stops asking on this device after a no or an unanswered ask (the pa:location-ask entry, added to the local-storage list; best effort, Safari may clear it). Rewritten: the "Your device location" bullets (no more "never when a page loads"; the dot and the position kept in the tab's memory; the home map opening on the area rounded to about 11 km; the listing form's map opening zoomed out on the current area, with a zoom-in needed before "Use this spot"; Near you and Nearest as the default, worked out in the browser, and the photos and pages of the listings shown as a hint at the rough area), the listing bullet in "What we store about location", the "Search this area" bullet (page addresses with the map edges reach the hosting and database providers), "How we use it" and "Your choices" (how to be asked again). The date is now 2026-11-03. New [NEEDS REVIEW] marks: 3 (home page asking, Near you and the photos hint, hosting logs). Mirrored in the 11 translations.
+Updated 2026-11-03 (4号's verification; code read by 5号 in components/my-position.ts and the three button call sites): the "Your device location" bullet no longer says the three buttons "always ask your browser". Near me and "Use my current location" ask the browser; Nearest asks only when no position is known in the tab, otherwise it uses the known one; a tap while an earlier question (such as the home page's) is still waiting waits for that answer instead of asking again. The bullet's NEEDS REVIEW note now records this check. Mirrored in the 11 translations.
+
+## 38. Step-by-step listing form on phones (batch G, 2026-11-02)
+
+User decision 2026-11-02: on phones, listing an item is one question per screen, with Next and Back, photos first and an overview at the end. Swipe-back goes to the previous step. Editing a listing opens on the overview, where each section has an Edit button; a step opened from there shows Done instead of Next. From the md breakpoint up, the one-page form stays. Reused as they are (existing): Next, Back, Edit, Skip, Save changes, Publish listing, and the field names (Photos, Title, Category, Condition, Description, Free or fee, Damage price, Meeting address, Safety, Visibility). The map-picker strings for step 8 come from 6号 and go in section 37.1.
+
+### 38.1 General
+
+- **Progress (above the question; read out on each step):** Step {n} of {total}
+- **Button on a step opened from the overview (edit mode):** Done
+- **Overview title:** Check your listing
+- **Overview line, new listing:** Check everything, then publish.
+- **Overview line, editing a listing:** Check everything, then save your changes.
+- **Empty optional answer on the overview (for example no description):** Not added
+- **Edit button, screen-reader name (the visible text stays "Edit", existing):** Edit {section}
+  ({section} is the field name from the list above, e.g. "Edit Photos"; the visible word is part of the name, WCAG 2.5.3.)
+
+### 38.2 One question per step
+
+1. **Photos:** Add a few photos
+2. **Title:** What are you lending?
+3. **Category:** Which category fits best?
+4. **Condition:** What shape is it in?
+5. **Description (optional; Skip, existing):** Anything borrowers should know?
+6. **Free or fee (amount and period on the same step):** Free, or a small fee?
+7. **Damage price (with "No charge if damaged", existing):** If this gets damaged or lost, what should the borrower pay?  (existing)
+8. **Meeting place (map picker):** Where will you hand it over?
+9. **Overview:** see 38.1. It lists every answer with Edit, then the safety checkbox, the visibility choice when editing, and Publish listing or Save changes (all existing).
+
+(The field helpers and errors stay as they are on the one-page form; each shows on its own step.)
+
+### 38.3 Photo step: previews (1号's placeholders, reviewed 2026-11-02)
+
+- **Badge on the first photo:** Cover
+- **Button on the other photos:** Make cover
+- **Its screen-reader name:** Make cover, photo {n}
+  (Changed from the placeholder "Make photo {n} the cover": the visible words "Make cover" must appear in the name in the same order, WCAG 2.5.3. {n} counts from 1.)
+- **Read out after Make cover (polite status):** Photo {n} is now the cover
+  (Which number {n} means, before or after the move, is 1号's call; it should match what the person just tapped.)
+- **Remove button, screen-reader name (existing):** Remove photo {n}
+- **Per-photo state while it is re-saved in the browser:** Preparing…
+- **Per-photo state while it uploads:** Uploading…
+- **Per-photo error (with the existing "Try again"):** Couldn't prepare this photo.
+- **Next tapped before every photo is ready:** Photos are still being prepared. One moment.
+- **Button that adds to the chosen photos:** Add more photos
+  ("Choose photos" and "Change photos" stay, section 23. The note there that "Add more photos" would not be accurate no longer applies once this button adds to the set instead of replacing it.)

@@ -27,3 +27,13 @@ Queue with a "48" badge, cracked box with a price tag, chat bubble with a shield
 
 ## Icons
 `lucide-react` npm package (ISC license), used as a dependency; no icon SVG is copied into the repo.
+
+## Phone tab bar icons (`components/mobile/tab-icons.tsx`)
+Home (a house whose window lights up), Lending (a box held out on an open hand), Messages (a speech bubble with three dots) and Me (a head and shoulders): drawn from scratch for this project in Lucide's line style (24 grid, 2px round strokes) so they sit with the Lucide icons elsewhere; no third-party artwork. `currentColor` only. The owner's exception to the light-theme rule for our own SVGs (CLAUDE.md): they follow the current theme, and each plays a short animation of its own when its tab is tapped (globals.css, Bottom nav).
+
+| Icon | Source |
+|---|---|
+| home | original |
+| lending | original |
+| messages | original |
+| me | original |

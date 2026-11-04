@@ -34,20 +34,21 @@ Frontmatter `title` (translated) and `updated: 2026-10-20` (date of the English 
 
 **terms.md:** numbered items 1 to 13 (bold lead, then text), then a `Contact: [contact email]` line, as in `content/legal/en/terms.md`.
 
-**privacy.md:** 12 `##` sections in the English order:
+**privacy.md:** 13 `##` sections in the English order:
 
-1. What we collect (7 bullets)
-2. Where it is stored
-3. What other users can see
-4. Analytics and cookies (DRAFT, needs review): 4 bullets, then a Cookies paragraph with 3 bullets (the third, the pa_access beta access cookie, added 2026-10-22); added and revised 2026-10-20, wording not final
-5. How we use it
-6. What we don't do (3 bullets)
-7. Sharing
-8. Keeping and deleting data (two paragraphs, *Feedback:* first)
-9. Your choices
-10. Age
-11. Changes
-12. Contact
+1. What we collect (7 bullets; the Listings bullet names the city chosen from a public list of cities, since 2026-10-24; English only since 2026-11-02 for batch G: the meeting address, its coordinates, the wider-area choice and the public area and area name, with a [NEEDS REVIEW])
+2. Where it is stored (the photo re-save and photo storage sentences, with a [NEEDS REVIEW] and a [TO CONFIRM], added 2026-10-24)
+3. What other users can see (since 2026-10-24: the profile is visible to anyone, signed in or not; then three paragraphs with a translated DRAFT lead: "Your profile record is public", "Counts anyone can look up" and "Queues". The address, email and in-app messages sentences moved from the first paragraph to the end of the Queues paragraph. Since 2026-10-31 the Queues paragraph also has one sentence, with its own [NEEDS REVIEW], saying that an item out on loan shows everyone when it is expected back, with no names: it sits right after the queue_select [NEEDS REVIEW] marker and before "Photos you upload for a listing are public". In all 11 translations since 2026-10-31 (machine-assisted, not reviewed by a native speaker). Lawyer review needed)
+4. Location and maps (DRAFT, needs review; added 2026-10-24): "What we store about location" (4 bullets), "Maps" (5 bullets), a Credits paragraph and a contact line with [contact email]. English since 2026-11-02 for batch G (all 11 translations follow since 2026-11-03, P2): "What we store about location" (4 bullets: meeting address, public approximate area, the approved borrower, older listings), a new "Your device location" block (3 bullets), "Maps" (6 bullets: the tile bullet now covers the listing-form preview, plus one on what the map shows and "Search this area"), Credits without GeoNames and with LocationIQ (Geoapify until the switch on 2026-11-02). Other G changes: the "exact address" sentence at the end of Queues, "How we use it", two address-service paragraphs in "Sharing" before Resend: Nominatim from the browser, then LocationIQ as the server-side backup (Geoapify until 2026-11-02, LocationIQ alone until 2026-11-03), a *Meeting addresses:* paragraph at the end of "Keeping and deleting data", and "Your choices". The English page files must ship only with batch G.
+5. Analytics and cookies (DRAFT, needs review): 4 bullets, then a Cookies paragraph with 3 bullets (the third, the pa_access beta access cookie, added 2026-10-22); added and revised 2026-10-20, wording not final; one sentence pointing to "Location and maps" added 2026-10-24
+6. How we use it
+7. What we don't do (3 bullets)
+8. Sharing (the "Map tiles (OpenFreeMap)" paragraph before the Resend paragraph, added 2026-10-24)
+9. Keeping and deleting data (two paragraphs, *Feedback:* first; the deletion paragraph has the 30-day borrower rule and a [NEEDS REVIEW: legal claim] marker since 2026-10-24)
+10. Your choices
+11. Age
+12. Changes
+13. Contact
 
 Headings are translated; their order and count match English, so section N is the same section in every language.
 
@@ -66,13 +67,13 @@ The page files contain no English mixed into the running text: the DRAFT box sta
 ## Markers and placeholders kept on purpose
 
 - The marker tokens: every `[TO CONFIRM`, `[NEEDS LAWYER CONFIRMATION: ...]` and `NEEDS REVIEW.`: these stay until the owner and a lawyer clear them. Do not publish while they are present.
-- `[contact email]` and `[Link to privacy policy]`: the owner fills these in. 1号 can turn `[Link to privacy policy]` into a link to `/<locale>/privacy`.
+- `[contact email]` and `[Link to privacy policy]`: the owner fills these in. `[contact email]` stays a literal placeholder, untranslated, until a dedicated project address exists; the owner's personal address must not be used on public pages. 1号 can turn `[Link to privacy policy]` into a link to `/<locale>/privacy`.
 - `[message removed]` stays in English because the database stores that exact text (`supabase/05-messages-and-deletion.sql`). If code later shows a localized label, the privacy text must change to match.
 - Product and file names (Supabase, Vercel, ca-central-1, supabase/*.sql paths, `user_id ON DELETE SET NULL`).
 
 ## Differences from content/legal/en (for 1号)
 
-- `content/legal/en/privacy.md`: 1号 added the Analytics section on 2026-10-20; the English text was revised again afterwards (page path only, ID stripping paragraph, new Cookies paragraph). `docs/legal-drafts/en/privacy.md` has the latest version.
+- `content/legal/en/privacy.md` is a byte copy of `docs/legal-drafts/en/privacy.md` (copied 2026-10-24 after the user approved the English draft; copied again 2026-10-31 after the items-on-loan sentence was added, on the user's decision, by the coordinator's request), like every other language.
 - The draft box: `content/legal/en/*.md` uses a shortened note ("DRAFT: needs review by a lawyer before launch. This is plain-language product copy, not legal advice."). The translations keep the full DRAFT note from `docs/copy-<code>.md` (English marker, translation, and the sentence about wording, jurisdiction, liability limits and age rules). Either shorten the translations or use the full note in English too; tell 7号 which.
 
 ## Counts to check after any edit
@@ -80,6 +81,7 @@ The page files contain no English mixed into the running text: the DRAFT box sta
 | File | DRAFT note | [TO CONFIRM | [NEEDS LAWYER CONFIRMATION | Other |
 |---|---|---|---|---|
 | terms.md | 1 | 0 | 1 | 13 numbered items, 1 [contact email], 1 [Link to privacy policy] |
-| privacy.md | 1 (plus "DRAFT" in the Analytics heading) | 8 | 0 | 12 `##` headings, 17 bullets, 2 [contact email], 1 [message removed], 4 [NEEDS REVIEW (profile paragraph, analytics paragraph, pa_access cookie, cookies), 1 "NEEDS REVIEW." in "Basic technical data" |
+| privacy.md (English, batch G, 2026-11-03; Nominatim with LocationIQ backup; R4 fixes; home location change) | 1 (plus "DRAFT" in the Analytics heading and in the Location and maps heading) | 13 | 0 | 13 `##` headings, 32 bullets, 3 [contact email], 1 [message removed], 35 [NEEDS REVIEW (32 before the home location change of 2026-11-03), 4 "NEEDS REVIEW." inside a [TO CONFIRM] (Basic technical data, Cloudflare/IP retention, Nominatim/Fastly, LocationIQ). Since 2026-11-03 (P2) all 11 translations have the same counts (machine-assisted, not reviewed by a native speaker or lawyer). |
+| privacy.md (translations before 2026-11-03, superseded by P2) | 1 (plus "DRAFT" in the Analytics heading and in the Location and maps heading) | 12 | 0 | 13 `##` headings, 26 bullets (old city-list text; kept here as history only) |
 
-`updated` is 2026-10-20 in all 11 files (the English "Last updated" date, still a draft date: set it to the real publish date before launch). When the English date changes, update all 11 files.
+`updated` is 2026-11-03 in the English privacy page and all 11 translations (changed for the home location change; terms stay 2026-10-20; still a draft date: set it to the real publish date before launch). When the English date changes, update all 11 files.
