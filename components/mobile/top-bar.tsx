@@ -10,20 +10,27 @@ import { SITE_NAME, SITE_STAGE } from "@/lib/site";
 
 /**
  * The phone top bar (hidden from md up), one bar for every page, like an
- * app's navigation bar. No border; the same height and background on every
- * page, so in page transitions only what is inside it moves (globals.css,
+ * app's navigation bar. No border; glass (globals.css: a translucent background
+ * with a backdrop blur, so a page scrolling under the fixed bar shows through
+ * softly); the same height and background on every page, so in page transitions only what is inside it moves (globals.css,
  * Page transitions): the bar itself never moves or changes size.
  *
  * - Without `back` (the layout renders it): the site name at the start, and
  *   on the home page only (it renders [data-home-top]) the green "My queue"
  *   pill at the end (folded to its icon while Home's search is docked here,
- *   components/catalogue/home-search.tsx). In the flow above the content area.
+ *   components/catalogue/home-search.tsx). Fixed over the top of the content
+ *   area, which runs under it (globals.css, Phone layout: the room it keeps
+ *   at its top is the bar's height).
  * - With `back` (a page renders it, for pages opened from a tab: item,
  *   settings...): a round back button in the site name's place, and the
  *   page's `title` if it has no BodyHeader (a BodyHeader docks its own title
  *   here when it scrolls under the bar, components/body-header.tsx). Fixed,
  *   with a same-height spacer in the flow; while it is on the page the layout
  *   hides its own bar and the bottom tab bar (globals.css, [data-back-bar]).
+ *   `title` may be a node (a chat: the other person's name, streamed in its
+ *   own Suspense with a same-height fallback); `titleDir="auto"` for user
+ *   text. `end` holds one control at the bar's end (a chat's person menu),
+ *   which moves with its page like the title.
  *
  * Back goes through history when the entry before this one is a page of this
  * site (nav-effects.tsx tracks the depth), otherwise to `fallback`: the parent
@@ -34,23 +41,27 @@ export function TopBar({
   back = false,
   fallback = "/",
   title,
+  titleDir,
+  end,
   queueLabel,
 }: {
   back?: boolean;
   fallback?: string;
-  title?: string;
+  title?: React.ReactNode;
+  titleDir?: "auto";
+  end?: React.ReactNode;
   queueLabel?: string;
 }) {
   const homeBar = useQueueFit(queueLabel);
   if (!back) {
     return (
-      <div ref={homeBar} data-mobile-top="" className="shrink-0 md:hidden">
+      <div ref={homeBar} data-mobile-top="" className="fixed inset-x-0 top-0 z-40 md:hidden">
         <BarFrame>
           {/* Makes way (rises and fades) when a BodyHeader title docks in its place (globals.css, Motion). */}
           <Link href="/" data-bar-logo="" className="flex items-center self-stretch [view-transition-name:bar-logo]">
             <span className="flex flex-col items-start leading-none">
               <bdi className="text-lg font-bold whitespace-nowrap">{SITE_NAME}</bdi>
-              <span className="mt-1 text-xs text-muted-foreground">{SITE_STAGE}</span>
+              <span className="mt-1 text-xs text-foreground">{SITE_STAGE}</span>
             </span>
           </Link>
           {/* Home only: "My queue" as a green pill (the theme's accent), its icon at the start. It folds to
@@ -80,7 +91,8 @@ export function TopBar({
     <div data-back-bar="" className="-mt-6 mb-4 h-(--top-bar-h) md:hidden">
       <BarFrame className="fixed inset-x-0 top-0 z-40">
         <BackButton fallback={fallback} />
-        {title && <BarTitle>{title}</BarTitle>}
+        {title && <BarTitle dir={titleDir}>{title}</BarTitle>}
+        {end && <BarEnd>{end}</BarEnd>}
       </BarFrame>
     </div>
   );
@@ -154,7 +166,7 @@ export function BarFrame({
   return (
     <div
       className={`pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] ${
-        transparent ? "pointer-events-none" : "bg-background [view-transition-name:top-bar]"
+        transparent ? "pointer-events-none" : "glass [view-transition-name:top-bar]"
       } ${className}`}
       {...props}
     >
@@ -183,6 +195,16 @@ export function BarTitle({ children, className = "", ...props }: React.Component
     >
       {children}
     </p>
+  );
+}
+
+/** One control at the end of the bar, named per page like BarTitle so it arrives and leaves with its page. */
+function BarEnd({ children }: { children: React.ReactNode }) {
+  const name = `bar-end-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <div style={{ viewTransitionName: name }} className="ms-auto flex shrink-0 items-center [view-transition-class:bar-item]">
+      {children}
+    </div>
   );
 }
 

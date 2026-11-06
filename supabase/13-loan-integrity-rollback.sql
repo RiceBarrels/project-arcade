@@ -3,6 +3,13 @@
 -- that were live before 13, and removes the message / report limits. Data is untouched.
 begin;
 
+do $pre$
+begin
+  if to_regclass('public.conversations') is not null then
+    raise exception 'roll back 26-conversations first (26-conversations-rollback.sql): 26 replaced messages_rate_limit, reports_rate_limit and the report indexes, and loans_before_update here would drop the return-mark rules 27 added';
+  end if;
+end $pre$;
+
 create or replace function public.loans_before_insert() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare it public.items;

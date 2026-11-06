@@ -10,7 +10,6 @@ import { CatalogueResults } from "@/components/catalogue/results";
 import { ResultsPending } from "@/components/catalogue/results-pending";
 import { HomeSearch } from "@/components/catalogue/home-search";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { CategoryIcon } from "@/components/category-icon";
 import {
   EmptySearchIllustration,
@@ -70,8 +69,10 @@ const SHELF_SIZES = "(min-width: 40rem) 15rem, 11rem";
 // document too). The search, the chips and the switch read the URL in the
 // browser (components/catalogue/*).
 export default async function Home({ searchParams }: PageProps<"/[locale]">) {
-  const [items, counts, t] = await Promise.all([listItems({ limit: 120 }), getCommunityCounts(), getT()]);
-  const trust = [
+  // A failed count read hides the trust strip rather than taking the page down (the cached read
+  // throws, so the failure itself is not stored).
+  const [items, counts, t] = await Promise.all([listItems({ limit: 120 }), getCommunityCounts().catch(() => null), getT()]);
+  const trust = counts && [
     { value: t.number(counts.items), label: t("items listed") },
     { value: t.number(counts.members), label: t("members") },
     { value: t.money(0), label: t("platform fees") },
@@ -120,9 +121,9 @@ export default async function Home({ searchParams }: PageProps<"/[locale]">) {
       <h1 className="sr-only">{SITE_NAME}</h1>
 
       {/* Phones: the search and chips sit right under the top bar, which adds the
-          queue button and drops its own bottom border while this is on the page.
-          The search docks in the bar once it scrolls under it (home-search.tsx). */}
-      <div data-home-top="" className="-mx-4 -mt-6 mb-6 space-y-3 border-b bg-background px-4 pt-1 pb-3 md:hidden">
+          queue button while this is on the page. The search docks in the bar once
+          it scrolls under it (home-search.tsx). */}
+      <div data-home-top="" className="-mx-4 -mt-6 mb-6 space-y-3 bg-background px-4 pt-1 pb-3 md:hidden">
         <HomeSearch />
         <QuickChips />
       </div>
@@ -132,7 +133,7 @@ export default async function Home({ searchParams }: PageProps<"/[locale]">) {
           <>
             <div data-home-shelves="" className="space-y-10 group-has-[[data-home-results]]/home:hidden">
               {rows.length === 0 ? (
-                <section className="flex flex-col items-center gap-4 rounded-lg border border-dashed bg-muted p-6 text-center">
+                <section className="flex flex-col items-center gap-4 py-6 text-center">
                   <EmptySearchIllustration className="h-auto w-full max-w-64" />
                   <p className="font-semibold">
                     {t.rich("Nothing here yet. Be the first to <link>list something</link>.", {
@@ -167,29 +168,27 @@ export default async function Home({ searchParams }: PageProps<"/[locale]">) {
   );
 }
 
-/** Below the rows: hero, numbers, how it works, non-profit. */
-async function Intro({ trust }: { trust: { value: string; label: string }[] }) {
+/** Below the rows: hero, numbers, how it works, non-profit. Flat sections on the page (no cards). */
+async function Intro({ trust }: { trust: { value: string; label: string }[] | null }) {
   const t = await getT();
   return (
     <>
-      <Card>
-        <CardContent className="grid items-center gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <div className="space-y-5">
-            <h2 className="text-4xl leading-tight font-bold sm:text-6xl">{t("Borrow it. Use it. Pass it on.")}</h2>
-            <p className="max-w-2xl text-lg">
-              {t("A community lending library for gear. Browse what people near you are willing to lend, add it to your queue, and pick it up when it's your turn.")}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg"><Link href="/lending/new">{t("List your gear")}</Link></Button>
-            </div>
-            <p className="text-sm text-muted-foreground">{t("Non-profit. No ads. No platform fees.")}</p>
+      <section className="grid items-center gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-5">
+          <h2 className="text-4xl leading-tight font-bold sm:text-6xl">{t("Borrow it. Use it. Pass it on.")}</h2>
+          <p className="max-w-2xl text-lg">
+            {t("A community lending library for gear. Browse what people near you are willing to lend, add it to your queue, and pick it up when it's your turn.")}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild size="lg"><Link href="/lending/new">{t("List your gear")}</Link></Button>
           </div>
-          <HeroIllustration className="h-auto w-full" />
-        </CardContent>
-      </Card>
+          <p className="text-sm text-muted-foreground">{t("Non-profit. No ads. No platform fees.")}</p>
+        </div>
+        <HeroIllustration className="h-auto w-full" />
+      </section>
 
-      <Card aria-labelledby="trust-title" role="region">
-        <CardContent>
+      {trust && (
+        <section aria-labelledby="trust-title">
           <h2 id="trust-title" className="sr-only">{t("Community so far")}</h2>
           <ul className="grid grid-cols-3 gap-4 text-center">
             {trust.map((s) => (
@@ -199,24 +198,20 @@ async function Intro({ trust }: { trust: { value: string; label: string }[] }) {
               </li>
             ))}
           </ul>
-        </CardContent>
-      </Card>
+        </section>
+      )}
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">{t("How it works")}</h2>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([Art, title, d], i) => (
-            <li key={title}>
-              <Card className="h-full">
-                <CardContent className="space-y-2">
-                  <Art className="h-auto w-full" />
-                  <h3 className="font-bold">
-                    <span className="me-2 text-2xl">{t.number(i + 1)}</span>
-                    {t(title)}
-                  </h3>
-                  <p className="text-sm">{t(d)}</p>
-                </CardContent>
-              </Card>
+            <li key={title} className="space-y-2">
+              <Art className="h-auto w-full" />
+              <h3 className="font-bold">
+                <span className="me-2 text-2xl">{t.number(i + 1)}</span>
+                {t(title)}
+              </h3>
+              <p className="text-sm">{t(d)}</p>
             </li>
           ))}
         </ol>
@@ -227,17 +222,15 @@ async function Intro({ trust }: { trust: { value: string; label: string }[] }) {
         </p>
       </section>
 
-      <Card>
-        <CardContent className="space-y-2">
-          <h2 className="text-2xl font-bold">{t("Not for profit. Just for lending.")}</h2>
-          <p>
-            {t("This site is run as a non-profit community project. There are no ads, no platform fees, and no payments through the site. We don't take a cut of anything.")}
-          </p>
-          <p>
-            {t("The point is simple: lots of useful stuff sits unused, and lots of people need it for a weekend. We'd like to connect the two.")}
-          </p>
-        </CardContent>
-      </Card>
+      <section className="space-y-2">
+        <h2 className="text-2xl font-bold">{t("Not for profit. Just for lending.")}</h2>
+        <p>
+          {t("This site is run as a non-profit community project. There are no ads, no platform fees, and no payments through the site. We don't take a cut of anything.")}
+        </p>
+        <p>
+          {t("The point is simple: lots of useful stuff sits unused, and lots of people need it for a weekend. We'd like to connect the two.")}
+        </p>
+      </section>
     </>
   );
 }

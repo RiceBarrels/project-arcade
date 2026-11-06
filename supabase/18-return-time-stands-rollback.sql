@@ -3,13 +3,16 @@
 -- newer proposal. A pending proposal next to an agreed time is dropped (the agreed time is kept). A proposal that was never
 -- agreed moves back into due_at with due_agreed_at NULL. Who proposed an agreed time is not recoverable (due_proposed_by stays
 -- NULL there). The app must go back to the 16 contract (due_at = proposal or agreed time, due_agreed_at = the flag) first.
--- ORDER: if 21-realtime.sql is applied, roll IT back first (21-realtime-rollback.sql): its trigger loans_realtime_upd depends on
--- loans.due_proposal_at, so this file refuses to run while that trigger exists.
+-- ORDER: if the realtime file (29) is applied, roll IT back first: its trigger loans_realtime_upd depends on loans.due_proposal_at.
+-- If 27-loan-cards.sql is applied, roll IT back first: its trigger loans_cards depends on it. This file refuses to run while either trigger exists.
 begin;
 do $pre$
 begin
   if exists (select 1 from pg_trigger where tgname = 'loans_realtime_upd' and tgrelid = 'public.loans'::regclass and not tgisinternal) then
-    raise exception 'roll back 21-realtime first (21-realtime-rollback.sql): its trigger loans_realtime_upd depends on loans.due_proposal_at';
+    raise exception 'roll back the realtime file first (29-realtime-conversations-rollback.sql): its trigger loans_realtime_upd depends on loans.due_proposal_at';
+  end if;
+  if exists (select 1 from pg_trigger where tgname = 'loans_cards' and tgrelid = 'public.loans'::regclass and not tgisinternal) then
+    raise exception 'roll back 27-loan-cards first (27-loan-cards-rollback.sql): the trigger loans_cards depends on loans.due_proposal_at';
   end if;
 end $pre$;
 alter table public.loans disable trigger loans_due_at;

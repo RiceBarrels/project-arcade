@@ -104,7 +104,7 @@ export function PhotoPicker({
         // Two columns on the narrowest phones: a cell holds Remove above and Make cover below (44px each).
         <ul className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:grid-cols-4">
           {items.map((m, i) => (
-            <li key={m.key} className="relative aspect-square overflow-hidden rounded-lg border border-border bg-muted">
+            <li key={m.key} className="relative aspect-square overflow-hidden rounded-lg bg-muted">
               {m.url && <Image src={m.url} alt="" fill unoptimized sizes="25vw" className="object-cover" />}
               {/* Where the others have Make cover, so it never shares a row with Remove. */}
               {i === 0 && <Badge className="absolute start-1.5 bottom-1.5 max-w-[calc(100%-0.75rem)] truncate">{t("Cover")}</Badge>}
@@ -161,35 +161,40 @@ export function PhotoPicker({
       )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <input
-          id={id}
-          type="file"
-          accept="image/*"
-          multiple
-          disabled={full}
-          aria-label={count === 0 ? t("Choose photos for your listing") : t("Add more photos")}
-          aria-describedby={[statusId, error ? errorId : null, formErrorId, hintId].filter(Boolean).join(" ")}
-          aria-invalid={error || formErrorId ? true : undefined}
-          aria-required
-          onChange={(e) => {
-            take([...(e.currentTarget.files ?? [])]);
-            // Picking the same files again still adds them.
-            e.currentTarget.value = "";
-          }}
-          className="peer sr-only"
-        />
-        {/* A second label for the same input: clicking it opens the picker. Hidden
-            from screen readers, which get the input's own name (it contains this
-            visible text, WCAG 2.5.3) and the status. Drawn as the outline Button;
-            the ring shows while the hidden input has keyboard focus. */}
-        {!full && (
-          <Button asChild variant="outline" className="cursor-pointer peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50">
-            <label htmlFor={id} aria-hidden>
-              <ImagePlus aria-hidden />
-              {count === 0 ? t("Choose photos") : t("Add more photos")}
-            </label>
-          </Button>
-        )}
+        {/* The input lies over the button it stands for (invisible, clicks pass to the label): focus scrolls
+            what it puts in view, so the whole button comes clear of a sticky bar (the listing step bar), not a
+            1px box at its top (4号's review, 2026-11-06). */}
+        <span className="relative inline-flex">
+          <input
+            id={id}
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={full}
+            aria-label={count === 0 ? t("Choose photos for your listing") : t("Add more photos")}
+            aria-describedby={[statusId, error ? errorId : null, formErrorId, hintId].filter(Boolean).join(" ")}
+            aria-invalid={error || formErrorId ? true : undefined}
+            aria-required
+            onChange={(e) => {
+              take([...(e.currentTarget.files ?? [])]);
+              // Picking the same files again still adds them.
+              e.currentTarget.value = "";
+            }}
+            className="peer pointer-events-none absolute inset-0 size-full opacity-0"
+          />
+          {/* A second label for the same input: clicking it opens the picker. Hidden
+              from screen readers, which get the input's own name (it contains this
+              visible text, WCAG 2.5.3) and the status. Drawn as the outline Button;
+              the ring shows while the hidden input has keyboard focus. */}
+          {!full && (
+            <Button asChild variant="outline" className="cursor-pointer peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50">
+              <label htmlFor={id} aria-hidden>
+                <ImagePlus aria-hidden />
+                {count === 0 ? t("Choose photos") : t("Add more photos")}
+              </label>
+            </Button>
+          )}
+        </span>
         {/* Polite: preparing, a new cover, or how many there are. */}
         <p id={statusId} aria-live="polite" className="text-sm font-medium">
           {preparing

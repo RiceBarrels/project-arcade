@@ -160,3 +160,24 @@ Machine-assisted (one translator and one independent checker per language). Noth
 - **ko:** 반납 시간: 아직 합의 전 as a standalone line; 합의 (state) vs 정하다 (hints); 이 시간으로 수락 vs 이 시간 수락.
 - **pt:** "qualquer um de vocês" in the changelog (masculine generic); "Proposto" agreeing with prazo; "Aguardando a resposta de {name}." length on narrow screens.
 - **ru:** Предложение ...: noun phrases avoid gendered past tense; собеседник for "the other person"; "Предложенный срок уже прошёл. Предложи другой." repeats the root предлож-.
+
+## Round of 2026-11-05: messages batch (chat, loan cards, blocking, privacy page)
+
+Machine-assisted, not reviewed by a native speaker. Points for the owner's open list:
+
+- **ru:** lines about {name} or "you" were rewritten to avoid gendered past tense (for example «{name}: твой запрос на «{item}» одобрен.», «Пользователь {name} заблокирован тобой», «Вещь у меня»); "Skipped" is «Пропущено владельцем» to keep it apart from "Passed" «Пропущено».
+- **ja:** card buttons use plain forms per the glossary's no-ます rule (受け取った / 返した / 受け取っていない / 受け渡していない / "Not yet" = まだ); a reviewer may prefer softer wording.
+- **tl:** "again later" is "mamaya", which can sound like "later today".
+- **zh-hant:** "Queue offer" (stage chip and preview) is 提供給排隊者, long for a chip.
+- **vi:** "Claimed" (Đã nhận) and "Picked up" (Đã nhận đồ) read alike.
+- **All:** each language's word for "chat" and for "[message removed]" (listed in docs/i18n-dictionary-notes.md, update 2026-11-05).
+
+
+## Round of 2026-11-05 (later): Account settings and the Language page
+
+Machine-assisted, not reviewed by a native speaker. Points for the owner's open list:
+
+- **Language page dialog titles** (copy-en 40): es, fr, pt, ru and vi put the language's own name in quote marks (for example ¿Cambiar el idioma a «Español»?), because language names are lowercase inside a sentence there and the name is shown as written in the list. A reviewer may prefer the plain lowercase name, which would need a separate string without the {language} placeholder.
+- **tl:** English is "English" (as the dictionary already writes it) next to Tagalog spellings such as "Hapones" and "Biyetnames"; "Ingles" and "Vietnamese" are the alternatives.
+- **zh-hant:** Tagalog is 他加祿文, to match the 文 ending of the other names; 他加祿語 is the more usual name in Taiwan.
+- **ar:** Tagalog is التاغالوغية, a transliteration that is not common; the short docked label is إعدادات (without the article) so it appears inside إعدادات الحساب.

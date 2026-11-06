@@ -2,13 +2,13 @@ import { MapPin } from "lucide-react";
 import { CardLink } from "@/components/catalogue/card-link";
 import { DistanceBadge } from "@/components/catalogue/distance-badge";
 import { ItemPhoto } from "@/components/item-photo";
-import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/status-badge";
 import { getT } from "@/i18n/server";
 import { CONDITION_LABEL, damageLabel, feeLabel, type ItemWithQueue } from "@/lib/domain";
 
-// Item tile: art block, then the title and terms (theme card surface). The
-// whole tile presses in on touch (press-surface, globals.css).
+// Item tile: the photo (or art) block, then the title and terms on the page
+// itself (flat: no card surface around it, owner 2026-11-05). The whole tile
+// presses in on touch (press-surface, globals.css).
 // Narrow enough for a two-column phone grid (about 140px at 320px wide):
 // lines truncate and the price row wraps instead of overflowing.
 // `preload`: this card's photo is the one in view on load (leadPhotoIndex, item-photo.tsx).
@@ -37,8 +37,7 @@ export async function ItemCard({
       href={`/item/${item.id}`}
       className="group press-surface block w-full min-w-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <Card className="h-full gap-0 py-0">
-      <div className="relative aspect-[4/3] border-b">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
         <ItemPhoto item={item} preload={preload} className="h-full" artClassName="p-3 pt-9 sm:p-4 sm:pt-10" sizes={sizes} />
         {/* Long translations wrap onto a second line instead of being cut off on a narrow card. */}
         <StatusBadge
@@ -52,7 +51,7 @@ export async function ItemCard({
           approx={item.approx && { lat: item.approx.lat, lng: item.approx.lng, step: item.approx.step }}
         />
       </div>
-      <div className="space-y-1 p-2.5 sm:p-3">
+      <div className="space-y-1 px-0.5 pt-2 pb-1">
         <h3 dir="auto" className="line-clamp-2 text-sm font-semibold sm:line-clamp-1 sm:text-base ltr:text-left rtl:text-right">
           {item.title}
         </h3>
@@ -68,7 +67,6 @@ export async function ItemCard({
           <span>{t("Damage: {damage}", { damage: damageLabel(item, t) })}</span>
         </div>
       </div>
-      </Card>
     </CardLink>
   );
 }

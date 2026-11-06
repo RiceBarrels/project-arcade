@@ -15,7 +15,9 @@ export function FeedbackEntry({ variant }: { variant: FeedbackVariant }) {
   );
 }
 
+/** A failed session read shows nothing: not the sign-in link, which would be wrong for a member. */
 async function SignedInCheck({ variant }: { variant: FeedbackVariant }) {
-  const user = await getCurrentUser().catch(() => null);
-  return <FeedbackTrigger variant={variant} signedIn={!!user} />;
+  const user = await getCurrentUser().catch(() => undefined);
+  if (user === undefined) return null;
+  return <FeedbackTrigger variant={variant} signedIn={user !== null} />;
 }

@@ -33,8 +33,8 @@ export const SEGMENTED_ITEM =
 
 /**
  * The selected segment's background, one piece that slides between them:
- * the registry's selected-tab look (background and shadow; in dark mode its
- * input border and fill). `moved` turns the slide on once someone has made a
+ * the registry's selected-tab look (background and shadow; in dark mode the
+ * input colour as its fill, no border). `moved` turns the slide on once someone has made a
  * choice, so a selection made on load is shown in place. Decoration only:
  * the tabs or items carry the state.
  */
@@ -45,7 +45,7 @@ export function SegmentedThumb({ count, index, moved }: { count: number; index: 
       data-slot="segmented-thumb"
       data-moved={moved || undefined}
       style={{ "--segments": count, "--segment": index } as React.CSSProperties}
-      className="pointer-events-none absolute inset-y-1 start-1 w-[calc(100%/var(--segments)-var(--spacing)*2)] translate-x-[calc(var(--segment)*(100%+var(--spacing)*2))] rounded-md bg-background shadow-sm rtl:-translate-x-[calc(var(--segment)*(100%+var(--spacing)*2))] dark:border dark:border-input dark:bg-input/30"
+      className="pointer-events-none absolute inset-y-1 start-1 w-[calc(100%/var(--segments)-var(--spacing)*2)] translate-x-[calc(var(--segment)*(100%+var(--spacing)*2))] rounded-md bg-background shadow-sm rtl:-translate-x-[calc(var(--segment)*(100%+var(--spacing)*2))] dark:bg-input"
     />
   );
 }

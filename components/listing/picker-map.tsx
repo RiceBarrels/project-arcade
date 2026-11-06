@@ -326,7 +326,7 @@ export default function PickerMap({
         ref={container}
         // size-full, not absolute: MapLibre's own stylesheet makes its container position: relative.
         // Its controls in our tokens (its stylesheet paints them white), and 44px to tap (its own are 29px).
-        className="size-full [&_.maplibregl-canvas:focus-visible]:outline-2 [&_.maplibregl-canvas:focus-visible]:-outline-offset-2 [&_.maplibregl-canvas:focus-visible]:outline-ring [&_.maplibregl-ctrl-attrib]:bg-background/90! [&_.maplibregl-ctrl-attrib]:text-foreground! [&_.maplibregl-ctrl-attrib_a]:text-foreground! [&_.maplibregl-ctrl-group]:border [&_.maplibregl-ctrl-group]:border-border [&_.maplibregl-ctrl-group]:bg-card! [&_.maplibregl-ctrl-group]:shadow-xs! [&_.maplibregl-ctrl-group_button]:size-11! dark:[&_.maplibregl-ctrl-icon]:invert"
+        className="size-full [&_.maplibregl-canvas:focus-visible]:outline-2 [&_.maplibregl-canvas:focus-visible]:-outline-offset-2 [&_.maplibregl-canvas:focus-visible]:outline-ring [&_.maplibregl-ctrl-attrib]:bg-background/90! [&_.maplibregl-ctrl-attrib]:text-foreground! [&_.maplibregl-ctrl-attrib_a]:text-foreground! [&_.maplibregl-ctrl-group_button+button]:border-0! [&_.maplibregl-ctrl-group]:bg-card! [&_.maplibregl-ctrl-group]:shadow-sm! [&_.maplibregl-ctrl-group_button]:size-11! dark:[&_.maplibregl-ctrl-icon]:invert"
       />
       {/* The pin: its tip on the middle of the map. Drawn over the map, so a drag never moves it. */}
       {pin && (

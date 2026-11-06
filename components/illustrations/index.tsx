@@ -21,17 +21,20 @@ export { StepReturnIllustration } from "./step-return";
 
 interface CategoryArt {
   Art: ComponentType<IllustrationProps>;
-  /** Card background behind the art (theme tokens only). */
+  /**
+   * The tile behind the art (theme tokens only). Never the page background: the item tiles are flat
+   * (no card around them), so the tile itself is the shape on the page.
+   */
   bg: string;
 }
 
 const ART: Record<string, CategoryArt> = {
   "hand-tools": { Art: HandToolsIllustration, bg: "bg-secondary" },
   cameras: { Art: CamerasIllustration, bg: "bg-muted" },
-  camping: { Art: CampingIllustration, bg: "bg-background" },
+  camping: { Art: CampingIllustration, bg: "bg-muted" },
   games: { Art: GamesIllustration, bg: "bg-secondary" },
   music: { Art: MusicIllustration, bg: "bg-muted" },
-  sports: { Art: SportsIllustration, bg: "bg-background" },
+  sports: { Art: SportsIllustration, bg: "bg-muted" },
   kitchen: { Art: KitchenIllustration, bg: "bg-secondary" },
   party: { Art: PartyIllustration, bg: "bg-muted" },
 };

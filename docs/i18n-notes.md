@@ -115,7 +115,7 @@ Checked by a second, independent agent per language. Sample messages use the UI 
   - *count strings with classifiers*: The English '{n} item/items' pattern has no slot for the measure word (人, 件, 則, 個). Suggestion: Put the whole phrase in each language's message, e.g. {count} 件物品 and {count} 人.
   - *spacing around placeholders*: The half-width spaces around placeholders look slightly loose when the inserted value is Chinese. Suggestion: A native reviewer should decide, then apply the choice consistently.
   - *{amount} inside sentences*: A hard-coded '$' reads as NT$ to Taiwan readers. Suggestion: Format {amount} with the item's currency through Intl (see number_format).
-  - *[message removed] and DELETE literals*: Database and code literals stay in English. [message removed] sits inside 「」 in the copy file and in privacy.md. Suggestion: Keep them as they are unless the code maps them (copy-zh-hant.md coordination notes 1 and 2).
+  - *[message removed] and DELETE literals*: DELETE stays in English (the code matches it exactly). [message removed] is translated since the messages batch (2026-11-05): the database still stores the English text, but the screen shows the dictionary key "[message removed]" as 「[訊息已移除]」, and the copy file and privacy.md use the same text inside 「」. (Until then it stayed in English as a database literal; copy-zh-hant.md coordination note 1, now resolved.)
 
 ### Spanish (es)
 

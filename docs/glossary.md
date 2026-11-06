@@ -9,7 +9,8 @@ Each language file ends with its own full term table (all candidates and reasons
 
 ## Ground rules for every language
 
-- Kept in English everywhere: `project-arcade`, the `pre-alpha` badge, `DELETE` (code matches it exactly), `[message removed]` (database literal), placeholders `{amount} {item} {left} {Lender} {Name} {n} {email} {listing / user}`, `[contact email]`, `[Link to privacy policy]`.
+- Kept in English everywhere: `project-arcade`, the `pre-alpha` badge, `DELETE` (code matches it exactly), placeholders `{amount} {item} {left} {Lender} {Name} {n} {email} {listing / user}`, `[contact email]`, `[Link to privacy policy]`.
+- `[message removed]`: translated since the messages batch (2026-11-05). The database still stores the English text, but the screen shows the dictionary key "[message removed]" in the reader's language, and the privacy page in each language quotes that same translation (square brackets kept). Before, it stayed in English as a database literal.
 - Damage price is never translated as a deposit, escrow or guarantee (the site holds no money).
 - Lender/borrower avoid banking or money-lending words where the language allows.
 

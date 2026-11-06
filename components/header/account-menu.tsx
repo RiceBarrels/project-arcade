@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronDown, LogOut, MessageSquareText, Settings, User } from "lucide-react";
+import { ChevronDown, LogOut, MessageSquareText, Settings, SunMoon, User } from "lucide-react";
 import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
+import { SignOutForm } from "@/components/sign-out-form";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,12 +13,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/link";
-import { signOut } from "@/lib/auth/actions";
 import { headerChip } from "./styles";
 
 /**
  * Desktop header, signed in: the name opens a menu with the profile,
- * settings, feedback and sign out. Escape and clicking outside close it.
+ * account settings, appearance, feedback and sign out. Escape and clicking
+ * outside close it.
  */
 export function AccountMenu({ name }: { name: string }) {
   const t = useT();
@@ -42,7 +43,12 @@ export function AccountMenu({ name }: { name: string }) {
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/settings">
-              <Settings aria-hidden /> {t("Settings")}
+              <Settings aria-hidden /> {t("Account settings")}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/appearance">
+              <SunMoon aria-hidden /> {t("Appearance")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setFeedbackOpen(true)}>
@@ -54,9 +60,8 @@ export function AccountMenu({ name }: { name: string }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <form ref={signOutForm} action={signOut} hidden>
-        <input type="hidden" name="locale" value={t.locale} />
-      </form>
+      {/* A full page load after signing out (sign-out-form.tsx). */}
+      <SignOutForm ref={signOutForm} hidden />
       <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} returnFocus={trigger} />
     </>
   );

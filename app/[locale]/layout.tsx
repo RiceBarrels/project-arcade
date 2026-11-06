@@ -84,19 +84,21 @@ export default async function RootLayout({
         )}
       </head>
       {/* Phones: app layout. The body is exactly one screen tall and never
-          scrolls; the top bar and the fixed bottom bar stay put and only the
-          content area in between scrolls (relative, so absolutely positioned
-          bits like sr-only headings stay inside it). md and up: a normal page. */}
+          scrolls; the top bar and the bottom bar are fixed and only the content
+          area scrolls, the whole height of the screen, under both bars (glass;
+          globals.css, Phone layout, keeps room for them at its two ends).
+          Relative, so absolutely positioned bits like sr-only headings stay
+          inside it. md and up: a normal page under a sticky header. */}
       <body className="flex min-h-full flex-col bg-background text-foreground max-md:h-dvh max-md:overflow-hidden">
         <I18nProvider locale={locale} messages={getClientMessages(locale)}>
           <TopBar queueLabel={t("My queue")} />
           <div
             data-app-scroll=""
-            className="relative flex flex-1 flex-col max-md:mb-(--bottom-nav-h) max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain"
+            className="relative flex flex-1 flex-col max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain"
           >
             <SiteHeader />
             {/* Phones, while the listing form's steps are on screen (components/listing/wizard.tsx): no bottom space, the steps fill the screen. */}
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-8 md:pt-8 max-md:[html[data-listing-steps]_&]:pb-0">{children}</main>
+            <main className="mx-auto w-full max-w-6xl grow shrink-0 px-4 pt-6 pb-8 md:pt-8 max-md:[html[data-listing-steps]_&]:pb-0 min-h-dvh">{children}</main>
             <SiteFooter />
           </div>
           <Suspense fallback={<BottomNavBar active={null} />}>

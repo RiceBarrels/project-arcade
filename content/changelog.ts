@@ -14,6 +14,28 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    // The messages release, shipped 2026-11-06 (docs/copy-en.md section 26).
+    date: "2026-11-06",
+    heading: msg("Chat with any member"),
+    bullets: [
+      msg("You can now message any member from their profile. The two of you share one chat for everything."),
+      msg("Requests, approvals, handoffs and returns now show up in that chat as cards you answer with a tap."),
+      msg("You can block a member from their profile or your chat, and report a message."),
+      msg("A badge on Messages shows how many chats need your attention."),
+    ],
+  },
+  {
+    // Shipped with the entry above; same date (docs/copy-en.md section 26).
+    date: "2026-11-06",
+    heading: msg("A cleaner look, and settings in new places"),
+    bullets: [
+      msg("The site has a cleaner look, with fewer borders and boxes."),
+      msg("Settings is now called Account settings. Appearance moved to the Me page, or the menu under your name on a computer."),
+      msg("The Language page shows each language in its own name and in yours, and asks before it switches."),
+      msg("On a phone, Back now takes you to where you were on the page."),
+    ],
+  },
+  {
     date: "2026-11-04",
     heading: msg("Meeting places, a map and items near you"),
     bullets: [

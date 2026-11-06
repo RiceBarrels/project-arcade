@@ -75,7 +75,7 @@ function OpenLoansWarning({
       ref={ref}
       role={alert ? "alert" : undefined}
       tabIndex={alert ? -1 : undefined}
-      className="flex items-start gap-2 rounded-lg border border-border bg-secondary p-3 text-sm font-bold text-secondary-foreground outline-none"
+      className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-sm font-bold text-secondary-foreground outline-none"
     >
       <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
       <span>{t(OPEN_LOANS[kind])}</span>
@@ -167,7 +167,7 @@ export function DeleteAccount({ loanBlock }: { loanBlock: OpenLoansKind | null }
       )}
 
       {preview ? (
-        <FocusStatus className="rounded-lg border border-border bg-secondary p-4 font-bold text-secondary-foreground shadow">
+        <FocusStatus className="rounded-lg bg-secondary p-4 font-bold text-secondary-foreground">
           {t(PREVIEW_ONLY)}
         </FocusStatus>
       ) : (
@@ -249,13 +249,13 @@ export function DeleteAccount({ loanBlock }: { loanBlock: OpenLoansKind | null }
                   ref={resultRef}
                   role="alert"
                   tabIndex={-1}
-                  className="rounded-lg border border-border bg-background p-3 text-sm font-bold text-destructive outline-none"
+                  className="text-sm font-bold text-destructive outline-none"
                 >
                   {t(error)}
                 </p>
               )}
 
-              <AlertDialogFooter className="mx-0 mb-0 rounded-lg border-0 bg-transparent p-0">
+              <AlertDialogFooter className="mx-0 mb-0 rounded-lg bg-transparent p-0">
                 <AlertDialogCancel disabled={pending}>{t("Cancel")}</AlertDialogCancel>
                 <Button type="submit" variant="destructive" disabled={!matches || blocked !== null || pending}>
                   {pending ? t("Deleting…") : t("Delete my account")}

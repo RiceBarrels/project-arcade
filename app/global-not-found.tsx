@@ -59,8 +59,8 @@ export default async function GlobalNotFound() {
       <body className="flex min-h-full flex-col bg-background text-foreground max-md:h-dvh max-md:overflow-hidden">
         <I18nProvider locale={locale} messages={getClientMessages(locale)}>
           <TopBar />
-          <div className="flex flex-1 items-center justify-center p-4 max-md:mb-(--bottom-nav-h) max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain">
-            <main className="w-full max-w-md space-y-4 rounded-xl bg-card p-8 text-card-foreground ring-1 ring-foreground/10">
+          <div className="flex flex-1 items-center justify-center p-4 max-md:mb-(--bottom-nav-h) max-md:min-h-0 max-md:overflow-y-auto max-md:overscroll-contain max-md:pt-[calc(var(--top-bar-h)+1rem)]">
+            <main className="w-full max-w-md space-y-4 p-4">
               <p className="text-6xl font-bold">404</p>
               <BodyHeader className="gap-y-4">
                 <BodyHeaderTitle className="text-2xl">{t("Nothing on this shelf")}</BodyHeaderTitle>

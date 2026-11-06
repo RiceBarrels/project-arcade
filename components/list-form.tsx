@@ -37,6 +37,8 @@ import { Link } from "@/i18n/link";
 import { BLOCKED_CATEGORIES, CONDITION_LABEL, categories, damageLabel, feeLabel, photoPublicUrl, WRITES_ENABLED, type Item } from "@/lib/domain";
 import { parseCell, type Cell } from "@/lib/location";
 import { createClient } from "@/lib/supabase/client";
+import { newId } from "@/lib/uuid";
+import { StickyBarRoom } from "@/components/mobile/sticky-bar-room";
 
 type Field = ListingField;
 
@@ -494,7 +496,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
       if (!m.blob) continue;
       setPhase({ step: "upload", n: added.length + 1, total: fresh.length });
       photos.patch(m.key, { status: "uploading" });
-      const path = `${item.owner_id}/${item.id}/${crypto.randomUUID()}.jpg`;
+      const path = `${item.owner_id}/${item.id}/${newId()}.jpg`;
       const { error } = await storage
         .upload(path, m.blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false })
         .catch(() => ({ error: true as const }));
@@ -552,7 +554,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
     const blobs = ready.map((m) => m.blob!);
 
     setPhase({ step: "saving" });
-    pendingId.current ??= crypto.randomUUID();
+    pendingId.current ??= newId();
     const res = await createListing(pendingId.current, input, blobs.length, t.locale).catch(() => ({ ok: false as const, error: LISTING_ERROR }));
     if (!res.ok) {
       setPhase(null);
@@ -574,7 +576,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
       if (paths[i]) continue;
       setPhase({ step: "upload", n: i + 1, total: d.blobs.length });
       photos.patch(d.keys[i], { status: "uploading" });
-      const path = `${d.uid}/${d.id}/${i + 1}-${crypto.randomUUID().slice(0, 8)}.jpg`;
+      const path = `${d.uid}/${d.id}/${i + 1}-${newId().slice(0, 8)}.jpg`;
       const { error } = await storage
         .upload(path, d.blobs[i], { contentType: "image/jpeg", cacheControl: "31536000", upsert: false })
         .catch(() => ({ error: true }));
@@ -629,7 +631,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
 
   if (published) {
     return (
-      <div className="space-y-4 rounded-lg border border-border bg-secondary p-6 text-secondary-foreground shadow-sm">
+      <div className="space-y-4 rounded-lg bg-secondary p-6 text-secondary-foreground">
         <FocusStatus className="text-lg font-bold">
           {published === "preview" ? t("Preview only: nothing was sent or saved yet.") : edit ? t("Changes saved.") : t("Listing published.")}
         </FocusStatus>
@@ -661,8 +663,8 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
       onSubmit={submit}
       noValidate
       aria-busy={busy || checking}
-      // Phones: no card; a column the height of what is left of the screen (useFullScreenSteps).
-      className="space-y-6 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6 max-md:flex max-md:flex-col max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none"
+      // Flat on the page (no card). Phones: a column the height of what is left of the screen (useFullScreenSteps).
+      className="space-y-6 max-md:flex max-md:flex-col"
     >
       {/* From the second step on, the page's own heading gives way to the step's (components/body-header.tsx docks it in the top bar). */}
       {flow.step > 0 && <span data-body-header-docked="" hidden />}
@@ -778,7 +780,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
           role="group"
           aria-labelledby="damage-q"
           aria-describedby="damage-help"
-          className="space-y-3 rounded-lg border border-border bg-accent p-4 text-accent-foreground"
+          className="space-y-3 rounded-lg bg-accent p-4 text-accent-foreground"
         >
           <h2 id="damage-q" className="text-lg font-bold leading-snug">
             {t("If this gets damaged or lost, what should the borrower pay?")}
@@ -818,7 +820,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
             )}
           </p>
           {errors.damage && (
-            <p id={errorId("damage")} role="alert" className="rounded-lg border border-border bg-background p-2 text-sm font-bold text-destructive">
+            <p id={errorId("damage")} role="alert" className="rounded-lg bg-background p-2 text-sm font-bold text-destructive">
               {errors.damage}
             </p>
           )}
@@ -866,7 +868,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
         {edit && (
           <FieldBox label={t("Visibility")}>
             {statusLocked ? (
-              <p className="rounded-lg border border-border bg-muted p-3 text-sm font-bold">{t(STATUS_LOCKED)}</p>
+              <p className="rounded-lg bg-muted p-3 text-sm font-bold">{t(STATUS_LOCKED)}</p>
             ) : (
               <RadioGroup
                 value={status}
@@ -922,7 +924,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
           id="listing-draft"
           tabIndex={-1}
           role="alert"
-          className="space-y-3 rounded-lg border border-border bg-accent p-4 text-accent-foreground outline-none"
+          className="space-y-3 rounded-lg bg-accent p-4 text-accent-foreground outline-none"
         >
           <p className="font-bold">
             {missing > 0
@@ -949,8 +951,10 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
       {!draft && (
         <div
           ref={barRef}
-          className="sticky bottom-0 z-10 -mx-4 mt-auto flex flex-wrap gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] data-keyboard:pb-3 md:hidden"
+          data-sticky-bar=""
+          className="sticky bottom-0 z-10 -mx-4 mt-auto flex flex-wrap gap-3 glass px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] data-keyboard:pb-3 md:hidden"
         >
+          <StickyBarRoom />
           {flow.step !== REVIEW && !flow.fromReview && (
             <p aria-hidden className="w-full text-center text-sm font-medium">
               {t("Step {n} of {total}", { n: flow.step + 1, total: QUESTIONS })}
@@ -1059,7 +1063,7 @@ function Overview({
           <span className="sr-only">{t.plural(answers.photos.length, "{count} photo chosen", "{count} photos chosen")}</span>
           {answers.photos.map((src) => (
             // Eager: at the top of the overview, where an edit opens (and the same photos as the picker's).
-            <Image key={src} src={src} alt="" width={48} height={48} unoptimized loading="eager" className="size-12 rounded-lg border border-border object-cover" />
+            <Image key={src} src={src} alt="" width={48} height={48} unoptimized loading="eager" className="size-12 rounded-lg object-cover" />
           ))}
         </span>
       ) : (
@@ -1086,9 +1090,10 @@ function Overview({
     },
   ];
   return (
-    <ul className="divide-y divide-border rounded-lg border border-border">
+    // Flat (no box around it); the dividers stay, they keep each answer with its Change button.
+    <ul className="divide-y divide-border">
       {rows.map((r) => (
-        <li key={r.step} className="flex items-start justify-between gap-3 p-3">
+        <li key={r.step} className="flex items-start justify-between gap-3 py-3">
           <div className="min-w-0 space-y-1">
             <p className="text-sm font-bold">{r.label}</p>
             <div className="text-sm break-words">{r.value}</div>

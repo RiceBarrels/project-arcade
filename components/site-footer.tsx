@@ -17,7 +17,7 @@ export async function SiteFooter() {
   const t = await getT();
   return (
     // Phones, while the listing form's steps are on screen (html[data-listing-steps], components/listing/wizard.tsx): no footer.
-    <footer className="mt-12 border-t bg-background max-md:[html[data-listing-steps]_&]:hidden">
+    <footer className="mt-12 bg-background max-md:[html[data-listing-steps]_&]:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm font-medium">
         <p>
           {t.rich("<b>{site}</b> is a non-profit community project. No ads, no platform fees, no payments through the site.", {
@@ -46,10 +46,10 @@ export async function SiteFooter() {
   );
 }
 
-/** "Sign up" only for visitors who aren't signed in. */
+/** "Sign up" only for visitors who aren't signed in. A failed session read shows nothing (not "Sign up" to a member). */
 async function SignUpLink({ label }: { label: string }) {
-  const user = await getCurrentUser().catch(() => null);
-  if (user) return null;
+  const user = await getCurrentUser().catch(() => undefined);
+  if (user !== null) return null;
   return (
     <Link href="/signup" className={FOOTER_LINK}>
       {label}

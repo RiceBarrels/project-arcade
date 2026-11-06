@@ -1,7 +1,7 @@
 import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Clock, MapPin } from "lucide-react";
+import { Clock, ListOrdered, MapPin, UserRound } from "lucide-react";
 import { BodyHeader, BodyHeaderTitle } from "@/components/body-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,12 +15,13 @@ import { StatusBadge } from "@/components/status-badge";
 import { localePath } from "@/i18n/config";
 import { Link } from "@/i18n/link";
 import { alternates, getT } from "@/i18n/server";
-import { getItem, getProfile, getProfileStats, itemReturnTime } from "@/lib/data/catalogue";
+import { getItem, getProfile, itemReturnTime, profileStatsOrNull } from "@/lib/data/catalogue";
 import { getCurrentUser } from "@/lib/data/session";
 import { CONDITION_LABEL, damageLabel, feeLabel, getCategory, type ItemWithQueue } from "@/lib/domain";
 import { withReturnTime } from "@/lib/data/me";
 import { createClient } from "@/lib/supabase/server";
 import { TopBar } from "@/components/mobile/top-bar";
+import { StickyBarRoom } from "@/components/mobile/sticky-bar-room";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/item/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -54,17 +55,21 @@ export default async function ItemPage({ params }: PageProps<"/[locale]/item/[id
   );
 }
 
+// The info blocks under the description: flat rows, an icon then the text (no card around them).
+const INFO_ROW = "flex items-start gap-3";
+const INFO_ICON = "mt-0.5 size-5 shrink-0";
+
 async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]">["params"] }) {
   const { id } = await params;
   const item = await getItem(id);
   if (!item) notFound(); // proxy.ts already 404s unknown ids before rendering
-  const [lender, lenderStats, t] = await Promise.all([getProfile(item.owner_id), getProfileStats(item.owner_id), getT()]);
+  const [lender, lenderStats, t] = await Promise.all([getProfile(item.owner_id), profileStatsOrNull(item.owner_id), getT()]);
   const category = getCategory(item.category);
   const inLine = item.queue_length;
   const damage = damageLabel(item, t);
 
   const priceBox = (
-    <div className="rounded-lg border border-border bg-accent p-4 text-accent-foreground shadow-sm sm:p-5">
+    <div className="rounded-lg bg-accent p-4 text-accent-foreground sm:p-5">
       <p className="text-sm font-bold">{t("Damage price")}</p>
       <p className="text-4xl font-bold sm:text-5xl">{damage}</p>
       <p className="mt-2 text-sm font-medium">
@@ -73,7 +78,7 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
           : t("What you'd owe the lender if this comes back damaged or lost. Settled directly between you two.")}{" "}
         {t("The site doesn't collect or hold any money.")}
       </p>
-      <p className="mt-3 border-t border-border pt-3 font-bold">
+      <p className="mt-4 font-bold">
         {item.is_free ? t("Free to borrow") : t("Fee: {fee} (paid directly to the lender)", { fee: feeLabel(item, t) })}
       </p>
     </div>
@@ -102,7 +107,7 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
             item={item}
             preload
             sizes="(min-width: 1024px) 640px, 100vw"
-            className="aspect-video rounded-lg border border-border sm:aspect-[4/3]"
+            className="aspect-video rounded-lg sm:aspect-[4/3]"
             artClassName="p-4 sm:p-8"
           />
           {/* On phones the price sits right under the photo, above the description. */}
@@ -114,18 +119,20 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
           )}
           {/* The public area only (docs/copy-en.md 37.3); the exact address comes with approval. */}
           {item.approx ? (
-            <section aria-labelledby="meeting-area-title" className="space-y-1 rounded-lg border border-border bg-card p-4 shadow-xs">
-              <h2 id="meeting-area-title" className="flex items-start gap-2 font-bold">
-                <MapPin aria-hidden className="mt-0.5 size-5 shrink-0" />
-                <span className="min-w-0 break-words">{t.rich("Meeting area: {area}", { area: <bdi>{item.city}</bdi> })}</span>
-              </h2>
-              <p className="text-sm">{item.approx.step === 0.05 ? t("Within about 7 km") : t("Within about 1.5 km")}</p>
-              <p className="text-sm">{t("The lender shares the exact address after approving your request.")}</p>
-              <PlaceDataCredit className="pt-1" />
+            <section aria-labelledby="meeting-area-title" className={INFO_ROW}>
+              <MapPin aria-hidden className={INFO_ICON} />
+              <div className="min-w-0 flex-1 space-y-1">
+                <h2 id="meeting-area-title" className="font-bold break-words">
+                  {t.rich("Meeting area: {area}", { area: <bdi>{item.city}</bdi> })}
+                </h2>
+                <p className="text-sm">{item.approx.step === 0.05 ? t("Within about 7 km") : t("Within about 1.5 km")}</p>
+                <p className="text-sm">{t("The lender shares the exact address after approving your request.")}</p>
+                <PlaceDataCredit className="pt-1" />
+              </div>
             </section>
           ) : (
-            <p className="flex items-center gap-2 font-medium">
-              <MapPin aria-hidden className="size-5 shrink-0" />
+            <p className={`${INFO_ROW} font-medium`}>
+              <MapPin aria-hidden className={INFO_ICON} />
               {t("Meeting area not set yet")}
             </p>
           )}
@@ -136,36 +143,44 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
             </Suspense>
           )}
 
-          <section aria-labelledby="queue-title" className="rounded-lg border border-border bg-card p-4 shadow-xs">
-            <h2 id="queue-title" className="font-bold">{t.ctx("item page heading", "Queue")}</h2>
-            <p className="text-sm">
-              {inLine > 0
-                ? t.plural(inLine, "{count} person in line.", "{count} people in line.")
-                : item.status === "available"
-                  ? t("Nobody in line. Request it and you're first.")
-                  : t("On loan. Join the queue and you're first when it's back.")}
-              <Suspense fallback={null}>
-                <MyPlace itemId={item.id} inLine={inLine} />
-              </Suspense>
-            </p>
-            <p className="text-xs">{t("When it's your turn you have 48 hours to respond before it passes to the next person.")}</p>
+          <section aria-labelledby="queue-title" className={INFO_ROW}>
+            <ListOrdered aria-hidden className={INFO_ICON} />
+            <div className="min-w-0 flex-1 space-y-1">
+              <h2 id="queue-title" className="font-bold">{t.ctx("item page heading", "Queue")}</h2>
+              <p className="text-sm">
+                {inLine > 0
+                  ? t.plural(inLine, "{count} person in line.", "{count} people in line.")
+                  : item.status === "available"
+                    ? t("Nobody in line. Request it and you're first.")
+                    : t("On loan. Join the queue and you're first when it's back.")}
+                <Suspense fallback={null}>
+                  <MyPlace itemId={item.id} inLine={inLine} />
+                </Suspense>
+              </p>
+              <p className="text-xs">{t("When it's your turn you have 48 hours to respond before it passes to the next person.")}</p>
+            </div>
           </section>
 
           {lender && (
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 shadow-xs">
-              <div>
-                <p className="text-xs font-bold">{t("Lender")}</p>
-                <Link className="inline-flex items-center font-bold underline underline-offset-4" href={`/profile/${lender.id}`}>
-                  <bdi>{lender.display_name}</bdi>
-                </Link>
-                <p className="text-sm">
-                  {t("{returned} returned OK · {damaged} came back damaged", {
-                    returned: lenderStats.loans_completed,
-                    damaged: lenderStats.loans_damaged,
-                  })}
-                </p>
+            <section className={INFO_ROW}>
+              <UserRound aria-hidden className={INFO_ICON} />
+              <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold">{t("Lender")}</p>
+                  <Link className="inline-flex items-center font-bold underline underline-offset-4" href={`/profile/${lender.id}`}>
+                    <bdi>{lender.display_name}</bdi>
+                  </Link>
+                  {lenderStats && (
+                    <p className="text-sm">
+                      {t("{returned} returned OK · {damaged} came back damaged", {
+                        returned: lenderStats.loans_completed,
+                        damaged: lenderStats.loans_damaged,
+                      })}
+                    </p>
+                  )}
+                </div>
+                <ReportButton target="user" targetId={lender.id} />
               </div>
-              <ReportButton target="user" targetId={lender.id} />
             </section>
           )}
           <div className="flex items-center gap-3 text-sm">
@@ -174,9 +189,9 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
           </div>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-[calc(var(--site-header-h)+1rem)] lg:self-start lg:transition-[top] motion-reduce:transition-none">
           <div className="hidden lg:block">{priceBox}</div>
-          <Suspense fallback={<div className="h-40 animate-pulse rounded-lg border border-border bg-muted" aria-hidden />}>
+          <Suspense fallback={<div className="h-40 animate-pulse rounded-lg bg-muted" aria-hidden />}>
             <RequestArea item={item} lenderName={lender?.display_name ?? null} />
           </Suspense>
         </aside>
@@ -235,15 +250,16 @@ const myOpenLoan = cache(async (itemId: string, userId: string) => {
 
 /**
  * When the item is expected back, for everyone and without names
- * (item_return_time; nothing before supabase/16 is applied). The queue box
- * below stays as it is: no wait estimates.
+ * (item_return_time). The queue box below stays as it is: no wait
+ * estimates. A failed read leaves the note out (the cached read throws, so
+ * the next visit asks again).
  */
 async function ReturnTimeNote({ itemId }: { itemId: string }) {
-  const due = await itemReturnTime(itemId);
+  const due = await itemReturnTime(itemId).catch(() => null);
   if (!due) return null;
   return (
-    <p className="flex items-start gap-2 rounded-lg border border-border bg-card p-4 font-bold shadow-xs">
-      <Clock aria-hidden className="mt-0.5 size-5 shrink-0" />
+    <p className={`${INFO_ROW} font-bold`}>
+      <Clock aria-hidden className={INFO_ICON} />
       <span>
         <ExpectedBack dueAt={due.due_at} agreed={due.agreed} />
       </span>
@@ -263,7 +279,7 @@ async function RequestArea({ item, lenderName }: { item: ItemWithQueue; lenderNa
   const canRequest = item.status === "available" && item.queue_length === 0;
   if (!user) {
     return (
-      <div id="request" tabIndex={-1} className="scroll-mt-4 space-y-3 rounded-lg border border-border bg-card p-5 shadow-sm">
+      <div id="request" tabIndex={-1} className="scroll-mt-4 space-y-3">
         <p className="font-bold">{canRequest ? t("Sign in to request this item.") : t("Sign in to join the queue.")}</p>
         <Button asChild size="lg" className="w-full">
           <Link href={`/login?next=${encodeURIComponent(localePath(`/item/${item.id}`, t.locale))}`}>{t("Sign in")}</Link>
@@ -274,7 +290,7 @@ async function RequestArea({ item, lenderName }: { item: ItemWithQueue; lenderNa
   const isOwner = user.id === item.owner_id;
   if (isOwner) {
     return (
-      <div id="request" tabIndex={-1} className="scroll-mt-4 space-y-3 rounded-lg border border-border bg-muted p-4 shadow-sm">
+      <div id="request" tabIndex={-1} className="scroll-mt-4 space-y-3">
         <p className="font-bold">{t("This is your listing. Borrowers will see the request button here.")}</p>
         <Button asChild variant="outline">
           <Link href={`/item/${item.id}/edit`}>{t("Edit listing")}</Link>
@@ -291,7 +307,7 @@ async function RequestArea({ item, lenderName }: { item: ItemWithQueue; lenderNa
   const pos = await myQueuePosition(item.id);
   if (pos) {
     return (
-      <div id="request" tabIndex={-1} className="scroll-mt-4 rounded-lg border border-border bg-card p-5 shadow-sm">
+      <div id="request" tabIndex={-1} className="scroll-mt-4">
         <p className="font-bold">{t("You're #{pos} of {total} in line.", { pos, total: item.queue_length })}</p>
         <Button asChild variant="outline" className="mt-3"><Link href="/queue">{t("Go to my queue")}</Link></Button>
       </div>
@@ -322,7 +338,12 @@ async function StickyRequestBar({ item, damage }: { item: ItemWithQueue; damage:
   if (user && ((await myQueuePosition(item.id)) || (await myOpenLoan(item.id, user.id)))) return null;
   const canRequest = item.status === "available" && item.queue_length === 0;
   return (
-    <div className="sticky bottom-0 z-40 -mx-4 -mb-8 mt-8 flex items-center justify-between gap-3 border-t border-border bg-background px-4 py-3 lg:hidden [body:has([data-request-sent]:not([style*='display:_none']_*))_&]:hidden">
+    <div
+      data-sticky-bar=""
+      className="sticky bottom-0 z-40 -mx-4 -mb-8 mt-8 flex items-center justify-between gap-3 glass px-4 py-3 lg:hidden [body:has([data-request-sent]:not([style*='display:_none']_*))_&]:hidden"
+    >
+      {/* Its height keeps what is focused or scrolled to clear of it (the scroll padding, globals.css). */}
+      <StickyBarRoom />
       {/* The price is never cut off; a long button label wraps instead. */}
       <div className="shrink-0">
         <p className="text-xs font-bold">{t("Damage price")}</p>

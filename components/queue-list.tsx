@@ -4,6 +4,16 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { requestItem, updateQueueEntry, type ActionResult } from "@/components/borrowing/actions";
 import { DAMAGE_PRICE_CHANGED, QUEUE_ERROR } from "@/components/borrowing/shared";
 import { Clock, X } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { CheckField } from "@/components/check-field";
 import { CategoryArtwork, EmptyQueueIllustration } from "@/components/illustrations";
@@ -97,12 +107,12 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
       <h2 ref={headingRef} tabIndex={-1} className="text-xl font-bold outline-none">
         {t.plural(rows.length, "{count} item in your queue", "{count} items in your queue")}
       </h2>
-      <p role="status" aria-live="polite" className={notice ? "rounded-lg border border-border bg-secondary p-3 font-bold text-secondary-foreground" : "sr-only"}>
+      <p role="status" aria-live="polite" className={notice ? "rounded-lg bg-secondary p-3 font-bold text-secondary-foreground" : "sr-only"}>
         {notice}
       </p>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-border bg-muted p-6 text-center">
+        <div className="flex flex-col items-center gap-4 py-6 text-center">
           <EmptyQueueIllustration className="h-auto w-full max-w-64" />
           <p className="font-bold">
             {t.rich("Your queue is empty. <link>Go find something good.</link>", {
@@ -119,7 +129,7 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
           {rows.map((row) => (
             <li key={row.entryId}>
               {row.claimed ? (
-                <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-secondary p-4 text-secondary-foreground shadow-sm">
+                <div className="flex flex-wrap items-center gap-4 rounded-lg bg-secondary p-4 text-secondary-foreground">
                   <Thumb item={row.item} />
                   <p className="min-w-0 flex-1 font-bold">
                     {t("Claimed: {title}. The lender will be in touch about the handoff.", { title: row.item.title })}
@@ -138,12 +148,12 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
                   }
                 />
               ) : row.status === "expired" || row.status === "offered" ? (
-                <div className="flex flex-wrap items-center gap-4 rounded-lg border border-dashed border-border bg-muted p-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <Thumb item={row.item} />
                   <div className="min-w-0 flex-1">
                     <ItemLink item={row.item} />
                     <p className="text-sm">
-                      {t("Time's up. This one moved on to the next person in the queue. You can rejoin the queue any time.")}
+                      {t("Time's up. This one moved on to the next person in the queue. You can join the queue again later.")}
                     </p>
                   </div>
                   <div className="flex gap-2">
@@ -165,7 +175,7 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-card p-4 shadow-sm">
+                <div className="flex flex-wrap items-center gap-4">
                   {row.position !== null ? (
                     <div className="text-center" aria-label={t("Number {position} of {total} in line", { position: row.position, total: row.lineLength })}>
                       <div className="text-3xl font-bold leading-none" aria-hidden>#{row.position}</div>
@@ -195,7 +205,7 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
       )}
       <p className="text-sm">
         {t.rich(
-          "<strong>Why 48 hours?</strong> So items don't sit idle while people are away from their phones. When it's your turn you have 48 hours to respond. Miss it and the item passes to the next person; you can always rejoin.",
+          "<strong>Why 48 hours?</strong> So items don't sit idle while people are away from their phones. When it's your turn you have 48 hours to respond. Miss it and the item passes to the next person; you can join the queue again later.",
           { strong: (c) => <strong>{c}</strong> },
         )}
       </p>
@@ -225,7 +235,7 @@ function waitingText(row: QueueRow, t: Translator) {
 }
 
 function Thumb({ item }: { item: Item }) {
-  return <CategoryArtwork slug={item.category} className="size-16 shrink-0 rounded-lg border border-border p-1" />;
+  return <CategoryArtwork slug={item.category} className="size-16 shrink-0 rounded-lg p-1" />;
 }
 
 function ItemLink({ item }: { item: Item }) {
@@ -245,6 +255,7 @@ function OfferCard({ row, onClaim, onPass }: { row: QueueRow; onClaim: () => voi
   const [ackSafety, setAckSafety] = useState(false);
   const [adult, setAdult] = useState(false);
   const [tried, setTried] = useState(false);
+  const [passing, setPassing] = useState(false);
 
   // Count down from the server's value; tick once a minute after mount.
   const [ms, setMs] = useState(row.msLeft!);
@@ -257,7 +268,7 @@ function OfferCard({ row, onClaim, onPass }: { row: QueueRow; onClaim: () => voi
   const prefix = `ack-${row.entryId}`;
 
   return (
-    <div className={`space-y-3 rounded-lg border border-border p-4 shadow-sm ${lastCall ? "bg-destructive text-destructive-foreground" : "bg-accent text-accent-foreground"}`}>
+    <div className={`space-y-3 rounded-lg p-4 ${lastCall ? "bg-destructive text-destructive-foreground" : "bg-accent text-accent-foreground"}`}>
       <p className="flex items-center gap-2 text-sm font-bold">
         <Clock className="size-4" aria-hidden /> {t("You're up next! #1 of {total}", { total: row.lineLength })}
       </p>
@@ -277,7 +288,7 @@ function OfferCard({ row, onClaim, onPass }: { row: QueueRow; onClaim: () => voi
       {confirming ? (
         <form
           noValidate
-          className="space-y-3 rounded-lg border border-border bg-background p-4 text-foreground"
+          className="space-y-3 rounded-lg bg-background p-4 text-foreground"
           onSubmit={(e) => {
             e.preventDefault();
             setTried(true);
@@ -322,12 +333,29 @@ function OfferCard({ row, onClaim, onPass }: { row: QueueRow; onClaim: () => voi
       ) : (
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setConfirming(true)}>{t("Claim it")}</Button>
-          <Button variant="outline" onClick={onPass}>{t("Pass for now")}</Button>
+          <Button variant="outline" onClick={() => setPassing(true)}>{t("Pass for now")}</Button>
+          {/* The offer is also a card in the chat with the owner (the proxy opens the existing chat). */}
+          <Button asChild variant="ghost">
+            <Link href={`/messages/with/${row.item.owner_id}`}>{t("Open in Messages")}</Link>
+          </Button>
           <Button asChild variant="ghost">
             <Link href={`/item/${row.item.id}`}>{t("View item")}</Link>
           </Button>
         </div>
       )}
+      {/* The same confirm as the offer card's Pass in the chat (plan 1.5, 39.12). */}
+      <AlertDialog open={passing} onOpenChange={setPassing}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.rich("Pass on {item}?", { item: <bdi dir="auto">{row.item.title}</bdi> })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("It goes to the next person in line. You can join the queue again later.")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("Go back")}</AlertDialogCancel>
+            <AlertDialogAction onClick={onPass}>{t("Pass for now")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

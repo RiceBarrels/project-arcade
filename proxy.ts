@@ -18,6 +18,13 @@ import { updateSession } from "@/lib/supabase/proxy";
 //    With Cache Components a page's own notFound() streams after a 200 shell,
 //    so the status check has to happen here. The existence checks are
 //    single-row HEAD queries under the visitor's own RLS.
+// 5. /messages/with/<member id> (D22): an unknown member is a 404, yourself a
+//    307 to /messages, a chat you already have a 307 to it; otherwise the start
+//    page renders. A redirect() inside the streamed page would arrive as a
+//    client-side redirect after a 200, so it is decided here.
+// Steps 4 and 5 run for GET and HEAD only (B1): a Server Action is a POST to the
+// page's own URL, and a 404 or a 307 would lose it (a first message racing the
+// other person's first message, a retry).
 
 // Matches no route, so global-not-found renders with a 404 status. The
 // x-pa-locale request header tells it which language to use (set on every
@@ -46,8 +53,10 @@ const PRIVATE_SECTIONS = new Set(["lending", "queue", "settings", "messages", "r
 const SIGNED_OUT_ONLY = new Set(["login", "signup"]);
 
 // Id routes: the row must exist and be visible to this visitor under RLS
-// (messages: the visitor must be a party to the loan; "preview" is the sample thread).
-const ID_TABLES: Record<string, string> = { item: "items", profile: "profiles", messages: "loans" };
+// (messages: the visitor must be a member of the chat; "preview" is the sample chat,
+// a static route of its own, and "with" is step 5). An old /messages/<loanId> link
+// (before chats, a thread was a loan) goes to that loan's chat at that loan (307).
+const ID_TABLES: Record<string, string> = { item: "items", profile: "profiles", messages: "conversations" };
 
 function safeDecode(s: string) {
   try {
@@ -128,7 +137,24 @@ export async function proxy(request: NextRequest) {
     return redirectTo(safeNextPath(request.nextUrl.searchParams.get("next"), `/${first}/profile`));
   }
 
-  if (id !== undefined && rest.length === 0 && section !== undefined && Object.hasOwn(ID_TABLES, section)) {
+  const read = request.method === "GET" || request.method === "HEAD";
+
+  if (read && section === "messages" && id === "with" && rest.length === 1) {
+    const key = safeDecode(rest[0]);
+    if (key === null || !isUuid(key)) return notFound();
+    // signed in here (messages is private). One answer: not_found, self, or the existing chat's id.
+    const { data, error } = await session.supabase.rpc("conversation_with", { p_other: key });
+    const row = (Array.isArray(data) ? data[0] : data) as { conversation_id?: string | null; state?: string } | null | undefined;
+    // On a lookup error the page renders (it asks again and copes), as for the checks below.
+    if (!error && row) {
+      if (row.state === "not_found") return notFound();
+      if (row.state === "self") return redirectTo(`/${first}/messages`);
+      if (row.conversation_id) return redirectTo(`/${first}/messages/${row.conversation_id}`);
+    }
+    return session.response();
+  }
+
+  if (read && id !== undefined && rest.length === 0 && section !== undefined && Object.hasOwn(ID_TABLES, section)) {
     const key = safeDecode(id);
     if (section === "messages" && key === "preview") return session.response();
     if (key === null || !isUuid(key)) return notFound();
@@ -139,7 +165,15 @@ export async function proxy(request: NextRequest) {
     const { count, error } = await lookup;
     // On a lookup error, let the page render (its own notFound() still guards
     // the content) rather than turning an outage into a wall of 404s.
-    if (!error && count === 0) return notFound();
+    if (!error && count === 0) {
+      if (section !== "messages") return notFound();
+      // Not a chat of yours: maybe one of your loans (parties only, RLS).
+      const { data: loan, error: loanError } = await session.supabase.from("loans").select("conversation_id").eq("id", key).maybeSingle();
+      const chat = (loan as { conversation_id?: string | null } | null)?.conversation_id;
+      if (loanError) return session.response();
+      if (!chat) return notFound();
+      return redirectTo(`/${first}/messages/${chat}?loan=${key}`);
+    }
   }
 
   return session.response();

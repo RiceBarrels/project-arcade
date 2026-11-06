@@ -15,7 +15,8 @@ export function EmailOnlyForm({ kind, button, helper }: { kind: keyof typeof ACT
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(ACTIONS[kind], {});
   return (
-    <form onSubmit={submitWith(action)} noValidate className="space-y-4">
+    // action: before hydration (or without scripts) a POST to the Server Action, not a GET with the email in the URL.
+    <form action={action} onSubmit={submitWith(action)} noValidate className="space-y-4">
       <input type="hidden" name="locale" value={t.locale} />
       <TextField name="email" label={t("Email")} type="email" autoComplete="email" hint={helper} error={state.fields?.email} required />
       <FormError message={state.error} />

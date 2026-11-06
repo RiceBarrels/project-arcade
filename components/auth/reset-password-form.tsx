@@ -10,7 +10,8 @@ export function ResetPasswordForm() {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(updatePassword, {});
   return (
-    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
+    // action: before hydration (or without scripts) a POST to the Server Action, not a GET with the password in the URL.
+    <form action={action} onSubmit={submitWith(action)} noValidate className="space-y-5">
       <input type="hidden" name="locale" value={t.locale} />
       <TextField
         name="password"

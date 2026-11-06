@@ -2,9 +2,10 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { BarFrame } from "@/components/mobile/top-bar";
+import { viewTopOf } from "./motion";
 import { CatalogueSearch } from "./search-box";
 
-/** Phones: the bar sits above the scrolling content area; from md up there is nothing to dock. */
+/** Phones: the bar sits over the top of the scrolling content area; from md up there is nothing to dock. */
 const PHONE = "(width < 48rem)";
 const IDS = { band: "home-q", dock: "home-q-dock" } as const;
 
@@ -71,8 +72,8 @@ export function HomeSearch() {
       cancelAnimationFrame(settle);
       settle = requestAnimationFrame(() => (settle = requestAnimationFrame(() => box.removeAttribute("data-dock-instant"))));
     };
-    /** Under the bar: the band's search has gone above the scrolling area's top edge. */
-    const under = () => phone.matches && el.getBoundingClientRect().bottom <= scroller.getBoundingClientRect().top + 1;
+    /** Under the bar: the band's search has gone above the visible area's top edge (the bar's lower edge). */
+    const under = () => phone.matches && el.getBoundingClientRect().bottom <= viewTopOf(scroller) + 1;
     const apply = () => {
       // Hidden (Home kept mounted while another page shows): nothing to measure; it is set again on return.
       if (el.getClientRects().length === 0) {

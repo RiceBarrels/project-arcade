@@ -11,7 +11,7 @@ import type { MapPoint } from "@/lib/data/browse";
 // chunk, the CSS and the tiles load. Copy: docs/copy-en.md section 28.1.
 
 // Tall enough to move around in on a phone, never the whole screen (the page still scrolls past it).
-const FRAME = "h-[min(70svh,35rem)] overflow-hidden rounded-lg border border-border bg-muted shadow-sm";
+const FRAME = "h-[min(70svh,35rem)] overflow-hidden rounded-lg bg-muted";
 
 /** Fills the map frame while the map loads, or instead of it. */
 function Message({ children }: { children: React.ReactNode }) {

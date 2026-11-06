@@ -57,7 +57,7 @@ export function FormError({ message }: { message?: string }) {
   const t = useT();
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-lg border bg-background p-3 text-sm font-bold text-destructive">
+    <p role="alert" className="text-sm font-bold text-destructive">
       {t(message, { sender: EMAIL_SENDER })}
     </p>
   );

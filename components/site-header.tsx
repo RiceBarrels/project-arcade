@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ListOrdered, MessagesSquare, Handshake } from "lucide-react";
 import { CategoryNav } from "@/components/header/category-nav";
 import { Button } from "@/components/ui/button";
+import { HeaderFold } from "@/components/header/header-fold";
 import { HeaderLink } from "@/components/header/header-link";
 import { HeaderSearch } from "@/components/header/header-search";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -16,16 +17,29 @@ import { SITE_NAME, SITE_STAGE } from "@/lib/site";
 // may wrap at the narrowest widths in the longer languages. Row 2:
 // the categories (components/header/category-nav.tsx). Static chrome
 // prerenders; the signed-in slot and the parts that read the URL stream in.
+// Sticky at the top of the page (owner, 2026-11-05), glass, so the page shows
+// through softly as it scrolls under it. Scrolling down folds row 2 up under
+// row 1, scrolling up brings it back (owner, 2026-11-06; header-fold.tsx):
+// row 2 slides up inside its own clip and the glass (a layer behind both
+// rows) moves up with it, so only transform and opacity change and the
+// header keeps its height in the page. While folded the header lets clicks
+// through below row 1. The height on screen is kept in --site-header-h for
+// what must stay clear of it (globals.css, Desktop header).
 export async function SiteHeader() {
   const t = await getT();
   return (
-    <header className="hidden md:block">
-      <div className="border-b bg-background">
+    <header className="group/header hidden md:sticky md:top-0 md:z-40 md:block data-folded:pointer-events-none">
+      <HeaderFold />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 glass transition-[translate] motion-reduce:transition-none group-data-folded/header:-translate-y-(--site-header-fold)"
+      />
+      <div data-header-top="" className="pointer-events-auto relative">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 xl:flex-nowrap xl:gap-4">
           <Link href="/" className="flex shrink-0 items-center">
             <span className="flex flex-col items-start text-start leading-none">
               <bdi className="text-xl font-bold">{SITE_NAME}</bdi>
-              <span className="mt-1 text-xs text-muted-foreground">{SITE_STAGE}</span>
+              <span className="mt-1 text-xs text-foreground">{SITE_STAGE}</span>
             </span>
           </Link>
           <div className="order-last basis-full xl:order-none xl:min-w-64 xl:flex-1 xl:basis-auto">
@@ -40,7 +54,7 @@ export async function SiteHeader() {
             </Button>
             <TooltipProvider delayDuration={300}>
               <HeaderLink href="/queue" label={t("My queue")} icon={<ListOrdered aria-hidden className="size-4" />} />
-              <HeaderLink href="/messages" label={t("Messages")} icon={<MessagesSquare aria-hidden className="size-4" />} />
+              <HeaderLink href="/messages" label={t("Messages")} icon={<MessagesSquare aria-hidden className="size-4" />} unread />
             </TooltipProvider>
             <Suspense fallback={<UserSlotFallback />}>
               <UserSlot />
@@ -48,8 +62,8 @@ export async function SiteHeader() {
           </nav>
         </div>
       </div>
-      <div className="border-b bg-background">
-        <div className="mx-auto max-w-6xl px-3">
+      <div data-header-fold="" className="relative overflow-clip">
+        <div className="mx-auto max-w-6xl px-3 transition-[translate,opacity] motion-reduce:transition-none group-data-folded/header:-translate-y-full group-data-folded/header:opacity-0">
           <CategoryNav />
         </div>
       </div>

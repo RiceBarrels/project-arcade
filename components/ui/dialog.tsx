@@ -41,7 +41,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 scrim duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -70,7 +70,7 @@ function DialogContent({
         className={cn(
           // Phones: a bottom sheet (full width, slides up, scrolls, clears the home
           // indicator). md and up: the registry's centred dialog.
-          "fixed z-50 grid w-full gap-4 bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[90dvh] max-md:overflow-y-auto max-md:rounded-t-xl max-md:pb-[max(env(safe-area-inset-bottom),1rem)] max-md:duration-200 max-md:data-open:slide-in-from-bottom max-md:data-closed:slide-out-to-bottom md:top-1/2 md:start-1/2 md:max-h-[calc(100dvh-2rem)] md:max-w-sm md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-y-auto md:rounded-xl md:duration-100 md:data-open:zoom-in-95 md:data-closed:zoom-out-95 md:rtl:translate-x-1/2",
+          "fixed z-50 grid w-full gap-4 bg-popover p-4 text-sm text-popover-foreground shadow-lg outline-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[90dvh] max-md:overflow-y-auto max-md:rounded-t-xl max-md:pb-[max(env(safe-area-inset-bottom),1rem)] max-md:duration-200 max-md:data-open:slide-in-from-bottom max-md:data-closed:slide-out-to-bottom md:top-1/2 md:start-1/2 md:max-h-[calc(100dvh-2rem)] md:max-w-sm md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-y-auto md:rounded-xl md:duration-100 md:data-open:zoom-in-95 md:data-closed:zoom-out-95 md:rtl:translate-x-1/2",
           className
         )}
         {...props}
@@ -119,7 +119,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl bg-muted/50 p-4 sm:flex-row sm:justify-end",
         className
       )}
       {...props}

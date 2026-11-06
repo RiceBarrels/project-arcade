@@ -127,6 +127,44 @@ export const BLOCKED_CATEGORIES = [msg("Power tools"), msg("Vehicles"), msg("Cli
 export const RESPONSE_WINDOW_HOURS = 48;
 export const LAST_CALL_HOURS = 6;
 
+// ---- Messages and loan cards (supabase/26-28) -------------------------------
+// Mirrors of the SQL limits, for copy and display only: the database is the
+// authority and refuses on its own (docs/messages-plan.md 1.10).
+
+/** Longest text message, after trimming (messages.body check, supabase/05). */
+export const MESSAGE_MAX = 2000;
+/** Texts per sender per minute, and the loose hourly cap on top (messages_rate_limit, 26). */
+export const MESSAGES_PER_MINUTE = 30;
+export const MESSAGES_PER_HOUR = 300;
+/** New chats a member may start in a rolling 24 hours (message, request or queue join to someone new). */
+export const NEW_CONVERSATIONS_PER_DAY = 20;
+/** Queue joins per member per item in 7 days (queue_join_guard, 26). */
+export const QUEUE_JOINS_PER_ITEM_PER_WEEK = 3;
+/** Blocks per member (block_member, 26). */
+export const BLOCKS_MAX = 1000;
+/** The person who did not confirm a handoff can undo it this long after it (27). */
+export const HANDOFF_UNDO_HOURS = 24;
+/** A damage report needs the handoff to be this old (13), or HANDOFF_UNDO_HOURS when only the lender confirmed it (28). */
+export const DAMAGE_WAIT_HOURS = 1;
+/** Return-time proposals per person per loan in 24 hours (loans_cards, 27). */
+export const PROPOSALS_PER_PERSON_PER_DAY = 5;
+/** Address-update cards per loan in 24 hours (share_meeting_place, 27). */
+export const ADDRESS_SHARES_PER_DAY = 3;
+/** Timeline items per page (texts and cards together). */
+export const MESSAGES_PAGE = 50;
+/** A ?loan= window starts this many items before that loan's newest card and runs to the newest item... */
+export const LOAN_WINDOW_BEFORE = 10;
+/** ...unless that is more than this many items; then the newest page opens instead. */
+export const LOAN_WINDOW_MAX = 200;
+/** Polling while there is no realtime (29): an open chat, the list, the unread badge. */
+export const POLL_CONVERSATION_MS = 20_000;
+export const POLL_LIST_MS = 60_000;
+export const POLL_UNREAD_MS = 60_000;
+/** A read mark is sent at most this often per chat. */
+export const READ_MARK_MIN_MS = 5_000;
+/** Live updates through supabase/29 (later batch). */
+export const REALTIME_ENABLED = false;
+
 export function getCategory(slug: string) {
   return categories.find((c) => c.slug === slug);
 }

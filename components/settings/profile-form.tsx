@@ -127,7 +127,7 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
       </Field>
 
       {formError && (
-        <p role="alert" className="rounded-lg border border-border bg-background p-3 text-sm font-bold text-destructive">
+        <p role="alert" className="text-sm font-bold text-destructive">
           {t(formError)}
         </p>
       )}
@@ -139,7 +139,7 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
         {notice && (
           <FocusStatus
             key={notice.n}
-            className="rounded-lg border border-border bg-secondary px-3 py-2 text-sm font-bold text-secondary-foreground shadow-xs"
+            className="rounded-lg bg-secondary px-3 py-2 text-sm font-bold text-secondary-foreground"
           >
             {t(notice.text)}
           </FocusStatus>

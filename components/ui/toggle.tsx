@@ -11,7 +11,9 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-input bg-transparent hover:bg-muted",
+        // Project change (borderless): the resting fill stands in for the outline, so pressed is a step
+        // darker (input), never the same muted as at rest (4号's review, 2026-11-06).
+        outline: "border border-transparent bg-muted hover:bg-input aria-pressed:bg-input data-[state=on]:bg-input",
       },
       size: {
         default:

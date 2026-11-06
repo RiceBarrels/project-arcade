@@ -10,18 +10,18 @@ import { cn } from "@/lib/utils";
  * OpenStreetMap credit and its licence), and the link-back its free plan asks
  * for next to results from its search.
  */
-export function PlaceDataCredit({ className }: { className?: string }) {
+export function PlaceDataCredit({ className, tabIndex }: { className?: string; tabIndex?: number }) {
   const t = useT();
   return (
     <p className={cn("text-xs", className)}>
       {t.rich("Data © <osm>OpenStreetMap</osm> contributors, ODbL 1.0. Search by <liq>LocationIQ.com</liq>", {
         osm: (c) => (
-          <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-4">
+          <a href="https://www.openstreetmap.org/copyright" tabIndex={tabIndex} className="underline underline-offset-4">
             {c}
           </a>
         ),
         liq: (c) => (
-          <a href="https://locationiq.com/?ref=link-back" className="underline underline-offset-4">
+          <a href="https://locationiq.com/?ref=link-back" tabIndex={tabIndex} className="underline underline-offset-4">
             {c}
           </a>
         ),

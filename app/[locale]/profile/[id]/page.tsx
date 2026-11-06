@@ -2,14 +2,16 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { alternates, getT } from "@/i18n/server";
-import { Avatar } from "@/components/avatar";
 import { displayName } from "@/components/display-name";
 import { BodyHeader, BodyHeaderDescription, BodyHeaderTitle } from "@/components/body-header";
 import { ItemCard } from "@/components/item-card";
 import { leadPhotoIndex } from "@/components/item-photo";
 import { ProfileStatsGrid } from "@/components/profile-stats";
-import { ReportButton } from "@/components/report-button";
-import { getProfile, getProfileStats, itemsByOwner } from "@/lib/data/catalogue";
+import { MemberAvatar } from "@/components/member-avatar";
+import { MessageButton, ProfileMenu } from "@/components/messages/profile-actions";
+import type { Person } from "@/components/messages/types";
+import { getProfile, itemsByOwner, profileStatsOrNull } from "@/lib/data/catalogue";
+import { getBlockContext } from "@/lib/data/conversations";
 import { getCurrentUser } from "@/lib/data/session";
 import { memberSince } from "@/lib/domain";
 import { TopBar } from "@/components/mobile/top-bar";
@@ -41,15 +43,15 @@ async function ProfileContent({ params }: { params: PageProps<"/[locale]/profile
   const { id } = await params;
   const [person, t] = await Promise.all([getProfile(id), getT()]);
   if (!person) notFound(); // proxy.ts already 404s unknown ids before rendering
-  const [stats, listings] = await Promise.all([getProfileStats(person.id), itemsByOwner(person.id)]);
+  const [stats, listings] = await Promise.all([profileStatsOrNull(person.id), itemsByOwner(person.id)]);
   // The one card photo in view on load, preloaded (item-photo.tsx), as in the home page results.
   const lead = leadPhotoIndex(listings);
 
   return (
     <div className="space-y-8">
       <TopBar back fallback="/" />
-      <BodyHeader className="flex flex-wrap items-center gap-5 rounded-lg border border-border bg-card p-5 shadow sm:p-6">
-        <Avatar className="bg-secondary" />
+      <BodyHeader className="flex flex-wrap items-center gap-5">
+        <MemberAvatar size="xl" tone="secondary" />
         <div className="min-w-0 flex-1">
           <BodyHeaderTitle dir="auto" className="text-3xl break-words ltr:text-left rtl:text-right">
             {displayName(person.display_name)}
@@ -61,14 +63,15 @@ async function ProfileContent({ params }: { params: PageProps<"/[locale]/profile
           </BodyHeaderDescription>
           {person.bio && <p dir="auto" className="mt-1 text-sm ltr:text-left rtl:text-right">{person.bio}</p>}
         </div>
-        {/* Keeps the Report button out of the header's own button placement; gone when empty (your own profile). */}
-        <div className="empty:hidden">
+        {/* "Message {name}" (the one that docks in the phone bar) and "More actions" (Report, Block); gone when
+            empty (your own profile). Read per visitor, never inside the cached profile reads. */}
+        <div className="flex flex-wrap items-center gap-2 empty:hidden">
           <Suspense fallback={null}>
-            <ReportUnlessSelf personId={person.id} />
+            <ProfileActions person={{ id: person.id, display_name: person.display_name }} />
           </Suspense>
         </div>
       </BodyHeader>
-      <ProfileStatsGrid stats={stats} />
+      {stats && <ProfileStatsGrid stats={stats} />}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">{t("Listings")}</h2>
         {listings.length === 0 ? (
@@ -83,7 +86,15 @@ async function ProfileContent({ params }: { params: PageProps<"/[locale]/profile
   );
 }
 
-async function ReportUnlessSelf({ personId }: { personId: string }) {
+async function ProfileActions({ person }: { person: Person }) {
   const user = await getCurrentUser();
-  return user?.id === personId ? null : <ReportButton target="user" targetId={personId} inBodyHeader />;
+  if (user?.id === person.id) return null;
+  // Signed out: both still show; their links and actions send the visitor to sign in.
+  const { blocked, risks } = user ? await getBlockContext(user.id, person.id) : { blocked: false, risks: [] };
+  return (
+    <>
+      <MessageButton person={person} />
+      <ProfileMenu person={person} blocked={blocked} risks={risks} />
+    </>
+  );
 }

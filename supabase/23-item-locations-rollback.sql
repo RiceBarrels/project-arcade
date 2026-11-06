@@ -7,6 +7,13 @@
 -- ORDER: if 21-realtime is applied, nothing here depends on it; the five tables of 23 were never in the realtime publication.
 begin;
 
+do $pre$
+begin
+  if to_regclass('public.loan_cards') is not null then
+    raise exception 'roll back 27-loan-cards first (27-loan-cards-rollback.sql): 27 replaced loans_meeting_place and share_meeting_place, which this file drops';
+  end if;
+end $pre$;
+
 drop trigger if exists loans_meeting_place on public.loans;
 drop trigger if exists items_approx_point on public.items;
 drop trigger if exists item_locations_sync on public.item_locations;

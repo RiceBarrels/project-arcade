@@ -11,7 +11,9 @@ export function LoginForm({ next }: { next?: string }) {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(signIn, {});
   return (
-    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
+    // action: before hydration (or without scripts) the browser posts to the Server Action, never a GET with the
+    // fields in the URL. With scripts, submitWith cancels that and dispatches without React's form reset.
+    <form action={action} onSubmit={submitWith(action)} noValidate className="space-y-5">
       <input type="hidden" name="locale" value={t.locale} />
       <input type="hidden" name="next" value={next ?? ""} />
       <TextField name="email" label={t("Email")} type="email" autoComplete="email" required />

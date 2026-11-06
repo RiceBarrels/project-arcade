@@ -10,7 +10,7 @@ import type PickerMap from "./picker-map";
 // first shown (the address step, the overview's preview).
 
 /** The map's frame (as the home map's, components/area-map-loader.tsx). */
-export const MAP_FRAME = "overflow-hidden rounded-lg border border-border bg-muted shadow-sm";
+export const MAP_FRAME = "overflow-hidden rounded-lg bg-muted";
 
 /** Fills the frame while the map loads, or instead of it. */
 export function MapMessage({ children }: { children: React.ReactNode }) {

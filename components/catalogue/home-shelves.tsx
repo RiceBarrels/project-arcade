@@ -6,7 +6,7 @@ import { useMyPosition, useRoundedPosition } from "@/components/my-position";
 import { Link } from "@/i18n/link";
 import { nearestWithin, type LatLng } from "@/lib/location";
 import { DistanceFrom, PositionOrder } from "./distance-badge";
-import { msOf, scrollerOf } from "./motion";
+import { msOf, scrollerOf, viewTopOf } from "./motion";
 
 /** One home row, as ids (each card is sent once, in `cards`). */
 export type HomeRow = { key: string; title: string; icon: ReactNode; href?: string; ids: string[] };
@@ -117,9 +117,8 @@ export function HomeShelves({ rows, cards, lead, places, nearYouTitle, seeAll }:
     const anchor = firstRow.current;
     if (!anchor) return;
     const scroller = scrollerOf(anchor) as HTMLElement;
-    const doc = scroller === document.scrollingElement;
     const top = anchor.getBoundingClientRect().top;
-    const viewTop = doc ? 0 : scroller.getBoundingClientRect().top;
+    const viewTop = viewTopOf(scroller);
     const go = (mode: Mode) => {
       plan.current = { mode, top, scroller };
       // Our own correction only: the browser's scroll anchoring would add its own.
@@ -138,9 +137,7 @@ export function HomeShelves({ rows, cards, lead, places, nearYouTitle, seeAll }:
     // document): turning a phone switches the layout between the content area scrolling and the page.
     const out = () => {
       if (anchor.getClientRects().length === 0) return setRecheck((n) => n + 1);
-      const now = scrollerOf(anchor);
-      const nowTop = now === document.scrollingElement ? 0 : now.getBoundingClientRect().top;
-      if (anchor.getBoundingClientRect().bottom <= nowTop) setRecheck((n) => n + 1);
+      if (anchor.getBoundingClientRect().bottom <= viewTopOf(scrollerOf(anchor))) setRecheck((n) => n + 1);
     };
     document.addEventListener("scroll", out, { capture: true, passive: true });
     const box = new ResizeObserver(out);

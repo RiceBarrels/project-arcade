@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter, useT } from "@/i18n/client";
 import { Link } from "@/i18n/link";
 import type { Item } from "@/lib/domain";
@@ -58,7 +57,7 @@ export function MyListings({ items }: { items: MyListing[] }) {
         </h2>
         {items.length > 0 && <p className="text-sm">{t("Taken-down listings are only visible to you. You can relist them any time.")}</p>}
       </div>
-      <p role="status" aria-live="polite" className={notice ? "rounded-lg border border-border bg-secondary p-3 font-bold text-secondary-foreground" : "sr-only"}>
+      <p role="status" aria-live="polite" className={notice ? "rounded-lg bg-secondary p-3 font-bold text-secondary-foreground" : "sr-only"}>
         {notice}
       </p>
       {items.length === 0 ? (
@@ -72,13 +71,14 @@ export function MyListings({ items }: { items: MyListing[] }) {
           })}
         </p>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {items.map((item) => (
             <li key={item.id}>
-              <Card>
-                <CardHeader className="grid-cols-[auto_1fr] items-center gap-x-3">
-                  <ItemPhoto item={item} sizes="64px" className="row-span-2 size-16 rounded-lg border border-border" artClassName="p-1" />
-                  <CardTitle className="min-w-0 text-base font-bold">
+              {/* A flat row (no card): photo, title and status, then the actions. */}
+              <div className="space-y-3">
+                <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1">
+                  <ItemPhoto item={item} sizes="64px" className="row-span-2 size-16 rounded-lg" artClassName="p-1" />
+                  <div className="min-w-0 text-base font-bold">
                     {item.status === "hidden" ? (
                       <bdi>{item.title}</bdi>
                     ) : (
@@ -86,15 +86,15 @@ export function MyListings({ items }: { items: MyListing[] }) {
                         <bdi>{item.title}</bdi>
                       </Link>
                     )}
-                  </CardTitle>
+                  </div>
                   <Badge variant={item.status === "available" ? "default" : "secondary"} className="w-fit">
                     {item.status === "available" ? t("Listed") : item.status === "hidden" ? t("Taken down") : t("On loan")}
                   </Badge>
-                </CardHeader>
+                </div>
                 {item.status === "hidden" && item.photos.length === 0 && (
-                  <p className="px-4 text-sm">{t(NO_PHOTOS_RELIST)}</p>
+                  <p className="text-sm">{t(NO_PHOTOS_RELIST)}</p>
                 )}
-                <CardFooter className="flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button asChild variant="outline">
                     <Link href={`/item/${item.id}/edit`}>{t("Edit")}</Link>
                   </Button>
@@ -129,8 +129,8 @@ export function MyListings({ items }: { items: MyListing[] }) {
                   >
                     {t("Delete this listing")}
                   </Button>
-                </CardFooter>
-              </Card>
+                </div>
+              </div>
             </li>
           ))}
         </ul>

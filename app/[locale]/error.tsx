@@ -10,7 +10,7 @@ import { Link } from "@/i18n/link";
 export default function Error({ retry }: { error: unknown; retry: () => void }) {
   const t = useT();
   return (
-    <div className="mx-auto max-w-md space-y-4 rounded-lg border bg-card p-6 shadow-sm">
+    <div className="mx-auto max-w-md space-y-4">
       <BodyHeader className="gap-y-4">
         <BodyHeaderTitle className="text-2xl">{t("Something went wrong")}</BodyHeaderTitle>
         <BodyHeaderDescription className="font-medium">

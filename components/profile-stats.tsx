@@ -14,9 +14,9 @@ export async function ProfileStatsGrid({ stats }: { stats: ProfileStats }) {
     { label: t("Returned damaged"), value: stats.borrowed_damaged == null ? "–" : t.number(stats.borrowed_damaged), hint: t("as borrower") },
   ];
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
       {cells.map((c) => (
-        <div key={c.label} className="rounded-lg border border-border bg-card p-3 text-center shadow-xs">
+        <div key={c.label} className="text-center">
           <dt className="text-xs font-bold">{c.label}</dt>
           <dd className="text-3xl font-bold">{c.value}</dd>
           <dd className="text-xs">{c.hint}</dd>

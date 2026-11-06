@@ -163,9 +163,10 @@ export async function getItem(id: string): Promise<ItemWithQueue | null> {
 
 /**
  * The return time of the item's open loan (approved or handed off), public
- * and without names (item_return_time, supabase/16). null: nothing is out,
- * or 16 isn't applied yet (the function is missing). The loan actions
- * updateTag("item:<id>") whenever it changes.
+ * and without names (item_return_time, supabase/16). null: nothing is out.
+ * The loan actions updateTag("item:<id>") whenever it changes. A failed read
+ * throws, so it is never stored as "nothing is out"; callers that can do
+ * without it catch outside.
  */
 export async function itemReturnTime(itemId: string): Promise<{ due_at: string | null; agreed: boolean } | null> {
   "use cache";
@@ -173,7 +174,7 @@ export async function itemReturnTime(itemId: string): Promise<{ due_at: string |
   cacheLife("minutes");
   cacheTag("items", `item:${itemId}`);
   const { data, error } = await createPublicClient().rpc("item_return_time", { p_item: itemId });
-  if (error) return null;
+  if (error) throw error;
   const row = (Array.isArray(data) ? data[0] : data) as { due_at?: string | null; agreed?: boolean } | null | undefined;
   return row ? { due_at: row.due_at ?? null, agreed: row.agreed === true } : null;
 }
@@ -217,6 +218,15 @@ export async function getProfileStats(id: string): Promise<ProfileStats> {
     // Not returned by profile_stats() yet; null renders as "not tracked yet".
     borrowed_damaged: typeof row?.borrowed_damaged === "number" ? row.borrowed_damaged : null,
   };
+}
+
+/**
+ * profile_stats for a page that can do without it: null when the read fails, and the page leaves the
+ * stats out instead of showing the error page. Caught here, outside the cached read: that read throws,
+ * so a failure is never stored and the next visit asks again.
+ */
+export function profileStatsOrNull(id: string): Promise<ProfileStats | null> {
+  return getProfileStats(id).catch(() => null);
 }
 
 /** Home page trust strip: real counts from public data. */

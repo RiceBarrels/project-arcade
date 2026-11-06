@@ -19,7 +19,7 @@ export function DevicePrefs() {
   }, []);
 
   return (
-    <section aria-labelledby="settings-device" className="rounded-lg border border-border bg-card p-5 text-card-foreground shadow sm:p-6">
+    <section aria-labelledby="settings-device">
       <h2 id="settings-device" className="mb-4 flex items-center gap-2 text-2xl font-bold">
         <Smartphone aria-hidden className="size-6" /> {t("This device")}
       </h2>

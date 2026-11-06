@@ -86,8 +86,8 @@ function inline(text: string): ReactNode {
 
 const BOX: Record<string, string> = {
   draft: "rounded-lg bg-destructive p-4 font-bold text-destructive-foreground",
-  summary: "rounded-lg bg-accent p-4 font-medium text-accent-foreground shadow-xs",
-  note: "rounded-lg border bg-card p-4 font-medium shadow-xs",
+  summary: "rounded-lg bg-accent p-4 font-medium text-accent-foreground",
+  note: "rounded-lg bg-muted p-4 font-medium",
 };
 
 function renderBlock(b: Block, key: number, inSection: boolean): ReactNode {
@@ -165,7 +165,7 @@ export async function LegalPage({ name, doc }: { name: LegalName; doc: LegalDoc 
     <article className="mx-auto max-w-3xl space-y-6">
       <TopBar back />
       {t.locale !== "en" && (
-        <p role="note" className="rounded-lg bg-secondary p-4 font-bold text-secondary-foreground shadow-xs">
+        <p role="note" className="rounded-lg bg-secondary p-4 font-bold text-secondary-foreground">
           {fallback
             ? t("This page isn't available in your language yet, so it's shown in English.")
             : t.rich("This is an unofficial translation. If it differs from the <link>English version</link>, the English version applies.", {

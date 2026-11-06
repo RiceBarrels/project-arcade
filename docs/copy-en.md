@@ -196,9 +196,11 @@ Your turn: {item}. Respond within {left} to keep your spot.
 **Countdown low (under 6h):** Last call: {left} left to respond.
 
 **Expired message:** Time's up. This one moved on to the next person in the queue. You can rejoin the queue any time.
+(Messages batch: becomes "Time's up. This one moved on to the next person in the queue. You can join the queue again later.", because joining is now limited to 3 times per item in 7 days; section 39.16, item 12.)
 
 **Explainer (queue page / FAQ):**
 Why 48 hours? So items don't sit idle while people are away from their phones. When it's your turn you have 48 hours to respond. Miss it and the item passes to the next person; you can always rejoin.
+(Messages batch: the last sentence becomes "Miss it and the item passes to the next person; you can join the queue again later.", for the same reason as the expired message above; section 39.16, item 13.)
 
 ## 11. Safety responsibility checkbox
 
@@ -233,6 +235,7 @@ Shown to the lender when the borrower hands the item back.
 **Option 1 — OK**
 - **Label:** Returned OK
 - **Description:** Everything's fine. Nobody owes anything.
+  (Messages batch: becomes "Everything's fine. No damage price is due.", because a fee agreed between the two people can still be owed; section 39.16, item 8.)
 - **Confirmation:** Marked as returned OK. Thanks for lending!
 
 **Option 2 — Damaged or lost**
@@ -278,7 +281,9 @@ Style (updated 2026-11-01): the existing illustrations keep their drawing as des
 
 **Title:** Privacy policy
 
-**Last updated:** Nov 3, 2026
+**Last updated:** Nov 5, 2026
+
+> **Messages batch:** the changes for messages, chats, loan cards and blocking (section 39.18) are in this section since 2026-11-05, and in docs/legal-drafts and content/legal in all 12 languages. They ship with the messages batch code.
 
 > **TODO before launch:** set the real publish date in "Last updated" on both the terms (section 8) and the privacy policy (section 15). Today's Oct 20, 2026 is a draft date. Update all translated copies too. From then on, change the date whenever the content changes.
 
@@ -288,13 +293,14 @@ Style (updated 2026-11-01): the existing illustrations keep their drawing as des
 - **Account details:** your email address (verified at sign-up) and sign-in information.
 - **Profile:** display name, city or area, and any other profile details you choose to add.
 - **Listings:** titles, descriptions, categories, condition, the meeting place you confirm on a map (its exact coordinates) and the address text for it, whether you chose a wider area, the approximate area and area name worked out from them, prices you set (fee and damage price) and the photos you upload. See "Location and maps" below. [NEEDS REVIEW: based on the item_locations table and the items columns approx_lat, approx_lng, approx_step and city in supabase/23-item-locations.sql (applied).]
-- **Borrowing records:** requests, queue entries, approvals, handoff and return markings (OK or damaged), and related notes.
-- **Reports:** reports you send, and reports made about you or your listings.
+- **Borrowing records:** requests, queue entries, approvals, handoff and return markings (OK or damaged), and related notes. Either of you can mark the handoff, the borrower can mark the item as returned, and the lender can answer that it isn't back yet; we store who marked each step and when, including a handoff that was undone. Each step also shows as a loan card in your conversation with the other person: which step, the item's name, who tapped it and when. [NEEDS REVIEW: based on the loans columns handed_off_by and borrower_returned_at and the loan_cards table in supabase/27-loan-cards.sql, not applied yet.]
+- **Messages and chats:** the messages you send and receive (the text, who sent it and when) and your chats, which we call conversations here: one per pair of members. For each conversation we store its two members, who started it, how (with a message, a request or by joining a queue) and when; this is how the daily limit on new conversations is counted. We also store the members you block, and how far you have read in each conversation, only to count your unread messages. [NEEDS REVIEW: based on the conversations, conversation_reads and blocks tables and the new messages columns in supabase/26-conversations.sql, not applied yet.]
+- **Reports:** reports you send, and reports made about you or your listings. A report can point to one message. Then a copy of that message's text is kept with the report, also if its sender later deletes their account. [NEEDS REVIEW: based on the reports columns reported_message_id and message_snapshot in supabase/26-conversations.sql, not applied yet; owner decision O4, 2026-11-04.]
 - **Feedback:** if you use Send feedback, we store your message, the type you chose (bug, idea or other), the page you were on, and a short note about your browser. If you're signed in, it's linked to your account. If you add a reply contact, we store that too. [TO CONFIRM: exact fields, based on supabase/08-feedback.sql, which did not exist yet when this was written.]
 - **Basic technical data:** when you visit, our hosting and analytics providers process basic technical information, such as the pages you view, your approximate location (country or region), and your browser and device type. See "Analytics and cookies" below. [TO CONFIRM: server logs and IP address handling by Vercel and Supabase. NEEDS REVIEW.]
 
 ### Where it is stored
-Your account, profile, listings, borrowing records and photos are stored with Supabase (database, authentication and file storage). The data is stored in Canada (Supabase region ca-central-1). The website is hosted on Vercel. Before a photo is uploaded, your browser re-saves it as a new image file, which removes the hidden data a photo can carry, such as its GPS position and camera details. Photos stay stored until you remove them from the listing, delete the listing, or delete your account. [NEEDS REVIEW: based on components/listing/photos.ts (the photo is redrawn onto a canvas and saved as a new JPEG) and the photo clean-up in components/listing/actions.ts, components/loans/actions.ts and components/settings/actions.ts.] [TO CONFIRM: test with a real phone photo that has a GPS position.]
+Your account, profile, listings, borrowing records, messages, conversations and photos are stored with Supabase (database, authentication and file storage). The data is stored in Canada (Supabase region ca-central-1). The website is hosted on Vercel. Before a photo is uploaded, your browser re-saves it as a new image file, which removes the hidden data a photo can carry, such as its GPS position and camera details. Photos stay stored until you remove them from the listing, delete the listing, or delete your account. [NEEDS REVIEW: based on components/listing/photos.ts (the photo is redrawn onto a canvas and saved as a new JPEG) and the photo clean-up in components/listing/actions.ts, components/loans/actions.ts and components/settings/actions.ts.] [TO CONFIRM: test with a real phone photo that has a GPS position.]
 
 ### What other users can see
 Your public profile is visible to anyone, whether or not they are signed in. It shows your display name, city or area (if you add one), bio, the month and year you joined, and your listings with their photos. It also shows simple counts: how many items you have listed, lent out and borrowed, how many came back OK, and how many were damaged or lost (as lender and as borrower). It does not list who you lent to or borrowed from. [NEEDS REVIEW: checked against components/profile-stats.tsx and the profile page on 2026-10-20; recheck if the profile changes.]
@@ -303,14 +309,18 @@ Your public profile is visible to anyone, whether or not they are signed in. It 
 
 **Counts anyone can look up (DRAFT, needs review).** For any member, anyone can look up these counts: items they have listed that are not hidden; loans they completed as a lender; their lent items that came back damaged or lost; and, as a borrower, items they returned OK and items they returned damaged or lost. [NEEDS REVIEW: based on the function profile_stats in supabase/06-queue-fixes.sql, which is executable by anon and authenticated (supabase/09-table-grants.sql); 6号 confirmed it is intentionally public, including the borrowed-damaged count.]
 
-**Queues (DRAFT, needs review).** The owner of an item can see who is waiting in the queue for it, and the note on each queue entry, if there is one. Other members cannot see each other's queue entries. How many people are waiting for an item is public. [NEEDS REVIEW: based on the policy queue_select in supabase/02-rls.sql and the function item_queue_length in supabase/01-schema.sql, executable by anon.] If an item is out on loan, its page shows to anyone when it is expected back, without naming the people involved. [NEEDS REVIEW: based on the function item_return_time in supabase/16-loan-return-date.sql, executable by anon; it returns only the return time and whether both people agreed, never a name, a loan or a message.] Photos you upload for a listing are public: anyone who has the link to a photo can open it, whether or not they are signed in. [NEEDS REVIEW: based on supabase/03-storage.sql, where the item-photos bucket is public.] Don't put an exact address in a listing's title or description: the meeting address field is the place for it, and only the borrower you approve sees it. [NEEDS REVIEW: replaces "Your exact address should not be put in listings." for batch G.] Your email address is never shown publicly. Once a request is approved, lender and borrower contact each other only through the site's in-app messages.
+**Queues (DRAFT, needs review).** The owner of an item can see who is waiting in the queue for it, and the note on each queue entry, if there is one. Other members cannot see each other's queue entries. How many people are waiting for an item is public. [NEEDS REVIEW: based on the policy queue_select in supabase/02-rls.sql and the function item_queue_length in supabase/01-schema.sql, executable by anon.] If an item is out on loan, its page shows to anyone when it is expected back, without naming the people involved. [NEEDS REVIEW: based on the function item_return_time in supabase/16-loan-return-date.sql, executable by anon; it returns only the return time and whether both people agreed, never a name, a loan or a message.] Photos you upload for a listing are public: anyone who has the link to a photo can open it, whether or not they are signed in. [NEEDS REVIEW: based on supabase/03-storage.sql, where the item-photos bucket is public.] Don't put an exact address in a listing's title or description: the meeting address field is the place for it, and only the borrower you approve sees it. [NEEDS REVIEW: replaces "Your exact address should not be put in listings." for batch G.] Your email address is never shown publicly or to other members.
+
+**Messages and conversations (DRAFT, needs review).** Any signed-in member can message any other member. A conversation, with its messages and loan cards, can be seen on the site only by its two members. Messages are not end-to-end encrypted: the people who run the site can read them in the database. [NEEDS REVIEW: based on the row-level security of conversations, messages and loan_cards in supabase/26-conversations.sql and 27-loan-cards.sql, not applied yet.] Moderators read a reported message and the conversation around it in the Supabase dashboard; other conversations are not read unless the law requires it. There are no read receipts, typing indicators or online status: the other person is not told when you read their messages. [NEEDS REVIEW: messages batch, plan sections 1.11 and 4.12; recheck when live updates are added.]
+
+**Blocking (DRAFT, needs review).** You can block any member. Then neither of you can message the other, ask to borrow the other's items or join the other's queues. Open requests between you are closed, and your places in each other's queues end. If you are the lender on a loan that isn't handed over yet, it is cancelled and your meeting address stops showing. Loans where you are the borrower, and loans already handed over, keep working through their cards until they end; for an item you lent that is already handed over, the borrower still sees your meeting address until the loan ends. The person you block can still see your public profile and listings, read your past messages and report you. We don't send them a notice, but they may notice, because their messages, requests and queue joins to you stop going through. [NEEDS REVIEW: based on block_member in supabase/26-conversations.sql (not applied yet) and section 1.8 of the messages plan.]
 
 ### Location and maps (DRAFT, needs review)
 
 **What we store about location**
 - When you list an item, you pick a meeting place: the spot where you hand it over, such as a library, a park entrance or your door. You move a map under a fixed pin and confirm the spot. You can search for a place or start from your current location, and the map can also open on your current area by itself (see "Your device location" below). We then fill in an address for that spot, which you can edit, for example "Library, north door". We store the spot you confirm (its exact coordinates; if the map was on your current position and you confirmed it there, that is where you were), the address text and whether you chose a wider area. Through the site only you can read them (the borrower you approve gets the address, see below); the people who run the site can read the database. [NEEDS REVIEW: based on the item_locations table (owner can read only their own rows, written only through set_item_location) in supabase/23-item-locations.sql (applied), and the map picker on the listing form (changed 2026-11-02: the stored point is the confirmed spot, no longer the address service's point; changed 2026-11-03: the map can open on the current position by itself, zoomed out, owner decision D5).]
 - From the spot you confirm we work out a public approximate area and an area name (such as a neighbourhood and a city). Anyone can see them, including visitors who are not signed in. The area sits on a grid that is shifted by a secret amount fixed for each lender, so the point shown can be up to about 1.5 km from your meeting place, or about 7 km if you choose a wider area. Several listings at the same place share one area. If no neighbourhood or town name is found for your spot, the wider area is used automatically. Your public profile shows the areas of all your listings together with your name. [NEEDS REVIEW: based on location_offsets, item_location_cell and the items columns approx_lat, approx_lng, approx_step and city in supabase/23-item-locations.sql (applied), and the labelling steps in components/listing/actions.ts.]
-- The borrower you approve gets the exact address as text on that loan's messages page, from the moment you approve while the item is approved or handed off. It is the address at the time you approved: if you change it later, they see the change only if you tap "Share updated address". Once the item is returned, or the request is declined or cancelled, they can no longer see it on the site, but they may have noted it down. They never get the coordinates. [NEEDS REVIEW: based on loan_meeting_places, loan_meeting_place and share_meeting_place in supabase/23-item-locations.sql (applied).]
+- The borrower you approve gets the exact address as text on that loan's card in your conversation with them, from the moment you approve while the item is approved or handed off; the card itself stores no address. It is the address at the time you approved: if you change it later, they see the change only if you tap "Share updated address". Once the item is returned, or the request is declined or cancelled, they can no longer see it on the site, but they may have noted it down. They never get the coordinates. [NEEDS REVIEW: based on loan_meeting_places, loan_meeting_place and share_meeting_place in supabase/23-item-locations.sql (applied); the card reads the borrower's copy and stores no address (messages plan 1.14, supabase/27-loan-cards.sql, not applied yet).]
 - Listings made before meeting addresses were added have no meeting area until you add one. They still appear in the list and in search, but not on the map. The city or area you type on your profile is not used for the map. [NEEDS REVIEW]
 
 **Your device location**
@@ -339,7 +349,7 @@ We use Vercel Web Analytics to count visits to pages, so we can see which parts 
 - It does not collect information that would let anyone follow you across different websites or apps, and it is used for combined statistics only.
 - Each page view can include: the time, the page path, the referring page, approximate location (country, region, city), operating system and version, browser and version, and device type (mobile, tablet or desktop).
 
-Before a page view is sent, we remove item, loan and profile IDs from the page path, and we remove query parameters and anything after a # sign. Links from our emails (the /auth/... pages that open when you click a sign-up or password-reset link) are not reported at all, and other pages are reported by their path only, such as /en/login. When the home page is opened with a search or filters, the view is reported as /{language}/results/ followed by the category, "free" or "ready", "search" if words were typed and "area" if a map area was chosen, never the words or the area itself. We don't send your user ID. We can't change the referring page, which the analytics tool includes by itself. [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20; the /results/ path from 4号's check of the G build on 2026-11-03.]
+Before a page view is sent, we remove item, conversation, loan and member IDs from the page path, and we remove query parameters and anything after a # sign. Links from our emails (the /auth/... pages that open when you click a sign-up or password-reset link) are not reported at all, and other pages are reported by their path only, such as /en/login. When the home page is opened with a search or filters, the view is reported as /{language}/results/ followed by the category, "free" or "ready", "search" if words were typed and "area" if a map area was chosen, never the words or the area itself. We don't send your user ID. We can't change the referring page, which the analytics tool includes by itself. [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20; the /results/ path from 4号's check of the G build on 2026-11-03; conversation and member IDs (/messages/{id}, /messages/with/{id}) from 4号's check of scrubUrl in components/analytics.tsx for the messages batch on 2026-11-05.]
 
 We don't use this to show ads, and we don't sell it.
 
@@ -355,7 +365,7 @@ We don't set advertising or cross-site tracking cookies. [NEEDS REVIEW: based on
 [TO CONFIRM from Vercel or the dashboard, not stated in the docs page above: (1) whether IP addresses are stored or only used briefly to work out approximate location; (2) how long aggregated analytics data is kept; (3) where analytics data is stored and processed. Do not publish a claim on these until checked.]
 
 ### How we use it
-To run the site: show listings with their approximate areas and on the map, show listings near you first (worked out in your browser), manage queues and requests, give the meeting address to the borrower you approve, let lenders and borrowers contact each other, handle reports, and keep the site safe. [NEEDS REVIEW: meeting places added for batch G; listings near you added 2026-11-03.]
+To run the site: show listings with their approximate areas and on the map, show listings near you first (worked out in your browser), manage queues and requests, give the meeting address to the borrower you approve, let members message each other, handle reports and blocks, and keep the site safe. [NEEDS REVIEW: meeting places added for batch G; listings near you added 2026-11-03; messages between any members and blocking added with the messages batch.]
 
 ### What we don't do
 - We don't sell your data.
@@ -376,12 +386,14 @@ If Nominatim is unavailable, switched off, or finds no name for your area, the l
 ### Keeping and deleting data
 _Feedback:_ if you delete your account, your feedback is kept but no longer linked to you. [TO CONFIRM: matches `user_id ON DELETE SET NULL` in supabase/08-feedback.sql; retention period and whether a reply contact is also removed.]
 
-You can delete your account yourself in your account settings. When you do, your profile, your items and their photos, and your place in queues are deleted. Your pending and approved requests are closed, and the text of messages you sent is replaced with "[message removed]". Borrowing records (item name, dates, damage price, damage notes and status), messages the other person sent in your conversations, and reports are kept but no longer linked to you. You can't delete your account while one of your items is handed off to someone else. If you borrowed an item and are still holding it more than 30 days after the handoff, you can still delete your account: the borrowing record stays open so the lender can close it, but it no longer shows your name, your request note or your messages. [NEEDS REVIEW: legal claim. Based on supabase/13-loan-integrity.sql (delete_my_account), which has not been run yet.] [TO CONFIRM: how long logs and kept records are retained. Lawyer to check any legal retention needs. Based on supabase/05-messages-and-deletion.sql, which has not been run yet.]
+You can delete your account yourself in your account settings. When you do, your profile, your items and their photos, your place in queues, your blocks and other members' blocks of you, and how far you have read in each conversation are deleted. Your pending and approved requests are closed, and the text of messages you sent is replaced with "[message removed]" in every conversation, except the copy kept with a report about one of your messages. Borrowing records (item name, dates, damage price, damage notes and status), the loan cards in your conversations (they show "Deleted account" instead of your name), messages the other person sent in your conversations, and reports are kept but no longer linked to you. Your conversations stay for the other person. You can't delete your account while one of your items is handed off to someone else. If you borrowed an item and are still holding it more than 30 days after the handoff, you can still delete your account: the borrowing record stays open so the lender can close it, but it no longer shows your name, your request note or your messages. [NEEDS REVIEW: legal claim. Based on supabase/13-loan-integrity.sql (delete_my_account), which has not been run yet.] [TO CONFIRM: how long logs and kept records are retained. Lawyer to check any legal retention needs. Based on supabase/05-messages-and-deletion.sql, which has not been run yet.] [NEEDS REVIEW: blocks, read marks, loan cards and the report copy, based on supabase/26-conversations.sql and 27-loan-cards.sql (not applied yet) and owner decision O4.]
+
+*Messages:* there is no automatic expiry. Messages become "[message removed]" when their sender deletes the account.
 
 *Meeting addresses:* when you change a meeting address, the old one is overwritten; no earlier versions are kept. The address is kept while a listing is taken down, and deleted when you delete the listing or your account. The borrower's copy is deleted when the item is returned (OK or damaged) or the request is declined or cancelled. The counters that limit address lookups keep your user ID for the day of the lookup and the next day, and are removed the next time the site uses its backup address service after that. [NEEDS REVIEW: based on the cascades and the loan_meeting_places trigger in supabase/23-item-locations.sql (applied), and geocode_usage.] [TO CONFIRM: how long Supabase backups keep deleted data.]
 
 ### Your choices
-You can edit your profile and listings in the app, including a listing's meeting address and whether it shows a wider area, and delete your account at any time. You can refuse location access, or turn it off again in your browser or device settings. If the home page has stopped asking and you want it to ask again, tap "Near me" or "Nearest" and allow location, or clear this site's data in your browser. [NEEDS REVIEW: meeting address and location choices added for batch G; asking again added 2026-11-03.] For other questions about your data, contact us at [contact email].
+You can edit your profile and listings in the app, including a listing's meeting address and whether it shows a wider area, and delete your account at any time. You can block a member from their profile or from your conversation with them, and unblock them in Account settings. You can refuse location access, or turn it off again in your browser or device settings. If the home page has stopped asking and you want it to ask again, tap "Near me" or "Nearest" and allow location, or clear this site's data in your browser. [NEEDS REVIEW: meeting address and location choices added for batch G; asking again added 2026-11-03; blocking added with the messages batch.] For other questions about your data, contact us at [contact email].
 
 ### Age
 The site is for people 18 or older. We don't knowingly collect data from anyone under 18.
@@ -536,6 +548,7 @@ Rule: the site never displays any user's email address, including the user's own
 ### 17.6 In-app messages
 
 (One conversation per loan, opens only after the lender approves.)
+(Replaced by section 39 when the messages batch ships: one chat per pair of members, with loan cards. The safety lines below move to the start of each chat.)
 
 **/messages title:** Messages
 **/messages intro:** One conversation per loan. Use it to agree a time and place for the handoff.
@@ -560,7 +573,8 @@ Rule: the site never displays any user's email address, including the user's own
 
 ### 17.7 /settings
 
-**Title:** Settings
+**Title:** Account settings
+(Renamed 2026-11-05, owner request, section 40: was "Settings". The URL stays /settings. The page title, browser tab, back bar, the Me row, the profile header button and the desktop account menu item all use "Account settings"; the key "Settings" is retired.)
 
 **Profile section**
 - **Heading:** Profile
@@ -591,6 +605,7 @@ Rule: the site never displays any user's email address, including the user's own
   - Borrowing records: item name, dates, damage price, damage notes and status. If you still hold a borrowed item, the record stays open so the lender can close it, without your name.
   - Messages the other person sent in your conversations
   - Reports
+  (The messages batch changes both lists: section 39.16, items 2 to 6.)
 - **Open loans warning (blocks deletion), single string, use this if the code cannot tell lenders from borrowers:** A loan is still in progress. Lenders can delete their account once their items are back. Borrowers can delete theirs 30 days after the handoff.
 - **Open loans warning, two variants, use these if the code can tell them apart:**
   - Lender: You have items that are currently handed off. Finish those loans before deleting your account.  (the existing string, unchanged)
@@ -684,17 +699,18 @@ Signed out, tapping Lending, Messages or Me goes to sign-in and comes back after
 
 ### 18.3 "Me" page entries
 
-The Me page exists only when signed in (signed out, the Me tab goes to sign-in). From the top: profile card, stats, a notice when requests are waiting (section 30.6), then the Lending link (title: Lending, subline: Your listings, and what you have lent out; section 30.1). (The Appearance block left the Me page on 2026-11-01; it is now its own page, section 35, opened from Settings.)
+The Me page exists only when signed in (signed out, the Me tab goes to sign-in). From the top: profile card, stats, a notice when requests are waiting (section 30.6), then the Lending link (title: Lending, subline: Your listings, and what you have lent out; section 30.1). (The Appearance block left the Me page on 2026-11-01 for its own page, section 35. Since 2026-11-05 that page opens from its own row here, below.)
 
-Phone rows, in this order:
+Phone rows, in this order (changed 2026-11-05, owner request, section 40):
 - **My queue** (subline: Your place in any queues)  (both existing; the queue button otherwise lives only on the home top bar)
-- **Settings** (subline: Profile and account)  (existing)
+- **Account settings** (subline: Profile and account)  (title renamed from "Settings" on 2026-11-05; subline existing and kept: the page still holds the profile, This device, Blocked members and Delete account)
+- **Appearance** (subline: the current choice, "System", "Light" or "Dark"; it opens the Appearance page, section 35)  (all existing, the same row that was on the Settings page until 2026-11-05; Lucide SunMoon icon, decorative)
 - **Language** (subline: the current language in its own name, e.g. "English", "Français"; it opens the Language page, section 32)  (label existing; the subline is the language's own name from the code, not a translated string)
 - **Send feedback** (subline: Found a bug or have an idea?)  (existing, section 19)
 - **Sign out**  (existing)
 (Removed 2026-10-31: the row "Messages" / "Chat with lenders and borrowers", because Messages is now a bottom-bar tab. The key "Chat with lenders and borrowers" is gone from the code; so is the old tab label "Queue" (the item page's "Queue" heading uses its own key). Signed-out visitors reach the Language page from the footer, or directly at /{locale}/language, which is public.)
 
-### 18.4 Settings: This device
+### 18.4 Account settings: This device
 
 **Section title:** This device
 **Toggle label:** Vibrate on tap
@@ -957,7 +973,7 @@ Replaces the browser's own "Choose files" control with a button in the site's la
 
 ## 24. Appearance / dark mode
 
-Where it is shown (since 2026-11-01): on its own page, /{locale}/appearance (section 35), opened from the "Appearance" row in Settings; and as the theme menu in the footer (section 27). The Me page and the desktop header no longer have it. Short labels; the three options are a single choice (radio group). The strings below are shared by the page and the footer menu.
+Where it is shown (since 2026-11-01): on its own page, /{locale}/appearance (section 35), and as the theme menu in the footer (section 27). Since 2026-11-05 (section 40) the page opens from the "Appearance" row on the Me page (phones, section 18.3) and from the "Appearance" item in the desktop account menu; the Account settings page no longer has the row. The desktop header has no theme button. Short labels; the three options are a single choice (radio group). The strings below are shared by the page and the footer menu.
 
 **Heading:** Appearance
 **Short explanation under the heading:** Choose how the site looks on this device.
@@ -971,7 +987,8 @@ Where it is shown (since 2026-11-01): on its own page, /{locale}/appearance (sec
 
 **Group label for screen readers (radio group):** Theme
 
-**Settings row:** Appearance (sub-line: the current choice, i.e. "System", "Light" or "Dark")  (both existing; Lucide SunMoon icon, decorative)
+**Me page row (phones; on the Settings page until 2026-11-05):** Appearance (sub-line: the current choice, i.e. "System", "Light" or "Dark")  (both existing; Lucide SunMoon icon, decorative)
+**Desktop account menu item (since 2026-11-05):** Appearance  (existing; it opens the Appearance page)
 
 (Removed 2026-11-01 with the desktop header button: "Change theme", gone from the code and the dictionaries. "Theme: {theme}" was removed at the same time and restored the same day as the footer theme menu's accessible name, section 27.)
 
@@ -1016,6 +1033,21 @@ A public page listing what changed on the site, newest first. One sentence per e
 **Label for the not-yet-released group:** Coming soon
 
 ### Release groups (newest first)
+
+**2026-11-06, first group** (the messages release, sections 39 and 40; written 2026-11-06 with date null, shown as "Coming soon", and given the ship date on release day, 2026-11-06 in UTC as content/changelog.ts uses)
+- Heading: Chat with any member
+- You can now message any member from their profile. The two of you share one chat for everything.
+- Requests, approvals, handoffs and returns now show up in that chat as cards you answer with a tap.
+- You can block a member from their profile or your chat, and report a message.
+- A badge on Messages shows how many chats need your attention.
+
+**2026-11-06, second group** (ships with the group above; same date)
+- Heading: A cleaner look, and settings in new places
+- The site has a cleaner look, with fewer borders and boxes.
+- Settings is now called Account settings. Appearance moved to the Me page, or the menu under your name on a computer.
+- The Language page shows each language in its own name and in yours, and asks before it switches.
+- On a phone, Back now takes you to where you were on the page.
+(No bullet promises that anyone will answer, hand over or return on time, or that the site holds money. "Settings" in the sixth bullet is the old name on purpose. "On a phone": the scroll memory is phone-only; wider screens use the browser's own restore. Translated in all 11 languages on 2026-11-06, machine-assisted.)
 
 **2026-11-04, first group:** Meeting places, a map and items near you (the release entry, worded in section 37.7).
 
@@ -1312,7 +1344,7 @@ Listed from the builder's key list (80 new keys; 73 were not in this file, 7 alr
 
 **Messages and reports**
 - This conversation has reached its message limit.  (supabase/13: 300 per thread)
-- You've sent a lot of messages in the last hour. Please wait a bit and try again.  (supabase/13: 30 per hour)
+- You've sent a lot of messages in the last hour. Please wait a bit and try again.  (supabase/13: 30 per hour. supabase/26 changes the limit to 30 texts a minute plus 300 an hour, both raising message_rate_limited; between 26 and the release this text is inaccurate but harmless. The messages batch replaces it with "You're sending messages fast. Wait a bit, then try again.", section 39.4.)
 - Couldn't send your report. Please try again.
 - You've already reported this. Thanks, we'll take a look.  (supabase/13: one open report per person and target)
 - You've sent a lot of reports today. Please try again tomorrow.  (supabase/13: 10 per day)
@@ -1512,6 +1544,7 @@ Unchanged and still correct: the handoff dialog line "Agreed return time: {date}
 ### 30.5 Request card on the loan's message thread
 
 The lender's request card moved from the profile page to the loan's message thread, above the messages (/messages/{loanId}). Waiting requests also show in the Messages list (30.6). Messaging opens only after the lender approves.
+(30.5 and 30.6 are replaced by section 39 when the messages batch ships.)
 
 **Card title, lender view**
 - Waiting or approved: {name} wants to borrow {item}.  (existing)
@@ -1631,17 +1664,28 @@ Below the rows, unchanged: the hero (section 2), the counts (items listed / memb
 
 Opened from the "Language" row on the Me page (section 18.3); signed out, from the footer or directly at /{locale}/language, which is public. The desktop header no longer has a language switcher; the footer keeps its switcher as it is (section 22).
 
+Redesigned 2026-11-05 (owner's choice, section 40): one grouped list with a row per language, no Save button; tapping a row opens a confirm dialog written in that row's language. Replaces the radio list with Save.
+
 **Page title (h1, browser tab, back bar):** Language  (existing)
-**One-line description under the title:** Choose the language for the site. Your choice is saved on this device.  (new; confirmed by 1号: the choice is kept only in the pa_locale cookie, not in the account, matching section 15: "A language cookie remembers the language you chose. It lasts 1 year.")
-**The list:** each language in its own name ("English", "Français", "日本語"…), from the code, not translated.
-**Current language:** shown by the selected state plus a check icon (decorative), with no extra word or sentence (decided 2026-10-31: no "Current" label). Screen readers get it from the radio's checked state, or from aria-current on a link list.
-**Group name for screen readers (radio group):** Language  (existing)
+**One-line description under the title:** Choose the language for the site. Your choice is saved on this device.  (existing; confirmed by 1号: the choice is kept only in the pa_locale cookie, not in the account, matching section 15: "A language cookie remembers the language you chose. It lasts 1 year.")
+**Each row:**
+- First line: the language in its own name ("English", "Français", "日本語"…), from the code (nativeName in i18n/config.ts), not translated, tagged with that language and direction.
+- Second line: that language's name in the page language, from the 12 "language name::" strings in section 40 (e.g. on the Simplified Chinese site: "Español" / "西班牙语"). Not shown when it reads exactly the same as the first line: always on the current language's row (each dictionary names its own language exactly as its nativeName), and also where both spellings match, e.g. "Tagalog" on the English site (6号's rule, agreed 2026-11-05).
+**Current language:** a check icon (decorative), with no extra word or sentence (decided 2026-10-31: no "Current" label). Screen readers get it from aria-current="true" on that row. Its row opens no dialog.
+**List name for screen readers:** Language  (existing)
+**Confirm dialog (tapping another language's row):** written entirely in the TARGET language (its own dictionary, lang and dir; Arabic is right to left), so the person sees what they are switching to. {language} is the target language's own name (nativeName), e.g. "¿Cambiar a Español?" in Spanish.
+- **Title:** Switch to {language}?
+- **Line:** The site will show in this language on this device.  ("this language" is the language the dialog is written in; no placeholder, so no language has to bend a name into a sentence twice.)
+- **Buttons:** Cancel (existing key, from the target dictionary) / Switch (key "language dialog::Switch", a verb; kept apart from the on/off switch control in This device)
+- Switch remembers the choice (the pa_locale cookie) and opens the same page in that language, as Save did. Cancel or Escape closes the dialog and changes nothing; focus goes back to the row. Tapping outside does nothing (an alert dialog, like iOS alerts). The two buttons keep a fixed order and style (Switch filled, Cancel outlined; on phones a bottom sheet with Switch on top), so someone who can't read the target language can still find Cancel.
+(The old "Save" key stays: the loan card dialogs still use it. The footer language menu is unchanged: it switches at once, without this dialog.)
 (No change to the legal-page notice: translated terms and privacy pages keep their unofficial translation notice, section 21.)
 
 
 ## 33. Live updates and read tracking (realtime batch, after the alpha release)
 
 Source: docs/realtime-plan.md (4号), sections b5, c5 and c7. Nothing here is in the code yet. [PENDING: the whole section waits for the realtime batch and 1号's final keys.]
+(Update 2026-11-05: the messages batch takes the unread count, "9+" and "New message from {name}" now (section 39.1 and 39.2; the count is now "{count} unread", because cards count too), and replaces "This loan was updated." with the card sentences in 39.14. The read-time half of 33.2 is in the privacy draft in 39.18; the live-updates half still waits for the realtime batch.)
 
 ### 33.1 New strings (PENDING)
 
@@ -1685,7 +1729,7 @@ Older path (before supabase/20 is applied; it closes no requests or loans, it on
 
 ## 35. Appearance page (second level)
 
-A public page at /{locale}/appearance, also reachable signed out, laid out like the Language page (section 32). The choice applies at once. Opened from the "Appearance" row in Settings (section 24) when signed in; signed out, at its address (the footer theme menu changes the theme directly, without opening the page). The back bar goes to Settings when signed in, and to Home otherwise. No new strings.
+A public page at /{locale}/appearance, also reachable signed out, laid out like the Language page (section 32). The choice applies at once. Opened from the "Appearance" row on the Me page (phones) or the "Appearance" item in the desktop account menu when signed in (since 2026-11-05, section 40; before that, from a row in Settings); signed out, at its address (the footer theme menu changes the theme directly, without opening the page). Without in-site history, the back bar goes to the Me page when signed in (like the Language page), and to Home otherwise. No new strings.
 
 **Page title (h1, browser tab, back bar):** Appearance  (existing)
 **One-line description under the title:** Choose how the site looks on this device.  (existing)
@@ -1700,7 +1744,9 @@ On phones, a button in a page's header area (BodyHeader) docks at the end of the
   (Key "body header short::List", kept apart from the browse view tab "List", which is a noun.)
 - **Me page, "See your public profile" (UserRound icon), short label:** Public profile
   (Key "body header short::Public profile".)
-- **Settings link on the Me page and Report on a public profile:** they dock too, but keep their full text, so they have no short label.
+- **Me page, "Account settings" (Settings icon), short label:** Settings
+  (Key "body header short::Settings", added 2026-11-05 with the rename, section 40. Before that the link said "Settings" and docked with its full text. Each translation's short label appears word for word inside its "Account settings".)
+- **Report on a public profile:** no longer docks (section 39.5, it moved into the "More actions for {name}" menu).
 - **Docked title, tapped to scroll back to the top (accessible name of the title button, read aloud, never shown):** {title}, back to top
   (Key "docked title::{title}, back to top". {title} is the page title, which can be a person's or an item's name; the code isolates it with bdi. Example: "Lending, back to top". Translations may move {title}. The visible text is the title itself, so it is part of the name (WCAG 2.5.3).)
 
@@ -1962,3 +2008,611 @@ User decision 2026-11-02: on phones, listing an item is one question per screen,
 - **Next tapped before every photo is ready:** Photos are still being prepared. One moment.
 - **Button that adds to the chosen photos:** Add more photos
   ("Choose photos" and "Change photos" stay, section 23. The note there that "Add more photos" would not be accurate no longer applies once this button adds to the set instead of replacing it.)
+
+## 39. Messages for everyone, with loan cards (messages batch, 2026-11-05)
+
+Source: docs/messages-plan.md (the coordinator's plan), with the OWNER ANSWERS O1-O6 and round 2, REVIEW ROUND 1 and the F2(2) refinement. Nothing here is in the code yet. 1号 and 6号 add the strings with `msg()`, then 1号 runs `bun run i18n:extract`. Every string is new unless marked "existing" (already in the code and the dictionaries: reuse it as it is). Status: final English, 2026-11-05. Not translated yet; translation starts when the coordinator says so.
+
+Rules for this section:
+- **Words.** The screens say "chat"; "conversation" is used only on the privacy page (code names such as routes, tables and types don't change). The lender's button is "Approve" and the card locks as "Approved" (not "Accept"). The borrower cancels with "Cancel request" (F27, section 29.1), before and after approval; "Withdraw" never shows. "handoff" is one word for the noun; "hand over" and "handed off" stay for the verb (section 29.2).
+- **Placeholders** (never translated): {name} is the other person's display name (the code isolates it with `<bdi>`); {item} and {title} are the item title stored on the card; {date} is a date and time formatted by the code with the time zone abbreviation, as in section 30.4; {time} is a local time, with the date added by the code when it isn't today; {amount} and {price} are formatted prices; {count} and {max} are numbers formatted by the code; {text} is message text; {left} is a countdown formatted by the code (section 10); {area} and {address} come from data.
+- **Plurals:** strings marked (plural: one / other) use the CLDR plural forms of each language.
+- **Context keys** are written "context::text", like "body header short::List" (section 36). The visible text is the part after "::".
+- **Ellipsis:** "…" (one character), as the code already uses in "Sending…" and "Finding your location…". (Section 17.10's "three plain dots" note is out of date.)
+- **Deleted accounts:** "Deleted account" (existing) replaces a name. Sentences that would read badly with it have their own deleted-account form below.
+- **Checked:** no string mentions Discord, read status, typing or being online; none promises that anyone will answer, hand over or return on time; none says the site takes or holds payment.
+
+### 39.1 Messages list (/messages)
+
+- **Page title, browser tab, bottom-bar tab, header link:** Messages  (existing)
+- **Intro under the title:** Chat with anyone on the site. Every step of a loan shows up as a card in your chat.
+- **Empty state:** No chats yet.
+- **Empty state, second line:** Say hi from someone's profile, or ask to borrow something.
+- **Desktop, right pane when no chat is open:** Pick a chat
+- **Badge on a row when you have something to answer:** Your move
+- **Unread count on a row, screen-reader name (plural: one / other):**
+  - one: {count} unread
+  - other: {count} unread
+  (Counts texts and cards from the other person (O5), so it doesn't say "messages". The visible number is hidden from screen readers. Replaces the 33.1 draft "{count} unread message(s)". Until 2026-11-05 it was also the name of the Messages tab and header link badge; see the next entry.)
+- **Badge on the Messages tab (phone bottom bar) and the Messages header link (desktop), screen-reader name (plural: one / other; owner round 4, 2026-11-05):**
+  - one: {count} chat needs your attention
+  - other: {count} chats need your attention
+  (The badge is now red and counts chats, not unread items: a chat counts once when it has anything unread or shows "Your move". The visible number is hidden from screen readers and shows "9+" above 9 (next entry); screen readers hear the real count after the link name, on both the desktop header link and the phone tab: "Messages, 3 chats need your attention" (coordinator's decision 2026-11-05: the name first everywhere; 6号 changed the phone tab to match and tested both). No badge at 0. "Needs your attention" covers both cases, something to read and something to answer, so it doesn't say "unread" or "Your move".)
+- **Visible badge above 9:** {count}+  (shown as "9+"; a string because some languages put the plus sign elsewhere; moved here from 33.1)
+- **Preview line, your own last text:** You: {text}
+- **Preview line, you blocked the person:** You blocked {name}
+- **Preview line when the newest item is an open card:**
+  - Request: {item}
+  - Return time: {item}
+  - Approved: {item}
+  - Out on loan: {item}
+  - Return check: {item}
+  - Your turn: {item}  (the queue offer, as the person in line sees it)
+  - Queue offer: {item}  (the same card, as the item's owner sees it)
+  - New meeting address: {item}
+- **Preview line when the newest item is a locked card:** {outcome}: {item}
+  ({outcome} is the outcome label from 39.13 without the time, for example "Declined: Tent". Key "chat preview::{outcome}: {item}".)
+- **Preview line for a chat with nothing in it yet** (started by a queue join, D16): Nothing here yet
+  (Only needed if the list shows such chats. 4号's test list says `my_conversations` lists only chats with something in them; then 1号 drops this string.)
+- **Button under the list, loads the next page:** Show more
+- **Time of the last activity:** formatted by the code; no string.
+- **A row whose other member deleted their account:** the name is "Deleted account" (existing).
+
+### 39.2 The chat
+
+- **Browser tab title, and the hidden heading of the message log (screen readers):** Chat with {name}
+- **Start of the chat** (shown once the oldest item is loaded): This is the start of your chat with {name}.
+- **Safety lines under it** (existing, moved from the top of the old thread, 17.6):
+  - The other person can't see your email address. Keep chat on the site.
+  - Don't share passwords, payment details, or ID numbers in messages.
+  - Meet somewhere public if you can.
+- **New safety line, after those three:** Nobody from project-arcade will ask for your password or a payment here. The site takes no payments.
+  (Matches the staff line in the Discord scam warning, section 20.6.)
+- **Day dividers:** Today / Yesterday  (other days: a date formatted by the code)
+- **Time on the first row of a group, when it was yesterday:** Yesterday {time}  (today: the time alone; older: a date and time formatted by the code; 6号's components/messages/time.tsx)
+- **Divider before the first unread item, and the count shown with "Back to newest" (plural: one / other):**
+  - one: {count} new
+  - other: {count} new
+  (Cards count too, so it doesn't say "messages". 6号: a divider starts a new group, M3.)
+- **Button while you are scrolled up:** Back to newest
+- **Button at the top of a long chat:** Show earlier messages
+- **Skip link at the start of the log (visible on focus):** Skip to message box
+- **Open-loans strip under the bar, its name for screen readers:** Open loans
+- **Stage word on each chip of the strip and in each card's header** (context keys "loan stage::…"): Request / Return time / Approved / Out on loan / Return check / Your turn / Queue offer / Meeting address
+  ("loan stage::Approved" is kept apart from the status badge "Approved", which already exists.)
+- **Name and time read before each grouped row (screen readers only):** {name}, {time}
+  (Key "message group::{name}, {time}". Word order may change.)
+- **A text whose sender deleted their account:** [message removed]
+  (Shown muted, under the name "Deleted account" (existing). The code never shows the stored text (6号 S12 c). Section 17.9 had this label as copy; it is now a key, so it is translated.)
+- **Live announcements:** "New message from {name}" (from 33.1) for the other person's text; for their cards, the sentences in 39.14. Your own actions are not announced.
+
+### 39.3 Message actions (a text row)
+
+- **The row's toolbar (hover, keyboard focus, or a tap on touch), its name for screen readers:** More actions for this message
+- **Copy text**
+- **After copying (status):** Text copied
+- **If copying fails:** Couldn't copy. Select the text and copy it yourself.
+- **Report message**  (only on other people's messages; never on cards, your own messages or a deleted account's)
+
+### 39.4 Composer
+
+- **Label and placeholder:** Message {name}
+  (Key "composer placeholder::Message {name}", kept apart from the profile button "Message {name}" (39.5): some languages, such as ja, ko and ru, need a different form here.)
+- **Send button, accessible name (icon only):** Send  (existing)
+- **Your message while it is sending:** Sending…  (existing)
+- **If it didn't go through (under the message):** Not sent.  (with "Try again", existing)
+- **Character count, shown only above 1,800 characters:** {count} / {max}
+  (Both numbers formatted by the code; {max} is 2,000.)
+- **Empty message (existing):** Please write a message first.
+- **Too long (existing):** Messages can be up to 2,000 characters.
+- **Sending too fast** (`message_rate_limited`: 30 texts a minute, plus a loose cap of 300 an hour; owner round 2): You're sending messages fast. Wait a bit, then try again.
+  (One string for both limits: the code gets the same error for each and can't tell them apart, so it names no time window. "Wait a minute", accepted in review round 1, would be wrong for the hourly cap. Replaces "You've sent a lot of messages in the last hour. Please wait a bit and try again.")
+- **Line under the composer while a loan in this chat is approved or out (existing, 37.5):** No need to type the address here: messages stay after the loan.
+- **Other send failures (existing):** Couldn't send your message. Please try again.
+
+**The composer is replaced by a notice when you can't send:**
+- **You blocked them:** You blocked {name}.  (with an Unblock button, 39.6)
+- **They blocked you** (neutral; it doesn't say why): You can't send messages in this chat.
+- **The other account was deleted (existing, 17.9):** The other person deleted their account, so new messages can't be sent.
+- **Not confirmed 18 or older** (only accounts made outside the sign-up form, D33): Confirm you're 18 or older to send messages.
+  - With the existing checkbox "I'm 18 or older." and a button: Confirm
+  - After confirming (status): Thanks. You can send messages now.
+  - If it fails (existing): Something went wrong. Please try again.
+  (Needs a small action that sets `profiles.over_18_confirmed`, as `requestItem` does in components/borrowing/actions.ts:82-86. 1号's call; without it, the notice has no way out.)
+
+**New chat page (/messages/with/{id}), before the first message:**
+- **Blocked either way** (neutral): You can't send messages to {name}.
+- **Daily limit on new chats reached** (`conversation_cap_reached`; plural: one / other):
+  - one: You've started {count} new chat in the last 24 hours. Keep going in a chat you already have, or try again later.
+  - other: You've started {count} new chats in the last 24 hours. Keep going in a chat you already have, or try again later.
+  ({count} is the limit, 20 today, from the mirror constant in lib/domain.ts. The limit runs over the last 24 hours, not a calendar day.)
+- **Not confirmed 18 or older:** the notice above.
+
+### 39.5 Profile, menus and links to Messages
+
+- **Button on someone else's profile** (BodyHeaderButton, MessageSquare icon; docks in the phone bar): Message {name}
+  - **Short label when docked:** Message  (key "body header short::Message", kept apart from the existing "Message")
+- **Menu button next to it (not docked), accessible name:** More actions for {name}
+- **Items in that menu and in the chat header's menu:** View profile (chat header only) / Report {name} / Block {name} / Unblock {name}
+  (Report moves into this menu on profiles, so it no longer docks; section 36.)
+- **Item page, the borrower's own request box** (replaces the "Message" link): Open in Messages
+- **Lending page, Ready to hand over** (replaces "Open the request"): Open in Messages
+- **Lending page, Out on loan** (the return check moves to the card): Check it in Messages
+- **My queue, on an offer:** Open in Messages
+- **Me page, one link to Messages, shown only when something needs you** (replaces the two 30.6 lines; plural: one / other):
+  - one: Your move in {count} chat
+  - other: Your move in {count} chats
+
+### 39.6 Block and unblock
+
+- **Confirm title:** Block {name}?
+- **Confirm body** (a short list; every line always shows):
+  - Neither of you can message the other, ask to borrow the other's things or join the other's queues.
+  - Open requests between you close, and your places in each other's queues end.
+  - If you're lending them something that isn't handed over yet, that loan is cancelled and your meeting address stops showing.
+  - Loans you're borrowing, and anything already handed over, keep working through their cards. For an item of yours they already have, they still see your meeting address until it's back.
+  - They aren't told, but they may notice. They can still read your past messages and report you.
+- **Extra line, one per loan, only when you are the lender and the borrower can still undo a handoff you marked** (less than 24 hours ago, no return mark yet, their one undo not used; F2(2) refinement): You marked {item} as handed off less than 24 hours ago. If {name} says they didn't get it, the loan is cancelled and the listing is taken down until you relist it. The handoff stays on record, so you can still report it.
+  (Changed 2026-11-05, owner's round-3 answer: after that undo the item is taken down until the lender relists it, instead of going to the next person in the queue. Was "...the loan is cancelled. The handoff stays on record, so you can still report it." "Taken down" and "relist" are the words the site uses for hiding a listing, see 29.2.)
+- **Buttons:** Block / Go back (existing)
+- **After blocking (status):** {name} is blocked.
+- **Unblock confirm title:** Unblock {name}?
+- **Unblock confirm body:** You can message each other again, and ask to borrow each other's things. Closed requests, cancelled loans and ended queue places don't come back.
+- **Buttons:** Unblock / Go back (existing)
+- **After unblocking (status):** {name} is unblocked.
+- **Errors:**
+  - Too many blocks (`block_limit`, 1000): You've blocked a lot of members. Unblock someone in Account settings first.
+    (Changed 2026-11-05 with the rename to Account settings, section 40. Was "...Unblock someone in Settings first.")
+  - Couldn't block {name}. Please try again.
+  - Couldn't unblock {name}. Please try again.
+  - `block_self` (safety net; the screens never offer it): You can't block yourself.
+
+**Account settings: Blocked members** (a new section)
+- **Heading:** Blocked members
+- **Description:** People you block can't message you or ask to borrow your things. You can unblock them here.
+- **Empty:** You haven't blocked anyone.
+- **Line under each name:** Blocked {date}
+- **Button on each row:** Unblock  (its accessible name is "Unblock {name}", the same string as in the menu)
+
+### 39.7 Report
+
+- **Dialog title when reporting a message:** Report this message
+  (The rest of the dialog is section 9 as it is: reasons, details, confirm, fine print.)
+- **Line in that dialog:** A copy of this message is kept with your report.
+- **Checkbox in the report dialog** (message and person reports; unticked): Also block {name}
+- **Report {name}** (menu item) opens the existing "Report this user" dialog.
+- **After sending with Also block ticked:** Report sent, and {name} is blocked.
+- **Report sent, but the block failed:** Report sent, but we couldn't block {name}. Please try blocking again.
+- **The same message reported again while your first report is open (existing, reused; also for a person):** You've already reported this. Thanks, we'll take a look.
+  (Section 29.1's note "one open report per person and target" changes with supabase/26: one open report per message, and one per person for reports without a message.)
+- **Unchanged (existing):** Report sent. Thanks for helping keep the arcade friendly. / Couldn't send your report. Please try again. / You've sent a lot of reports today. Please try again tomorrow.
+
+### 39.8 Request card
+
+The lender answers; the borrower waits and can cancel.
+- **Title, lender (existing):** {name} wants to borrow {item}.
+- **Title, borrower:** You asked to borrow {item}.
+- **Title, the borrower's account was deleted (existing):** A deleted account wants to borrow {item}.
+- **Damage line, lender:** Damage price: {amount}. The borrower agreed to it.
+- **Damage line, borrower:** Damage price: {amount}. You agreed to it.
+- **Damage line, no charge (existing):** No charge if damaged
+- **Request time (existing):** Requested {date}
+- **Public area (existing, 37.3):** Meeting area: {area}
+- **Buttons, lender:** Approve / Decline  (existing)
+- **Button, borrower:** Cancel request  (existing, F27)
+- **Borrower waits:** Waiting for {name} to answer.
+- **Shown instead of a working Approve (Decline stays):**
+  - This item is out with someone else right now.
+  - This item was taken down.
+- **Approve sheet (all existing, 30.4a and 37.4):** Approve this request? / Propose a return time. The borrower can accept it or suggest another one in the messages. / the "Return by" field / Approving shares your meeting address with {name}: {address} / You haven't set a meeting place yet. You can agree one in messages. / Approve / Go back
+  (The plan's draft title "Lend {item} to {name}?" is not used: the live title stays, so there is nothing new to translate.)
+- **Decline confirm (existing, 29.1):** Decline this request? / {name} will see that you said no. / Decline / Go back
+- **Cancel confirm, borrower (existing, F27):** Cancel your request? / The lender will see that you cancelled it. / Go back / Cancel request
+
+### 39.9 Return time card
+
+- **Line, the other person proposed:** {name} proposed a return time for {item}: {date}.
+- **Line, you proposed:** You proposed a return time for {item}: {date}.
+- **Line, a deleted account proposed:** A deleted account proposed a return time for {item}: {date}.
+  (These replace the plan's "{name} proposes bringing {item} back by {date}.", which had the lender bringing the item back.)
+- **Buttons (existing, 30.4):** Accept this time (first agreement) / Accept the new time (a time is already agreed) / Suggest another time / Change your proposal
+- **Waiting (existing):** Waiting for {name}.
+- **The proposed time has passed** (existing; Accept is gone, Suggest stays): This proposed time has passed. Suggest another time.
+- **Time picker (existing, 30.4b and 30.4f):** New return time / The agreed time stays until the other person accepts the new one. / Send proposal / Go back / Proposal sent. / Return time agreed.
+- **Too many proposals** (`due_at_too_many_proposals`: 5 per person per loan in 24 hours): That's a lot of time changes for one loan. Talk it over in the chat, then try again later.
+- **Other errors:** existing, 30.4e.
+
+### 39.10 Approved card
+
+- **Title:** Approved: {item}
+- **Line, borrower:** Pick it up from {name}.
+- **Line, lender:** Waiting for {name} to pick it up.
+- **Return time line (existing, 30.4d):** Agreed return time: {date} / Proposed return time: {date} (not agreed yet) / Return time not agreed yet / The agreed return time has passed. Agree a new one before the handoff.
+- **Meeting place block (existing, 37.5):** Meeting place / the address / Copy address / Address copied / Share updated address / Share meeting address / No meeting place set yet. Agree one here. / the data credit
+- **Buttons, borrower:** I've got it (primary) / Cancel request (existing, F27)
+- **Buttons, lender:** Mark as handed off / Cancel loan  (existing)
+- **Tool, both, while no return-time card is open (existing):** Propose a return time
+- **Disabled reasons (shown under the buttons):**
+  - Only your own proposal stands (your handoff button): Waiting for {name} to accept your return time.
+  - Only the other person's proposal stands (your handoff button): Accept {name}'s return time first.
+  - No valid time (both handoff buttons; D2): Agree a return time first.
+  - ~~The borrower's Cancel request after they undid a handoff (F4): After undoing the handoff, only {name} can cancel this loan.~~ UNUSED (2026-11-05): 1号 hides the button instead of disabling it, so this string is not added to the code and is not translated, unless 6号 asks for it.
+- **"I've got it" confirm:**
+  - Title: Got {item}?
+  - Body: Only tap this once it's in your hands. You agree to bring it back by {date}.
+  - Extra line when a newer time from the lender is still waiting: {name} also proposed a new time, {date}. You can accept it later.
+  - Damage line: If it comes back damaged or lost, the damage price is {amount}.
+  - Damage line, no charge (existing): The lender has set no charge if this comes back damaged or lost.
+  - Buttons: I've got it / Not yet
+  ({date} in the body is the time sent with the tap (handoffTime in lib/cards.ts): the agreed time, or the lender's proposal that the tap accepts. Two lines instead of the plan's one line with two dates, so no string carries two {date} placeholders.)
+- **"Mark as handed off" confirm:**
+  - Title (existing): Mark as handed off?
+  - Body: Do this once {name} has the item. If they didn't get it, they can say so within 24 hours.
+  - Line (existing): Agreed return time: {date}
+  - Buttons: Mark as handed off / Go back  (existing)
+  (Replaces the body "Do this once {name} has the item. When it comes back, check it under Out on loan.", because the check now happens on the card.)
+- **"Cancel loan" confirm, lender (existing, 29.1):** Cancel this loan? / {name} will see that the loan was cancelled, and your item is free again. / Cancel loan / Go back
+- **"Cancel request" confirm, borrower, after approval (existing, F27):** Cancel your request? / The lender already approved it. Cancelling frees the item for the next person. / Go back / Cancel request
+- **Share confirm (tool, lender):** Share this meeting address with {name}? / {address} (data) / Share / Go back
+- **Too many address updates** (`meeting_share_limit`: 3 per loan in 24 hours): That's a lot of address updates for one loan. Try again later.
+
+### 39.11 Out card, checking the return, return check card
+
+**Out card**
+- **Title, borrower (existing, 30.5):** You're borrowing {item} from {name}.
+- **Title, lender (existing):** {name} has {item}.
+- **Title, lender, the borrower's account was deleted (existing):** A deleted account has {item}.
+- **Return time line (existing):** Agreed return time: {date} / The return time has passed.
+- **Meeting place block (existing, 37.5).**
+- **Button, borrower:** I've returned it
+- **Button, lender:** Check the return
+- **Undo button**, shown only to the person who didn't mark the handoff, for 24 hours and until the borrower marks the item returned, once per person per loan (O1 A, F3, F13):
+  - Lender: It wasn't handed over
+  - Borrower: I didn't get it
+- **Line under the undo button:** You can undo the handoff until {date}.
+- **Undo confirm:**
+  - Title: Undo the handoff?
+  - Body, lender: Only do this if {name} doesn't have {item}. The loan goes back to Approved, so you can hand it over again. You can undo a handoff on this loan once.
+  - Body, borrower: Only do this if you never got {item}. The loan goes back to Approved, so it can be handed over again. After that, only {name} can cancel the loan. You can undo a handoff on this loan once.
+  - Body, borrower, when the lender has blocked them (the undo cancels the loan instead; F2(2) refinement): Only do this if you never got {item}. This cancels the loan. The handoff stays on record.
+  - Buttons: Undo handoff / Go back (existing)
+  (1号: show the third body under the same condition the database uses for this path, the lender's block on the borrower.)
+- **Undo refused** (`handoff_undo_closed`: the one undo was used, the 24 hours are over, or the item was marked returned): This handoff can't be undone any more. If something's wrong, you can report it.
+  (Fits both people. The borrower's only option then is to report; the lender can also check the return.)
+- **"I've returned it" confirm:** Gave {item} back? / Only tap this once {name} has it back. Then they check it and close the loan. / I've returned it / Not yet
+
+**Checking the return (lender; "Check the return" on the out card, or the return check card)**
+- The dialog keeps section 13 (existing): How did it come back? / {item}, borrowed by {name}. Check the item and tell us. This closes the loan. / Returned OK / Damaged or lost / the note field and its rules / the damaged confirm (Mark as damaged? …).
+- **Changed description under Returned OK:** Everything's fine. No damage price is due.
+  (Replaces "Everything's fine. Nobody owes anything.": a fee agreed between the two people can still be owed.)
+- **Returned OK confirm (new):** Mark {item} as returned OK? / This closes the loan with no damage, so no damage price is due. / Returned OK / Go back
+- **Damage not possible yet, reasons:**
+  - Existing: You can report damage from one hour after the handoff.
+  - The borrower didn't confirm the handoff (28's 24-hour rule): {name} didn't confirm the handoff, so you can report damage from {date}.
+  - The same as an error, when no date is at hand (`damage_unconfirmed`): {name} didn't confirm the handoff, so you can report damage 24 hours after it.
+
+**Return check card**
+- **Title, lender:** {name} says {item} is back. Check it.
+- **Title, lender, the borrower's account was deleted:** A deleted account says {item} is back. Check it.
+- **Title, borrower:** You said {item} is back.  (6号's wording in components/messages/cards/copy.ts, accepted 2026-11-05)
+- **Line, borrower:** Waiting for {name} to check it.
+- **Buttons, lender:** Returned OK / Damaged or lost (existing) / Not back yet
+- **Tool, both (existing):** Propose a return time
+
+**A card locked as damaged**
+- **Label above the lender's note:** Damage note
+- **Price (existing):** Damage price: {price}  /  No charge if damaged
+- **Line, only when there is a damage price:** You two settle the damage price directly. The site doesn't collect or hold payment.
+
+### 39.12 Queue offer card and address update card
+
+**Queue offer**
+- **Title, the person in line (existing):** Your turn: {title}.
+- **Countdown (existing, section 10):** Respond within {left} to keep your spot.  /  under 6 hours: Last call: {left} left to respond.
+- **After 48 hours, the person in line (changed, also on My queue):** Time's up. This one moved on to the next person in the queue. You can join the queue again later.
+  (Replaces "…You can rejoin the queue any time.": joining is now limited to 3 times per item in 7 days. Same "again later" as the pass confirm below.)
+- **Owner (existing, 29.1):** {item} is offered to {name}, next in line. / If they don't answer, you can skip them and offer it to the next person.
+- **Owner, after 48 hours:** {name} didn't answer within 48 hours. Skip them to offer it to the next person.
+- **The item was taken down** (Claim hidden; Pass and Skip stay): This item was taken down.
+- **Buttons (existing):** Claim it / Pass for now (the person in line) / Skip (the owner)
+- **Claim sheet:** title "Your turn: {title}." (existing), the request form's three checkboxes and their errors (existing), button "Claim it" (existing).
+- **Pass confirm (also on My queue):** Pass on {item}? / It goes to the next person in line. You can join the queue again later. / Pass for now / Go back
+  ("Again later", not the plan's "any time": joining is now limited to 3 times per item in 7 days.)
+- **After passing (existing):** You passed on {title}. It moves to the next person in line.
+- **Skip confirm (existing, 29.1):** Skip this offer? / {name} loses this turn, and the next person in line gets the offer. / Skip / Go back
+- **The offer moved on meanwhile (existing, 34):** This offer isn't waiting any more. It was already answered, skipped or ran out of time.
+
+**Address update card** (no address in it; the address shows on the approved or out card)
+- **Lender:** You shared a new meeting address for {item}.
+- **Borrower:** {name} shared a new meeting address for {item}.
+
+### 39.13 Outcome lines (locked cards)
+
+A locked card shows its outcome and the time: {outcome} · {time}  (key "card outcome::{outcome} · {time}"; the order may change per language). The outcome labels, by the code's outcome name:
+- accepted: Approved  (existing)
+- declined: Declined  (existing)
+- withdrawn: Cancelled  (existing)
+- cancelled: Cancelled by {name} / Cancelled by you / Cancelled by a deleted account / with no actor: Cancelled (existing)
+- picked_up: Picked up
+- handed_off: Handed over
+- agreed: Agreed
+- countered: {name} suggested another time / You suggested another time / A deleted account suggested another time
+- replaced: Replaced by a newer time
+- brought_back: Brought back
+- returned_ok: Returned OK  (existing)
+- damaged: Damaged or lost  (existing)
+- undone: Undone: not handed over
+- undone_blocked (the borrower's undo after the lender blocked them; the loan ends as cancelled and the handoff record stays):
+  - lender's view: {name} said they didn't get it, so the loan was cancelled
+  - borrower's view: You said you didn't get it, so the loan was cancelled
+  - the borrower's account was deleted later: A deleted account said they didn't get it, so the loan was cancelled
+- not_back: Not back yet
+- claimed: Claimed
+- passed: Passed
+- skipped: Skipped
+- expired: Ran out of time
+- closed: Closed
+- info (address update card): no outcome line
+(No label ends with a full stop, because the time follows.)
+
+### 39.14 Announcements (screen readers; the other person's actions only)
+
+These replace the 33.1 draft "This loan was updated.".
+- New message from {name}
+- {name} wants to borrow {item}.  (existing)
+- {name} approved your request for {item}.
+- {name} declined your request for {item}.
+- {name} cancelled the request for {item}.
+- {name} cancelled the loan of {item}.
+- {name} proposed a return time for {item}: {date}.  (39.9)
+- {name} accepted the return time for {item}.
+- {name} has {item}.  (existing; the borrower tapped "I've got it")
+- {name} marked {item} as handed off to you.
+- {name} undid the handoff of {item}.
+- {name} said they didn't get {item}, so the loan was cancelled.
+- {name} says {item} is back. Check it.  (39.11)
+- {name} says {item} isn't back yet.
+- {name} marked {item} as returned OK.
+- {name} marked {item} as damaged or lost.
+- Your turn: {title}.  (existing)
+- {name} passed on {item}.
+- {name} skipped your turn for {item}.
+- {name} shared a new meeting address for {item}.  (39.12)
+
+### 39.15 Card errors and refusals
+
+- **Someone answered the card first** (CARD_ANSWERED): This card was already answered.
+- **The card or loan changed meanwhile** (CARD_CHANGED; also `handoff_not_open`, `return_mark_locked`, and an Approve refused by `request_unavailable` in a race): This card changed. Take another look.
+- **Network or unknown failure on a card button:** That didn't go through. Please try again.
+- **A request refused because of a block** (`request_unavailable`; item page and claim sheet; neutral): You can't ask to borrow this item.
+- **A queue join refused because of a block** (`queue_unavailable`; neutral): You can't join the queue for this item.
+- **Too many queue joins** (`too_many_joins_for_item`: 3 per item in 7 days): You've joined the queue for this item too often. Please try again in a few days.
+- **A request or queue join that would start a new chat over the daily limit** (`conversation_cap_reached` from `requestItem`): This would start a new chat, and you've started a lot of new chats in the last 24 hours. Please try again later.
+- The existing mappings in components/borrowing/shared.ts stay.
+
+### 39.16 Changed and retired strings (apply with the release)
+
+**Changed (old -> new)**
+1. Rate limit (29.1): "You've sent a lot of messages in the last hour. Please wait a bit and try again." -> "You're sending messages fast. Wait a bit, then try again."
+2. Delete dialog (17.7), "What will be deleted": 'The text of messages you sent (replaced with "[message removed]")' -> 'The text of messages you sent (replaced with "[message removed]"), except the copy kept with a report about one of them'
+3. Delete dialog, "What will be deleted", new last line: Your blocks, other members' blocks of you, and how far you've read in each chat
+4. Delete dialog, "What will be kept": "Messages the other person sent in your conversations" -> "Messages the other person sent in your chats"
+5. Delete dialog, "What will be kept", new line after the borrowing records: Loan cards in your chats (as borrowing records, without your name)
+6. Delete dialog, "What will be kept": "Reports" -> "Reports, and the copy of any message they point to"  (items 2 to 6 reached the code on 2026-11-05, components/settings/shared.ts, after a late check; translated in all 11 languages the same day)
+7. "Mark as handed off" confirm body: "Do this once {name} has the item. When it comes back, check it under Out on loan." -> "Do this once {name} has the item. If they didn't get it, they can say so within 24 hours." (The no-name version "Do this once the item has been handed over. When it comes back, check it under Out on loan." goes: an approved loan whose borrower deleted the account is closed, so it can't be handed over.)
+8. Under Returned OK (section 13): "Everything's fine. Nobody owes anything." -> "Everything's fine. No damage price is due."  (coordinator OK, 2026-11-05)
+9. Me page: the two 30.6 lines -> "Your move in {count} chat(s)" (39.5).
+10. Profile: Report moves into the "More actions for {name}" menu (39.5).
+11. NOT NEEDED (2026-11-05: 1号 removed the sample link from /messages, so these are not in the code and are not translated). Was: only if the sample link stays on /messages (1号, 6号): "Preview: sample conversation" -> "Preview: sample chat"; "Uses sample data, so you can see how messaging will look. Nothing in it is real." stays; "Open the sample conversation" -> "Open the sample chat"; "Sample conversation. Nothing here is real or saved." -> "Sample chat. Nothing here is real or saved."
+12. Queue offer timed out (section 10; My queue and the offer card): "Time's up. This one moved on to the next person in the queue. You can rejoin the queue any time." -> "Time's up. This one moved on to the next person in the queue. You can join the queue again later."  (coordinator OK, 2026-11-05)
+13. The 48-hour explainer on My queue (section 10; components/queue-list.tsx:198, key with <strong>): "<strong>Why 48 hours?</strong> So items don't sit idle while people are away from their phones. When it's your turn you have 48 hours to respond. Miss it and the item passes to the next person; you can always rejoin." -> "<strong>Why 48 hours?</strong> So items don't sit idle while people are away from their phones. When it's your turn you have 48 hours to respond. Miss it and the item passes to the next person; you can join the queue again later."  (coordinator OK, 2026-11-05; keep the <strong> tags in every language)
+
+**Expected to retire** (the extract decides: anything no longer in the code leaves en.json, and I then remove it from the 11 dictionaries)
+- The per-loan thread (16a, 17.6, 30.5): "One conversation per loan. Use it to agree a time and place for the handoff.", "No conversations yet. Requests you send or get show up here.", "Messaging opens once the lender approves the request.", "Messaging opens once you approve the request.", "This loan is finished. You can still message each other about a damage claim.", "This request is closed, so you can't send new messages.", "No messages yet. Say hello and agree a time and place.", "Write a message", "Report this conversation", the title and list formats with "about" and "with", the 30.5 card titles and hints, "Queue offers on your items" and "No offers waiting right now." (Skip is on the card now).
+- "This conversation has reached its message limit." (`thread_full` is gone).
+- "Approved. You can now message {name} about the handoff." and "Approved." (anyone can message now; the card locks and shows "Approved").
+- "Open the request" (30.1) and the 30.6 Me-page lines.
+- The 33.1 draft "This loan was updated." (never in the code).
+
+### 39.17 Elsewhere in this file
+
+- 16a and 17.6 (the per-loan thread), 30.5 (request card on the thread) and 30.6 (Messages list): replaced by this section when the batch ships.
+- 17.7: the delete dialog lists change as in 39.16 (2 to 6).
+- 17.9: line 618 ("This request is closed…") goes; 619 (the deleted-account line) stays and is used by the composer notice.
+- 29.1: the rate-limit line (39.16, 1) and its note; "This conversation has reached its message limit." goes; the "already reported" note changes (39.7).
+- 29.3 (fair use, draft for the terms or an FAQ, not shipped): when it is used, add "new chats" to the list of limits.
+- 33.1: the unread name, "9+" and "New message from {name}" moved here (39.1, 39.2); "This loan was updated." is replaced by 39.14. 33.2: the read-time half is in the privacy draft below (39.18); the live-updates half waits for the realtime batch (29).
+- 36: "Message {name}" docks with the short label "Message"; Report no longer docks.
+- 18.1 screen 4 ("Chat through site messages only; your email is never shown to anyone.") and 37.5 stay true.
+- Section 9 (Report): a message can now be reported too (39.7).
+- 26 (What's new): the entry for this batch is the two 2026-11-06 groups at the top of section 26 (Chat with any member; A cleaner look, and settings in new places).
+- 15: has the privacy changes of 39.18 since 2026-11-05 (they ship with the batch).
+
+### 39.18 Privacy page (messages batch; DRAFT; applied 2026-11-05)
+
+Applied on 2026-11-05 (coordinator's go): the 14 replacements below are in section 15 of this file, in docs/legal-drafts/<code>/privacy.md and in content/legal/<code>/privacy.md for all 12 languages (each content file a byte copy of its draft, checked with cmp), with `updated: 2026-11-05`. These files ship in the same commit as the messages batch code (landing order step 10). The list stays here as the record of what changed.
+
+Rules followed:
+- Facts only; no legal wording is invented. The page uses "conversation"; the screens say "chat", so the new Messages bullet names both once.
+- The two O6 facts are written as the owner chose them (option A and A) and carry no marker: "Moderators read a reported message and the conversation around it in the Supabase dashboard; other conversations are not read unless the law requires it." and the *Messages:* retention paragraph (no automatic expiry; "[message removed]" when the sender deletes the account).
+- Every other new or changed statement carries the existing [NEEDS REVIEW: …] format with its source. Where a changed sentence already had a marker, the new source was added inside that marker instead of a new one.
+- Dropped from the plan's draft: the :43 sentence about an undone handoff sharing the address again. An undo now keeps the borrower's existing copy (4号 F2(1)), so "It is the address at the time you approved" stays true.
+- Unchanged and still true: :30 (the profile doesn't list who you lent to or borrowed from), the queue privacy in :36, :56 (no exact point on the map), :82 (no new local storage: plan 4.6 keeps no draft in local storage), :116 (the borrower's copy of the address is deleted at close; a cancellation after an undo under a block is a close too), :124 (Age). No avatar images are shown in this batch, so there is no new third-party request. Terms: no change (plan 5.4).
+- `updated:` 2026-11-05 in all 12 files. If 4号's review changes the text, set it again to the day the text is final.
+
+Counts after the change (English; the 11 translations must match): 13 `##` headings (unchanged), 33 bullets (was 32), 42 [NEEDS REVIEW (was 35), 13 [TO CONFIRM (unchanged), 4 "NEEDS REVIEW." inside a [TO CONFIRM] (unchanged), 3 [contact email] (unchanged), 2 [message removed] (was 1), 8 bold "(DRAFT, needs review)." leads (was 6). The counts table in docs/legal-drafts/README.md follows when the files change.
+
+For the translations: the screen now shows "[message removed]" as a translated label (6号 S12 c, 39.2), no longer the stored English text. So the privacy page in each language uses that language's translation of the key "[message removed]", and the README line "[message removed] stays in English because the database stores that exact text" changes with this batch.
+
+The 14 replacements (the text to replace is quoted exactly as it is in content/legal/en/privacy.md today):
+
+**1. What we collect, Borrowing records (line 19): the bullet grows, and a new bullet Messages and chats follows it**
+
+Replace:
+
+> - **Borrowing records:** requests, queue entries, approvals, handoff and return markings (OK or damaged), and related notes.
+
+With:
+
+> - **Borrowing records:** requests, queue entries, approvals, handoff and return markings (OK or damaged), and related notes. Either of you can mark the handoff, the borrower can mark the item as returned, and the lender can answer that it isn't back yet; we store who marked each step and when, including a handoff that was undone. Each step also shows as a loan card in your conversation with the other person: which step, the item's name, who tapped it and when. [NEEDS REVIEW: based on the loans columns handed_off_by and borrower_returned_at and the loan_cards table in supabase/27-loan-cards.sql, not applied yet.]
+> - **Messages and chats:** the messages you send and receive (the text, who sent it and when) and your chats, which we call conversations here: one per pair of members. For each conversation we store its two members, who started it, how (with a message, a request or by joining a queue) and when; this is how the daily limit on new conversations is counted. We also store the members you block, and how far you have read in each conversation, only to count your unread messages. [NEEDS REVIEW: based on the conversations, conversation_reads and blocks tables and the new messages columns in supabase/26-conversations.sql, not applied yet.]
+
+**2. What we collect, Reports (line 20)**
+
+Replace:
+
+> - **Reports:** reports you send, and reports made about you or your listings.
+
+With:
+
+> - **Reports:** reports you send, and reports made about you or your listings. A report can point to one message. Then a copy of that message's text is kept with the report, also if its sender later deletes their account. [NEEDS REVIEW: based on the reports columns reported_message_id and message_snapshot in supabase/26-conversations.sql, not applied yet; owner decision O4, 2026-11-04.]
+
+**3. Where it is stored (line 26), first sentence**
+
+Replace:
+
+> Your account, profile, listings, borrowing records and photos are stored with Supabase
+
+With:
+
+> Your account, profile, listings, borrowing records, messages, conversations and photos are stored with Supabase
+
+**4. What other users can see, end of the Queues paragraph (line 36): the messages sentence goes, and two new paragraphs follow**
+
+Replace:
+
+>  Your email address is never shown publicly. Once a request is approved, lender and borrower contact each other only through the site's in-app messages.
+
+With:
+
+>  Your email address is never shown publicly or to other members.
+>
+> **Messages and conversations (DRAFT, needs review).** Any signed-in member can message any other member. A conversation, with its messages and loan cards, can be seen on the site only by its two members. Messages are not end-to-end encrypted: the people who run the site can read them in the database. [NEEDS REVIEW: based on the row-level security of conversations, messages and loan_cards in supabase/26-conversations.sql and 27-loan-cards.sql, not applied yet.] Moderators read a reported message and the conversation around it in the Supabase dashboard; other conversations are not read unless the law requires it. There are no read receipts, typing indicators or online status: the other person is not told when you read their messages. [NEEDS REVIEW: messages batch, plan sections 1.11 and 4.12; recheck when live updates are added.]
+>
+> **Blocking (DRAFT, needs review).** You can block any member. Then neither of you can message the other, ask to borrow the other's items or join the other's queues. Open requests between you are closed, and your places in each other's queues end. If you are the lender on a loan that isn't handed over yet, it is cancelled and your meeting address stops showing. Loans where you are the borrower, and loans already handed over, keep working through their cards until they end; for an item you lent that is already handed over, the borrower still sees your meeting address until the loan ends. The person you block can still see your public profile and listings, read your past messages and report you. We don't send them a notice, but they may notice, because their messages, requests and queue joins to you stop going through. [NEEDS REVIEW: based on block_member in supabase/26-conversations.sql (not applied yet) and section 1.8 of the messages plan.]
+
+**5. Location and maps, the approved borrower's address (line 43), first sentence**
+
+Replace:
+
+> - The borrower you approve gets the exact address as text on that loan's messages page, from the moment you approve while the item is approved or handed off.
+
+With:
+
+> - The borrower you approve gets the exact address as text on that loan's card in your conversation with them, from the moment you approve while the item is approved or handed off; the card itself stores no address.
+
+**6. The same bullet, its marker**
+
+Replace:
+
+> They never get the coordinates. [NEEDS REVIEW: based on loan_meeting_places, loan_meeting_place and share_meeting_place in supabase/23-item-locations.sql (applied).]
+
+With:
+
+> They never get the coordinates. [NEEDS REVIEW: based on loan_meeting_places, loan_meeting_place and share_meeting_place in supabase/23-item-locations.sql (applied); the card reads the borrower's copy and stores no address (messages plan 1.14, supabase/27-loan-cards.sql, not applied yet).]
+
+**7. Analytics and cookies (line 73), the IDs removed from page paths**
+
+Replace:
+
+> Before a page view is sent, we remove item, loan and profile IDs from the page path,
+
+With:
+
+> Before a page view is sent, we remove item, conversation, loan and member IDs from the page path,
+
+**8. The same paragraph, its marker**
+
+Replace:
+
+> [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20; the /results/ path from 4号's check of the G build on 2026-11-03.]
+
+With:
+
+> [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20; the /results/ path from 4号's check of the G build on 2026-11-03; conversation and member IDs (/messages/{id}, /messages/with/{id}) from 4号's check of scrubUrl in components/analytics.tsx for the messages batch on 2026-11-05.]
+
+**9. How we use it (line 90)**
+
+Replace:
+
+> give the meeting address to the borrower you approve, let lenders and borrowers contact each other, handle reports,
+
+With:
+
+> give the meeting address to the borrower you approve, let members message each other, handle reports and blocks,
+
+**10. The same paragraph, its marker**
+
+Replace:
+
+> [NEEDS REVIEW: meeting places added for batch G; listings near you added 2026-11-03.]
+
+With:
+
+> [NEEDS REVIEW: meeting places added for batch G; listings near you added 2026-11-03; messages between any members and blocking added with the messages batch.]
+
+**11. Keeping and deleting data, the deletion paragraph (line 114)**
+
+Replace:
+
+> When you do, your profile, your items and their photos, and your place in queues are deleted. Your pending and approved requests are closed, and the text of messages you sent is replaced with "[message removed]". Borrowing records (item name, dates, damage price, damage notes and status), messages the other person sent in your conversations, and reports are kept but no longer linked to you.
+
+With:
+
+> When you do, your profile, your items and their photos, your place in queues, your blocks and other members' blocks of you, and how far you have read in each conversation are deleted. Your pending and approved requests are closed, and the text of messages you sent is replaced with "[message removed]" in every conversation, except the copy kept with a report about one of your messages. Borrowing records (item name, dates, damage price, damage notes and status), the loan cards in your conversations (they show "Deleted account" instead of your name), messages the other person sent in your conversations, and reports are kept but no longer linked to you. Your conversations stay for the other person.
+
+**12. The same paragraph, end of its markers, then a new *Messages:* paragraph**
+
+Replace:
+
+> Based on supabase/05-messages-and-deletion.sql, which has not been run yet.]
+
+With:
+
+> Based on supabase/05-messages-and-deletion.sql, which has not been run yet.] [NEEDS REVIEW: blocks, read marks, loan cards and the report copy, based on supabase/26-conversations.sql and 27-loan-cards.sql (not applied yet) and owner decision O4.]
+>
+> *Messages:* there is no automatic expiry. Messages become "[message removed]" when their sender deletes the account.
+
+**13. Your choices (line 120), blocking**
+
+Replace:
+
+> You can refuse location access, or turn it off again in your browser or device settings.
+
+With:
+
+> You can block a member from their profile or from your conversation with them, and unblock them in Account settings. You can refuse location access, or turn it off again in your browser or device settings.
+
+**14. The same paragraph, its marker**
+
+Replace:
+
+> [NEEDS REVIEW: meeting address and location choices added for batch G; asking again added 2026-11-03.]
+
+With:
+
+> [NEEDS REVIEW: meeting address and location choices added for batch G; asking again added 2026-11-03; blocking added with the messages batch.]
+
+## 40. Account settings, Appearance on the Me page, and the Language page (owner request, 2026-11-05)
+
+Folded into the messages batch (the owner chose this; it ships with it). Coordinator's brief of 2026-11-05; 6号 wires the UI, 1号 runs `bun run i18n:extract`. No legal text is involved. Translated in all 11 languages the same day (machine-assisted, not reviewed by native speakers).
+
+**1. "Settings" becomes "Account settings"** wherever it names the account settings page: the page title (h1, browser tab, back bar), the Me row (18.3), the profile header button and the desktop account menu item. The URL stays /settings. Every use of the key "Settings" meant this page, so the key is retired. Other "settings" in the dictionaries are left alone: the iPhone Settings app and Chrome's "Site settings" in the location help (37), and two changelog entries (26) that say "in your settings" in lowercase as history.
+- **Account settings**  (new; replaces "Settings")
+- **Docked short label of the profile header button (36):** Settings  (new; key "body header short::Settings"; it must appear word for word inside "Account settings", in every language)
+- **Me row subline:** Profile and account  (existing, kept: without the Appearance row the page holds the profile, This device, Blocked members and Delete account, and the line still says that)
+- **Too many blocks (39.6):** You've blocked a lot of members. Unblock someone in Account settings first.  (changed; was "...in Settings first.", lib/messages/errors.ts)
+
+**2. Appearance moves to the Me page.** The row leaves the Account settings page and becomes its own Me row between Account settings and Language: title "Appearance", subline the current choice ("System" / "Light" / "Dark"), all existing. The desktop account menu gets an "Appearance" item (existing key) after Account settings: Profile / Account settings / Appearance / Send feedback / Sign out. The Appearance page's back bar goes to the Me page when signed in. See 18.3, 24 and 35.
+
+**3. The Language page becomes one list with a confirm dialog** (32 has the layout and behaviour).
+- **Dialog title (written in the target language; {language} = its own name):** Switch to {language}?
+- **Dialog line:** The site will show in this language on this device.
+- **Dialog buttons:** Cancel (existing) / Switch (key "language dialog::Switch")
+- **Second line of each row, the language's name in the page language** (keys "language name::…"; each dictionary's own language must equal its nativeName in i18n/config.ts, so the current row hides it): English / Chinese (Simplified) / Chinese (Traditional) / Japanese / Spanish / French / Arabic / Tagalog / Vietnamese / Korean / Portuguese (Brazil) / Russian
+  (Tagalog, not Filipino: the site's tl language calls itself "Tagalog". Chinese is named by script, Simplified and Traditional, not by country, matching 简体中文 and 繁體中文. Portuguese is "Portuguese (Brazil)", matching "Português (Brasil)".)
+- Translators' notes on the title: {language} is always the target's own nativeName, capitalized as a list label. Where a capitalized language name in the middle of a sentence would look wrong (es, fr, pt, ru, vi), the translation puts it in that language's quote marks so it reads as a label, e.g. es "¿Cambiar el idioma a «Español»?". Several translations of the line name their own language ("em português", "на русском") instead of "this language", which reads better and is the same thing, since each dictionary's line is only ever shown for its own language.
+- **Retired:** "Settings", "You've blocked a lot of members. Unblock someone in Settings first."  ("Save" stays: the loan card dialogs use it.)
+
+**Privacy page pointer (coordinator's call, 2026-11-05):** "unblock them in Settings" became "unblock them in Account settings" in section 15, in 39.18 and in all 12 privacy pages (docs/legal-drafts and content/legal, byte copies checked with cmp; each translation uses its dictionary's "Account settings"). Only that label changed: it is a pointer to a UI label, not new legal wording. `updated:` stays 2026-11-05, since these files already changed in this unreleased batch.
+**Not changed:** the footer language menu still switches at once, without the dialog (the owner's request was for the page). The copy-<code>.md docs are not updated for this section (deferred, like section 39), except their section 15, which mirrors the privacy pages.

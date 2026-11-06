@@ -133,60 +133,6 @@ export async function getLentLoans(userId: string): Promise<LoanWithParties[]> {
   return ((data ?? []) as unknown as LoanWithParties[]).map(normaliseLoan);
 }
 
-/**
- * The caller's conversations on /messages: every loan where they are borrower
- * or lender, from the request on (a request has a thread page with its card,
- * but no messages until it is approved). Declined and cancelled ones drop out.
- */
-export async function getMyConversations(userId: string): Promise<LoanWithParties[]> {
-  if (!isUuid(userId)) return []; // keeps the .or() filter string safe
-  const supabase = await createClient();
-  const { data, error } = await withReturnTime(
-    (cols) =>
-      supabase
-        .from("loans")
-        .select(cols)
-        .or(`borrower_id.eq.${userId},lender_id.eq.${userId}`)
-        .in("status", ["requested", "approved", "handed_off", "returned", "damaged"])
-        .order("requested_at", { ascending: false }),
-    LOAN_SELECT,
-  );
-  if (error) throw error;
-  return ((data ?? []) as unknown as LoanWithParties[]).map(normaliseLoan);
-}
-
-/** Requests for the caller's items still waiting for an answer (the /profile link to /messages). */
-export async function getWaitingRequests(userId: string): Promise<{ item_id: string | null; borrower_id: string | null }[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("loans").select("item_id, borrower_id").eq("lender_id", userId).eq("status", "requested");
-  if (error) throw error;
-  return (data ?? []) as { item_id: string | null; borrower_id: string | null }[];
-}
-
-export interface OfferOnMyItem {
-  entryId: string;
-  offeredAt: string | null;
-  item: Pick<Item, "id" | "title">;
-  person: { id: string; display_name: string } | null;
-}
-
-/**
- * Open queue offers on the caller's items (queue RLS lets an owner see who is
- * queued for their item). The owner can skip one that sits unanswered.
- */
-export async function getOffersOnMyItems(userId: string): Promise<OfferOnMyItem[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("queue_entries")
-    .select("id, offered_at, item:items!inner(id, title, owner_id), person:profiles!queue_entries_user_id_fkey(id, display_name)")
-    .eq("status", "offered")
-    .eq("item.owner_id", userId)
-    .order("offered_at", { ascending: true });
-  if (error) throw error;
-  type Row = { id: string; offered_at: string | null; item: Pick<Item, "id" | "title">; person: OfferOnMyItem["person"] };
-  return ((data ?? []) as unknown as Row[]).map((r) => ({ entryId: r.id, offeredAt: r.offered_at, item: r.item, person: r.person }));
-}
-
 export interface MyItem extends Item {
   /** A request, approval or handoff is open, so it can't be deleted (supabase/11). */
   openLoan: boolean;

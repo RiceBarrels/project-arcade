@@ -13,7 +13,7 @@ async function ExpiredNote({ searchParams }: { searchParams: PageProps<"/[locale
   const [{ expired }, t] = await Promise.all([searchParams, getT()]);
   if (!expired) return null;
   return (
-    <p role="alert" className="rounded-lg border bg-background p-3 font-bold text-destructive">
+    <p role="alert" className="font-bold text-destructive">
       {t("That link has expired. Request a new one below.")}
     </p>
   );
@@ -26,7 +26,7 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps<"/[
       <Suspense fallback={null}>
         <ExpiredNote searchParams={searchParams} />
       </Suspense>
-      <section className="rounded-lg border bg-card p-4 shadow-sm sm:p-6">
+      <section>
         <EmailOnlyForm kind="reset" button={t("Send reset link")} />
       </section>
     </AuthShell>

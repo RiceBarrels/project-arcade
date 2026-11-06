@@ -1,6 +1,9 @@
 // Copy and validation shared by the /settings client forms and server actions.
-// Copy: docs/copy-en.md 17.7 (17.8 for the preview notice). The deleted/kept
-// list mirrors public.delete_my_account() in supabase/05-messages-and-deletion.sql.
+// Copy: docs/copy-en.md 17.7 with the 39.16 changes (17.8 for the preview
+// notice). The deleted/kept list mirrors public.delete_my_account()
+// (supabase/13-loan-integrity.sql) plus the foreign keys of 26 and 27: blocks
+// and read marks cascade, loan cards and conversations keep the row without
+// the name, and a report keeps its copy of the reported message.
 // All copy is English source strings (msg): translate where shown, t(PROFILE_SAVED).
 // Field errors keep a {max} placeholder, filled with LIMITS[field] when shown.
 
@@ -23,16 +26,18 @@ export const DELETED_LIST = [
   msg("All your items and their photos"),
   msg("Your place in any queues"),
   msg("Your pending and approved requests (they'll be closed automatically)"),
-  msg("The text of messages you sent (replaced with \"[message removed]\")"),
+  msg("The text of messages you sent (replaced with \"[message removed]\"), except the copy kept with a report about one of them"),
   msg("The notes you wrote when requesting items"),
+  msg("Your blocks, other members' blocks of you, and how far you've read in each chat"),
 ];
 export const KEPT_HEADING = msg("What will be kept (no longer linked to you)");
 export const KEPT_LIST = [
   msg(
     "Borrowing records: item name, dates, damage price, damage notes and status. If you still hold a borrowed item, the record stays open so the lender can close it, without your name.",
   ),
-  msg("Messages the other person sent in your conversations"),
-  msg("Reports"),
+  msg("Loan cards in your chats (as borrowing records, without your name)"),
+  msg("Messages the other person sent in your chats"),
+  msg("Reports, and the copy of any message they point to"),
 ];
 export const OPEN_LOANS_WARNING = msg(
   "You have items that are currently handed off. Finish those loans before deleting your account.",

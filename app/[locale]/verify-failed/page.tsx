@@ -16,7 +16,7 @@ export default async function VerifyFailedPage() {
       title={t("That link didn't work")}
       intro={t("The verification link is expired or no longer valid. Request a new one and try again.")}
     >
-      <section className="space-y-3 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
+      <section className="space-y-3">
         <EmailOnlyForm kind="resend" button={t("Send a new link")} helper={t("Enter your email and we'll send a fresh link.")} />
       </section>
       <Link href="/login" data-direction="back" className="inline-flex items-center font-bold underline underline-offset-4">

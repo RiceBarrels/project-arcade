@@ -18,7 +18,8 @@ export function SignupForm() {
   const f = state.fields ?? {};
 
   return (
-    <form onSubmit={submitWith(action)} noValidate className="space-y-5 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
+    // action: before hydration (or without scripts) a POST to the Server Action, not a GET with the fields in the URL.
+    <form action={action} onSubmit={submitWith(action)} noValidate className="space-y-5">
       <input type="hidden" name="locale" value={t.locale} />
       <TextField name="display_name" label={t("Display name")} autoComplete="nickname" maxLength={60} error={f.display_name} required />
       <TextField name="city" label={t("City (optional)")} autoComplete="address-level2" maxLength={80} error={f.city} />

@@ -2,18 +2,8 @@
 
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { CalendarDays } from "lucide-react";
-import { cancelMyRequest, requestItem } from "@/components/borrowing/actions";
-import { DAMAGE_PRICE_CHANGED, DUE_FAR, DUE_PASSED_HANDOFF, DUE_PAST, DUE_PROPOSAL_PASSED, DUE_REQUIRED, REQUEST_ERROR, SAVE_ERROR } from "@/components/borrowing/shared";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { requestItem } from "@/components/borrowing/actions";
+import { DAMAGE_PRICE_CHANGED, DUE_FAR, DUE_PASSED_HANDOFF, DUE_PAST, DUE_PROPOSAL_PASSED, DUE_REQUIRED, REQUEST_ERROR } from "@/components/borrowing/shared";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -64,7 +54,7 @@ export function RequestForm({
 
   if (isOwner) {
     return (
-      <p className="rounded-lg border border-border bg-muted p-4 font-bold shadow-sm">
+      <p className="font-bold">
         {t("This is your listing. Borrowers will see the request button here.")}
       </p>
     );
@@ -74,7 +64,7 @@ export function RequestForm({
     return (
       // data-request-sent hides the phone sticky bar (see item page); id keeps #request valid.
       <div id="request" data-request-sent className="scroll-mt-4">
-        <FocusStatus className="rounded-lg border border-border bg-secondary p-4 font-bold text-secondary-foreground shadow-sm">
+        <FocusStatus className="rounded-lg bg-secondary p-4 font-bold text-secondary-foreground">
           {!WRITES_ENABLED
             ? t("Preview only: nothing was sent or saved yet.")
             : canRequest
@@ -115,7 +105,7 @@ export function RequestForm({
           }
         });
       }}
-      className="scroll-mt-4 space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm"
+      className="scroll-mt-4 space-y-4"
       data-item={itemId}
     >
       <CheckField
@@ -166,9 +156,11 @@ export function RequestForm({
 /**
  * The viewer's own open loan for this item, in place of the form: waiting for
  * the lender, approved (agree the return time and the handoff in Messages),
- * or with them now. The return time itself shows above, for everyone
- * (ExpectedBack). Before the handoff they can cancel (loans_before_update
- * lets the borrower move requested / approved -> cancelled).
+ * or with them now, and "Open in Messages": every step of the loan, Cancel
+ * request included, is a card in the chat with the lender (plan 3.9). The
+ * link goes to /messages/<loanId>, which opens that chat at this loan's
+ * newest card. The return time itself shows above, for everyone
+ * (ExpectedBack).
  */
 export function MyRequest({
   loanId,
@@ -217,24 +209,8 @@ export function MyRequest({
           : agreedAhead
             ? t("Waiting for your answer")
             : null;
-  const [confirming, setConfirming] = useState(false);
-  const [cancelled, setCancelled] = useState(false);
-  // An English source string (msg), translated when shown.
-  const [error, setError] = useState("");
-  const [pending, startTransition] = useTransition();
-
-  if (cancelled) {
-    return (
-      <div id="request" data-request-sent className="scroll-mt-4">
-        <FocusStatus className="rounded-lg border border-border bg-secondary p-4 font-bold text-secondary-foreground shadow-sm">
-          {t("Request cancelled.")}
-        </FocusStatus>
-      </div>
-    );
-  }
-
   return (
-    <div id="request" tabIndex={-1} data-request-sent className="scroll-mt-4 space-y-3 rounded-lg border border-border bg-secondary p-4 text-secondary-foreground shadow-sm">
+    <div id="request" tabIndex={-1} data-request-sent className="scroll-mt-4 space-y-3 rounded-lg bg-secondary p-4 text-secondary-foreground">
       <p className="font-bold">
         {status === "requested"
           ? t("Request sent. The lender will get back to you.")
@@ -243,47 +219,9 @@ export function MyRequest({
             : t("You're borrowing this item. Return it as agreed with the lender.")}
       </p>
       {status === "approved" && approvedNote && <p className="text-sm">{approvedNote}</p>}
-      {error && <p role="alert" className="text-sm font-bold text-destructive">{t(error)}</p>}
-      <div className="flex flex-wrap gap-2 empty:hidden">
-        {/* Messaging opens once the lender approves. */}
-        {status !== "requested" && (
-          <Button asChild variant="outline">
-            <Link href={`/messages/${loanId}`}>{t("Message")}</Link>
-          </Button>
-        )}
-        {status !== "handed_off" && WRITES_ENABLED && (
-          <Button variant="outline" disabled={pending} onClick={() => setConfirming(true)}>
-            {t("Cancel request")}
-          </Button>
-        )}
-      </div>
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("Cancel your request?")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {status === "approved"
-                ? t("The lender already approved it. Cancelling frees the item for the next person.")
-                : t("The lender will see that you cancelled it.")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("Go back")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                setError("");
-                startTransition(async () => {
-                  const res = await cancelMyRequest(loanId, t.locale).catch(() => ({ ok: false as const, error: SAVE_ERROR }));
-                  if (res.ok) setCancelled(true);
-                  else setError(res.error);
-                });
-              }}
-            >
-              {t("Cancel request")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Button asChild variant="outline">
+        <Link href={`/messages/${loanId}`}>{t("Open in Messages")}</Link>
+      </Button>
     </div>
   );
 }
@@ -356,28 +294,47 @@ export function timeZoneLabel(intl: string, d: Date, timeZone?: string) {
   return /^[A-Z]{2,5}$/.test(en) ? en : own;
 }
 
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
 /**
  * A return time in the page language, in the viewer's own time zone (date and
  * short time, plus the zone's short name with `zone`, timeZoneLabel). The
- * server render, and hydration, use UTC and say so; the browser then switches
- * to local time.
+ * server render, and hydration, show it in UTC as plain digits
+ * ("2026-11-07 15:50 UTC"), never through Intl: the engines word dates
+ * differently (Node "Nov 7, 2026, 3:50 PM", Safari "Nov 7, 2026 at 3:50 PM"),
+ * which broke hydration in Safari. The browser then switches to local time.
  */
 export function DueAt({ iso, zone = false }: { iso: string; zone?: boolean }) {
   const t = useT();
   const local = useInBrowser();
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  const intl = LOCALE_INFO[t.locale].intl;
-  const timeZone = local ? undefined : "UTC";
-  const text = new Intl.DateTimeFormat(intl, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(d);
-  return <time dateTime={d.toISOString()}>{zone || !local ? `${text} ${timeZoneLabel(intl, d, timeZone)}` : text}</time>;
+  if (!local) {
+    const utc = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+    return <time dateTime={d.toISOString()}>{utc}</time>;
+  }
+  return <time dateTime={d.toISOString()}>{formatDueAt(d, LOCALE_INFO[t.locale].intl, zone)}</time>;
 }
 
 /**
- * A calendar day (no time of day) in the viewer's own time zone, for loan
- * dates such as "Requested {date}". The server render and hydration use UTC
- * (t.date, the same format); the browser then switches to local time, so a
- * request sent late in the evening shows that evening's date.
+ * A return time as DueAt shows it in the browser (`intl`: the page
+ * language's Intl locale): the date and short time in the viewer's own time
+ * zone, plus the zone's short name with `zone`. Browser only (the server
+ * doesn't know the viewer's zone). Also what screen readers hear for it.
+ */
+export function formatDueAt(d: Date, intl: string, zone = false) {
+  const text = new Intl.DateTimeFormat(intl, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d);
+  return zone ? `${text} ${timeZoneLabel(intl, d)}` : text;
+}
+
+/**
+ * A calendar day (no time of day) in the viewer's own time zone, for dates
+ * such as "Blocked {date}". The server render, and hydration, show the UTC
+ * day as plain digits ("2026-11-05"), never through Intl: the engines word
+ * some dates differently (Arabic: Node "5 نوفمبر 2026", Safari
+ * "5 نوفمبر، 2026"), which breaks hydration (as DueAt). The browser then
+ * switches to the page language in local time, so a late-evening date shows
+ * that evening's day.
  */
 export function LocalDay({ iso }: { iso: string }) {
   const t = useT();
@@ -386,7 +343,7 @@ export function LocalDay({ iso }: { iso: string }) {
   if (Number.isNaN(d.getTime())) return null;
   const text = local
     ? new Intl.DateTimeFormat(LOCALE_INFO[t.locale].intl, { year: "numeric", month: "short", day: "numeric" }).format(d)
-    : t.date(iso);
+    : `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
   return <time dateTime={d.toISOString()}>{text}</time>;
 }
 
@@ -517,7 +474,7 @@ export function ReturnTimeField({
               <CalendarDays aria-hidden className="size-4 shrink-0" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-auto p-0">
+          <PopoverContent align="start" surface="solid" className="w-auto p-0">
             <Calendar
               mode="single"
               required

@@ -75,7 +75,7 @@ function CurrentIcon({ className }: { className: string }) {
 }
 
 /**
- * The current choice in words, for the Settings row and the footer menu.
+ * The current choice in words, for the Me page's Appearance row and the footer menu.
  * Shown by CSS from <html data-theme-pref> (like CurrentIcon), so it is right
  * on the first paint; screen readers get the same words from the stored choice.
  */
@@ -167,14 +167,14 @@ export function ThemeChoices() {
   // Nothing selected until the stored choice is known (a reload with Dark saved must not flash System).
   const current = hydrated ? pref : "";
   return (
-    <RadioGroup aria-label={t("Theme")} value={current} onValueChange={(v) => setThemePref(v as ThemePref)} className="gap-3">
+    <RadioGroup aria-label={t("Theme")} value={current} onValueChange={(v) => setThemePref(v as ThemePref)} className="-mx-2 gap-1">
       {THEME_PREFS.map((p) => {
         const Icon = ICON[p];
         return (
           <label
             key={p}
             htmlFor={`${id}-${p}`}
-            className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border bg-card px-4 py-3 text-card-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-[[data-state=checked]]:border-primary"
+            className="press-row flex min-h-14 cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
           >
             <RadioGroupItem id={`${id}-${p}`} value={p} aria-labelledby={`${id}-${p}-l`} aria-describedby={`${id}-${p}-d`} />
             <Icon aria-hidden className="size-5 shrink-0" />

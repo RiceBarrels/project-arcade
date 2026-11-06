@@ -61,7 +61,7 @@ export async function CatalogueResults({ searchParams }: { searchParams: SearchP
     <section data-home-results="" aria-labelledby="results-count" className="space-y-6 text-base">
       <ResultsHeading text={heading} />
       {list.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed bg-muted p-6 text-center">
+        <div className="flex flex-col items-center gap-4 py-6 text-center">
           <EmptySearchIllustration className="h-auto w-full max-w-64" />
           <p className="font-semibold">
             {q

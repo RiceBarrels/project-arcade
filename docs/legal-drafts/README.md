@@ -50,6 +50,8 @@ Frontmatter `title` (translated) and `updated: 2026-10-20` (date of the English 
 12. Changes
 13. Contact
 
+Messages batch (2026-11-05, all 12 languages, docs/copy-en.md section 39.18): section 1 gets an eighth bullet, "Messages and chats" (messages, conversations, blocks, read position), and longer Borrowing records and Reports bullets (loan cards, the report's message copy); section 3 gets two DRAFT-lead paragraphs after Queues, "Messages and conversations" (who can see a conversation, not end-to-end encrypted, moderators read only a reported message and the conversation around it, no read receipts) and "Blocking"; the meeting-address bullet in section 4 now says the address shows on the loan's card; section 5 strips conversation and member IDs; sections 6 and 10 add messaging and blocking; section 9's deletion paragraph covers blocks, read marks, loan cards and the report copy, followed by a new *Messages:* paragraph (no automatic expiry). The two owner-decided O6 facts (the moderator sentence and the *Messages:* paragraph) carry no marker.
+
 Headings are translated; their order and count match English, so section N is the same section in every language.
 
 ## What is deliberately left out of the page files
@@ -68,12 +70,12 @@ The page files contain no English mixed into the running text: the DRAFT box sta
 
 - The marker tokens: every `[TO CONFIRM`, `[NEEDS LAWYER CONFIRMATION: ...]` and `NEEDS REVIEW.`: these stay until the owner and a lawyer clear them. Do not publish while they are present.
 - `[contact email]` and `[Link to privacy policy]`: the owner fills these in. `[contact email]` stays a literal placeholder, untranslated, until a dedicated project address exists; the owner's personal address must not be used on public pages. 1号 can turn `[Link to privacy policy]` into a link to `/<locale>/privacy`.
-- `[message removed]` stays in English because the database stores that exact text (`supabase/05-messages-and-deletion.sql`). If code later shows a localized label, the privacy text must change to match.
+- `[message removed]`: since the messages batch (2026-11-05) the screen shows a translated label (dictionary key "[message removed]"; the database still stores the English text, `supabase/05-messages-and-deletion.sql`). Each translated privacy page quotes its language's translation of that key, square brackets kept, so the English literal no longer appears in the 11 translations. If the dictionary translation changes, change the privacy page with it. (Until 2026-11-05 it stayed in English as a database literal.)
 - Product and file names (Supabase, Vercel, ca-central-1, supabase/*.sql paths, `user_id ON DELETE SET NULL`).
 
 ## Differences from content/legal/en (for 1号)
 
-- `content/legal/en/privacy.md` is a byte copy of `docs/legal-drafts/en/privacy.md` (copied 2026-10-24 after the user approved the English draft; copied again 2026-10-31 after the items-on-loan sentence was added, on the user's decision, by the coordinator's request), like every other language.
+- `content/legal/en/privacy.md` is a byte copy of `docs/legal-drafts/en/privacy.md` (copied 2026-10-24 after the user approved the English draft; copied again 2026-10-31 after the items-on-loan sentence was added, on the user's decision, by the coordinator's request; copied again 2026-11-05 with the messages batch changes, on the coordinator's go, to ship in the same commit as the batch code), like every other language.
 - The draft box: `content/legal/en/*.md` uses a shortened note ("DRAFT: needs review by a lawyer before launch. This is plain-language product copy, not legal advice."). The translations keep the full DRAFT note from `docs/copy-<code>.md` (English marker, translation, and the sentence about wording, jurisdiction, liability limits and age rules). Either shorten the translations or use the full note in English too; tell 7号 which.
 
 ## Counts to check after any edit
@@ -81,7 +83,8 @@ The page files contain no English mixed into the running text: the DRAFT box sta
 | File | DRAFT note | [TO CONFIRM | [NEEDS LAWYER CONFIRMATION | Other |
 |---|---|---|---|---|
 | terms.md | 1 | 0 | 1 | 13 numbered items, 1 [contact email], 1 [Link to privacy policy] |
-| privacy.md (English, batch G, 2026-11-03; Nominatim with LocationIQ backup; R4 fixes; home location change) | 1 (plus "DRAFT" in the Analytics heading and in the Location and maps heading) | 13 | 0 | 13 `##` headings, 32 bullets, 3 [contact email], 1 [message removed], 35 [NEEDS REVIEW (32 before the home location change of 2026-11-03), 4 "NEEDS REVIEW." inside a [TO CONFIRM] (Basic technical data, Cloudflare/IP retention, Nominatim/Fastly, LocationIQ). Since 2026-11-03 (P2) all 11 translations have the same counts (machine-assisted, not reviewed by a native speaker or lawyer). |
+| privacy.md (English, messages batch, 2026-11-05) | 1 (plus "DRAFT" in the Analytics heading and in the Location and maps heading) | 13 | 0 | 13 `##` headings, 33 bullets, 3 [contact email], 2 [message removed] (each translation: 2 of its own translation of that label, 0 in English), 42 [NEEDS REVIEW, 4 "NEEDS REVIEW." inside a [TO CONFIRM] (unchanged), 8 bold "(DRAFT, needs review)." leads (was 6), 139 lines. All 11 translations have the same counts since 2026-11-05 (machine-assisted, not reviewed by a native speaker or lawyer). |
+| privacy.md (English, batch G, 2026-11-03; Nominatim with LocationIQ backup; R4 fixes; home location change; superseded by the messages batch) | 1 (plus "DRAFT" in the Analytics heading and in the Location and maps heading) | 13 | 0 | 13 `##` headings, 32 bullets, 3 [contact email], 1 [message removed], 35 [NEEDS REVIEW (32 before the home location change of 2026-11-03), 4 "NEEDS REVIEW." inside a [TO CONFIRM] (Basic technical data, Cloudflare/IP retention, Nominatim/Fastly, LocationIQ). Since 2026-11-03 (P2) all 11 translations have the same counts (machine-assisted, not reviewed by a native speaker or lawyer). |
 | privacy.md (translations before 2026-11-03, superseded by P2) | 1 (plus "DRAFT" in the Analytics heading and in the Location and maps heading) | 12 | 0 | 13 `##` headings, 26 bullets (old city-list text; kept here as history only) |
 
-`updated` is 2026-11-03 in the English privacy page and all 11 translations (changed for the home location change; terms stay 2026-10-20; still a draft date: set it to the real publish date before launch). When the English date changes, update all 11 files.
+`updated` is 2026-11-05 in the English privacy page and all 11 translations (changed for the messages batch; 2026-11-03 before, for the home location change; terms stay 2026-10-20; still a draft date: set it to the real publish date before launch). When the English date changes, update all 11 files.

@@ -181,7 +181,7 @@ export function Onboarding({ userId }: { userId: string }) {
                   >
                     <span
                       aria-hidden
-                      className={`size-3 rounded-full border border-border transition-colors ${i === step ? "bg-foreground" : "bg-background"}`}
+                      className={`size-3 rounded-full transition-colors ${i === step ? "bg-foreground" : "bg-input-strong"}`}
                     />
                   </button>
                 ))}
@@ -202,7 +202,7 @@ export function Onboarding({ userId }: { userId: string }) {
                 return (
                   <CarouselItem key={title} aria-label={screenLabel(i)} inert={!current} className="flex flex-col justify-center gap-6 py-6 pe-6 ps-10">
                     {/* The illustration's frame takes the light theme (theme-light), so in dark mode it looks as in light mode. */}
-                    <div className="theme-light mx-auto w-full max-w-72 rounded-lg border border-border bg-muted p-3">
+                    <div className="theme-light mx-auto w-full max-w-72 rounded-lg bg-muted p-3">
                       <Art className="h-auto w-full" />
                     </div>
                     <div className="space-y-3 text-center">

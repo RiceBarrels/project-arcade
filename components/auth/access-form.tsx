@@ -24,7 +24,7 @@ export function AccessForm({ next, error }: { next?: string; error?: string }) {
       method="post"
       action={`/${t.locale}/access/check`}
       onSubmit={() => setPending(true)}
-      className="space-y-5 rounded-lg border bg-card p-4 shadow-sm sm:p-6"
+      className="space-y-5"
     >
       <input type="hidden" name="next" value={next ?? ""} />
       <div className="space-y-2">

@@ -564,7 +564,7 @@ export default function AreaMap({
         ref={container}
         // size-full, not absolute: MapLibre's own stylesheet makes its container position: relative.
         // Its zoom buttons 44px to tap (its own are 29px).
-        className="size-full [&_.maplibregl-canvas:focus-visible]:outline-2 [&_.maplibregl-canvas:focus-visible]:-outline-offset-2 [&_.maplibregl-canvas:focus-visible]:outline-ring [&_.maplibregl-ctrl-attrib]:bg-background/90! [&_.maplibregl-ctrl-attrib]:text-foreground! [&_.maplibregl-ctrl-attrib_a]:text-foreground! [&_.maplibregl-ctrl-group]:border [&_.maplibregl-ctrl-group]:border-border [&_.maplibregl-ctrl-group]:bg-card! [&_.maplibregl-ctrl-group]:shadow-xs! [&_.maplibregl-ctrl-group_button]:size-11! dark:[&_.maplibregl-ctrl-icon]:invert"
+        className="size-full [&_.maplibregl-canvas:focus-visible]:outline-2 [&_.maplibregl-canvas:focus-visible]:-outline-offset-2 [&_.maplibregl-canvas:focus-visible]:outline-ring [&_.maplibregl-ctrl-attrib]:bg-background/90! [&_.maplibregl-ctrl-attrib]:text-foreground! [&_.maplibregl-ctrl-attrib_a]:text-foreground! [&_.maplibregl-ctrl-group_button+button]:border-0! [&_.maplibregl-ctrl-group]:bg-card! [&_.maplibregl-ctrl-group]:shadow-sm! [&_.maplibregl-ctrl-group_button]:size-11! dark:[&_.maplibregl-ctrl-icon]:invert"
       />
       {/* Over the map, top centre, in the page's direction: what the map says
           about the selection, and the area search. */}
@@ -672,7 +672,7 @@ export default function AreaMap({
               </li>
             ))}
           </ul>
-          {leaves && leaves.more > 0 && <p className="text-muted-foreground">{t.plural(leaves.more, "and {count} more", "and {count} more")}</p>}
+          {leaves && leaves.more > 0 && <p>{t.plural(leaves.more, "and {count} more", "and {count} more")}</p>}
         </PopoverContent>
       </Popover>
       {/* Read out: locating, and the count in view after Near me or after opening on the visitor's area. */}

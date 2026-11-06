@@ -62,7 +62,7 @@ function ChipRow({ current }: { current: CatalogueParams | null }) {
           const marked = active === c.key;
           return (
             <li key={c.key || "all"} className="shrink-0 snap-start">
-              <Button asChild variant={marked ? "default" : "outline"} size="sm">
+              <Button asChild variant={marked ? "default" : "outline"} size="sm" className="h-9">
                 <Link href={chipHref(c.key, current)} aria-current={marked ? "page" : undefined}>
                   {c.icon}
                   {c.label}

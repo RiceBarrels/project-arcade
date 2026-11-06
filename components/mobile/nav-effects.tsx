@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { tapFeedback } from "@/lib/haptics";
 import { linkDirection } from "@/lib/nav";
+import { ENTRY_KEY, entryKeyOf, entryWritten, followScroll, newEntryKey } from "./scroll-memory";
 
 // Page-wide listeners for the phone layout. Renders nothing.
 // - Slide direction: sets <html data-nav="forward"> just before a link is
@@ -15,6 +16,8 @@ import { linkDirection } from "@/lib/nav";
 // - In-app history depth: every history entry this tab creates on the site
 //   carries __paDepth (how many site entries lie behind it), so the Back
 //   button knows whether history.back() stays on the site.
+// - Scroll memory (phones): Back and Forward bring a page back where it was
+//   scrolled (scroll-memory.ts; each entry carries its own key, __paEntry).
 // - Same-page links (#request): scroll the target into view and move focus to
 //   it, without a history entry (one would need an extra Back press). Only the
 //   page on screen counts: pages visited before stay in the document, hidden,
@@ -33,6 +36,10 @@ import { linkDirection } from "@/lib/nav";
 //   still opens it.
 // - On-screen keyboard: <html data-keyboard="open"> hides the bottom bar so it
 //   doesn't float over the input being typed in.
+// - A page the browser brings back from its back-forward cache (Back after
+//   leaving the site, or after a sign-out's full page load) is loaded afresh:
+//   restored, it would show what the last person left on screen, their chats
+//   and drafts included, on a shared device.
 // - One-time effects (globals.css, Controls): a checkbox, radio or calendar day
 //   the person clicks (keyboard included), and a field whose aria-invalid
 //   turns true, get [data-flash] for a moment, so the grow-in, pop or shake
@@ -75,24 +82,32 @@ export function canGoBackInApp(skip = 0) {
 }
 
 /**
- * Stamps every history entry with its depth. Next writes history through
- * window.history.pushState/replaceState (passing its own entries straight
- * through its patch), so wrapping them sees router pushes, replaces and
- * programmatic router.push alike.
+ * Stamps every history entry with its depth and its own key (scroll-memory.ts:
+ * a replace keeps the entry's key, a push gets a new one). Next writes history
+ * through window.history.pushState/replaceState (passing its own entries
+ * straight through its patch), so wrapping them sees router pushes, replaces
+ * and programmatic router.push alike; after each write the scroll memory
+ * hears which entry is now on screen.
  */
 function trackHistoryDepth() {
   if (trackingDepth) return;
   trackingDepth = true;
-  const stamp = (data: unknown, d: number) => ({ ...(data && typeof data === "object" ? data : {}), [DEPTH_KEY]: d });
+  const stamp = (data: unknown, d: number, key: string) => ({
+    ...(data && typeof data === "object" ? data : {}),
+    [DEPTH_KEY]: d,
+    [ENTRY_KEY]: key,
+  });
   const push = window.history.pushState;
   const replace = window.history.replaceState;
   window.history.pushState = function (this: History, data: unknown, unused: string, url?: string | URL | null) {
-    return push.call(this, stamp(data, currentDepth() + 1), unused, url);
+    push.call(this, stamp(data, currentDepth() + 1, newEntryKey()), unused, url);
+    entryWritten(window.history.state);
   };
   window.history.replaceState = function (this: History, data: unknown, unused: string, url?: string | URL | null) {
-    return replace.call(this, stamp(data, currentDepth()), unused, url);
+    replace.call(this, stamp(data, currentDepth(), entryKeyOf(window.history.state) ?? newEntryKey()), unused, url);
+    entryWritten(window.history.state);
   };
-  // Put the depth back on the current entry.
+  // Put the depth (and a key) back on the current entry.
   window.history.replaceState(window.history.state, "");
 }
 
@@ -199,6 +214,7 @@ function flash(el: Element) {
 
 export function NavEffects() {
   useEffect(() => {
+    const unfollowScroll = followScroll();
     trackHistoryDepth();
     // A field turning invalid shakes once (globals.css, Controls).
     const invalidObserver = new MutationObserver((records) => {
@@ -266,6 +282,10 @@ export function NavEffects() {
       if (document.documentElement.dataset.nav !== "back-root") setNavDirection(null);
     }
 
+    function onPageShow(e: PageTransitionEvent) {
+      if (e.persisted) window.location.reload();
+    }
+
     // Keyboard: the visual viewport shrinks well below the layout viewport while an input has focus.
     const vv = window.visualViewport;
     function onViewport() {
@@ -315,6 +335,7 @@ export function NavEffects() {
     document.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("blur", unpress);
     window.addEventListener("popstate", onPopState);
+    window.addEventListener("pageshow", onPageShow);
     vv?.addEventListener("resize", onViewport);
     document.addEventListener("focusout", onViewport);
     return () => {
@@ -328,10 +349,12 @@ export function NavEffects() {
       document.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("blur", unpress);
       window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("pageshow", onPageShow);
       vv?.removeEventListener("resize", onViewport);
       document.removeEventListener("focusout", onViewport);
       invalidObserver.disconnect();
       stopWaiting?.();
+      unfollowScroll();
     };
   }, []);
 

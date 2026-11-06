@@ -1,4 +1,4 @@
--- project-arcade behaviour test for the schema after 01-09 (plus 10-22 when applied: each of those parts is skipped with
+-- project-arcade behaviour test for the schema after 01-09 (plus 10-28 when applied: each of those parts is skipped with
 -- one INFO line while its file is not applied). NOT run yet.
 -- Everything runs in ONE transaction and ends with a deliberate exception, so nothing is ever committed (no test
 -- data can remain). The exception message is the PASS/FAIL report: look for lines starting with FAIL.
@@ -10,7 +10,7 @@ declare
   D uuid := gen_random_uuid(); E uuid := gen_random_uuid(); F uuid := gen_random_uuid();
   item uuid; item2 uuid; loanB uuid; loanC uuid; loanE uuid; qC uuid; qD uuid; qC2 uuid; msg uuid;
   res text := ''; v text; r text; n int; cnt int := 0; ts timestamptz; t2 timestamptz;
-  has11 boolean; has12 boolean; has13 boolean; has14 boolean; has15 boolean; has16 boolean; has17 boolean; has18 boolean; has19 boolean; has20 boolean; has21 boolean; has23 boolean;
+  has11 boolean; has12 boolean; has13 boolean; has14 boolean; has15 boolean; has16 boolean; has17 boolean; has18 boolean; has19 boolean; has20 boolean; has23 boolean; has26 boolean; has27 boolean; has28 boolean; has29 boolean;
   pd_u6 uuid := gen_random_uuid(); pd_z6 uuid := gen_random_uuid(); pd_r1 uuid := gen_random_uuid(); pd_r2 uuid := gen_random_uuid();
   pd_s1 uuid := gen_random_uuid(); pd_s2 uuid := gen_random_uuid(); pd_t1 uuid := gen_random_uuid();
   pd_qa uuid; pd_qb uuid; pd_qc uuid; pd_lqa uuid; pd_lqb uuid;
@@ -20,7 +20,7 @@ declare
   ru_p uuid := gen_random_uuid(); ru_q uuid := gen_random_uuid(); ru_r uuid := gen_random_uuid();
   ri1 uuid; ri2 uuid; ri3 uuid; ri4 uuid; ri5 uuid; ri6 uuid; ri7 uuid; arr uuid[];
   u_p uuid := gen_random_uuid(); u_q uuid := gen_random_uuid(); u_r uuid := gen_random_uuid(); u_s uuid := gen_random_uuid();
-  item3 uuid; item4 uuid; loan_q uuid; loan_s uuid; part21 boolean; ks text[]; k1 int; k2 int;
+  item3 uuid; item4 uuid; loan_q uuid; loan_s uuid; ks text[]; k1 int; k2 int;
   lc_p uuid := gen_random_uuid(); lc_q uuid := gen_random_uuid(); lc_r uuid := gen_random_uuid(); lc_s uuid := gen_random_uuid(); lc_d uuid := gen_random_uuid(); lc_e uuid := gen_random_uuid();
   lc_i1 uuid; lc_i2 uuid; lc_i3 uuid; lc_i4 uuid; lc_i5 uuid; lc_i6 uuid; lc_i7 uuid; lc_pid uuid; lc_id_d uuid; lc_id_e uuid;
   lc_l1 uuid; lc_l2 uuid; lc_l3 uuid; lc_l4 uuid; lc_l5 uuid; lc_ld uuid; lc_le uuid;
@@ -41,12 +41,15 @@ begin
   has18 := exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'loans' and column_name = 'due_proposal_at');
   has19 := to_regprocedure('public.ready_item_ids(integer, text, boolean)') is not null;
   has20 := to_regprocedure('public.prepare_account_deletion()') is not null;
-  has21 := exists (select 1 from pg_trigger where tgname = 'messages_realtime_ins' and not tgisinternal);
   has23 := to_regclass('public.item_locations') is not null;
+  has26 := to_regclass('public.conversations') is not null;
+  has27 := to_regclass('public.loan_cards') is not null;
+  has28 := to_regprocedure('public.start_conversation(uuid, text, uuid)') is not null;
+  has29 := exists (select 1 from pg_trigger where tgname = 'loan_cards_realtime' and not tgisinternal);
   if has16 and not has18 then
     res := res || 'INFO 16 is applied but 18-return-time-stands is not: the loan flows below approve with the old one-column time, and the return time checks (which describe the model after 18) are skipped' || E'\n';
   end if;
-  res := res || format('INFO applied files: 11=%s 12=%s 13=%s 14=%s 15=%s 16=%s 17=%s 18=%s 19=%s 20=%s 21=%s 23=%s%s', has11, has12, has13, has14, has15, has16, has17, has18, has19, has20, has21, has23, E'\n');
+  res := res || format('INFO applied files: 11=%s 12=%s 13=%s 14=%s 15=%s 16=%s 17=%s 18=%s 19=%s 20=%s 23=%s 26=%s 27=%s 28=%s 29=%s%s', has11, has12, has13, has14, has15, has16, has17, has18, has19, has20, has23, has26, has27, has28, has29, E'\n');
   -- ===================================================== 07: sign-up metadata -> profile
   insert into auth.users (id, email, raw_user_meta_data) values
     (L, 'l@test.invalid', jsonb_build_object('display_name','Lena','city','Toronto','over_18_confirmed',true)),   -- JSON boolean
@@ -148,7 +151,7 @@ begin
   else
     v := (select string_agg(tgname::text, ',' order by tgname) from pg_trigger
           where tgrelid = 'public.loans'::regclass and not tgisinternal and (tgtype & 2) <> 0 and (tgtype & 4) <> 0);
-    res := res || format('%s (17) BEFORE INSERT order on loans: %s%s', case when v = case when has16 then 'loans_ack_damage,loans_before_insert,loans_due_at' else 'loans_ack_damage,loans_before_insert' end then 'ok  ' else 'FAIL' end, v, E'\n');
+    res := res || format('%s (17) BEFORE INSERT order on loans: %s%s', case when v = case when has26 then 'loans_ack_damage,loans_before_insert,loans_conversation,loans_due_at' when has16 then 'loans_ack_damage,loans_before_insert,loans_due_at' else 'loans_ack_damage,loans_before_insert' end then 'ok  ' else 'FAIL' end, v, E'\n');
     res := res || format('%s (17) loans_ack_damage() is security definer with a fixed search_path and executable by nobody%s',
       case when (select prosecdef and proconfig::text like '%search_path%' from pg_proc where oid = 'public.loans_ack_damage()'::regprocedure)
                 and not has_function_privilege('anon', 'public.loans_ack_damage()', 'execute')
@@ -568,6 +571,18 @@ begin
   alter table public.loans enable trigger loans_before_update;
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
+  if has28 then
+    -- (28) the lender handed it off alone (the loan was walked by the lender): a damage report waits 24 hours
+    begin update public.loans set status = 'damaged', damage_note = 'cracked pole' where id = loanB;
+          res := res || 'FAIL (28) damaged 2 hours after a lender-only hand-off accepted' || E'\n';
+    exception when others then res := res || case when sqlerrm like 'damage_unconfirmed%' then 'ok   ' else 'FAIL ' end || '(28) a damage report on a lender-only hand-off needs 24 hours (' || left(sqlerrm, 24) || ')' || E'\n'; end;
+    reset role;
+    alter table public.loans disable trigger loans_before_update;
+    update public.loans set handed_off_at = now() - interval '25 hours' where id = loanB;
+    alter table public.loans enable trigger loans_before_update;
+    set local role authenticated;
+    perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
+  end if;
   update public.loans set status = 'damaged', damage_note = 'cracked pole' where id = loanB;
   if has18 then
     select count(*) into n from public.loans where id = loanB and status = 'damaged' and due_proposed_by = B and due_proposal_at is not null and due_at is not null and due_agreed_at is not null;
@@ -690,9 +705,12 @@ begin
   begin insert into public.messages (loan_id,sender_id,body) values (loanB,B,'   ');
         res := res || 'FAIL blank message accepted' || E'\n';
   exception when others then res := res || 'ok   blank message rejected (' || sqlstate || ')' || E'\n'; end;
-  update public.messages set body = 'edited' where id = msg;   get diagnostics n = row_count;
+  -- (26) the table grant for update / delete is gone: the attempt is refused (42501); before 26 it touches 0 rows (no policy)
+  begin update public.messages set body = 'edited' where id = msg;   get diagnostics n = row_count;
+  exception when insufficient_privilege then n := 0; end;
   res := res || format('%s messages cannot be edited (%s rows)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
-  delete from public.messages where id = msg;                   get diagnostics n = row_count;
+  begin delete from public.messages where id = msg;                   get diagnostics n = row_count;
+  exception when insufficient_privilege then n := 0; end;
   res := res || format('%s messages cannot be deleted (%s rows)%s', case when n=0 then 'ok  ' else 'FAIL' end, n, E'\n');
   perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
   insert into public.messages (loan_id,sender_id,body) values (loanB,L,'thanks, will fix');
@@ -706,8 +724,8 @@ begin
   exception when others then res := res || 'ok   stranger cannot post (' || sqlstate || ')' || E'\n'; end;
   perform set_config('request.jwt.claims', json_build_object('sub', C, 'role', 'authenticated')::text, true);
   begin insert into public.messages (loan_id,sender_id,body) values (loanC,C,'hello?');
-        res := res || 'FAIL message on a declined loan accepted' || E'\n';
-  exception when others then res := res || 'ok   no messages on a declined loan (' || sqlstate || ')' || E'\n'; end;
+        res := res || case when has28 then 'ok   ' else 'FAIL ' end || '(28) a member can message in any loan state, also on a declined loan: ' || case when has28 then 'accepted' else 'accepted before 28' end || E'\n';
+  exception when others then res := res || case when has28 then 'FAIL (28) message on a declined loan refused (' || sqlstate || ')' else 'ok   no messages on a declined loan (' || sqlstate || ')' end || E'\n'; end;
 
   -- ===================================================== reports
   insert into public.reports (reporter_id,reported_item_id,reason_code,details) values (C,item,'unsafe_item','frayed strap');
@@ -1060,8 +1078,8 @@ begin
     res := res || format('%s (13) damage_note / closed_at / approved_at cannot be pre-filled on insert%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
   end if;
   begin insert into public.messages (loan_id,sender_id,body) values (loanE,E,'too early');
-        res := res || 'FAIL message on a merely requested loan accepted' || E'\n';
-  exception when others then res := res || 'ok   no messages before approval (' || sqlstate || ')' || E'\n'; end;
+        res := res || case when has28 then 'ok   ' else 'FAIL ' end || '(28) a member can message before approval: ' || case when has28 then 'accepted' else 'accepted before 28' end || E'\n';
+  exception when others then res := res || case when has28 then 'FAIL (28) message on a requested loan refused (' || sqlstate || ')' else 'ok   no messages before approval (' || sqlstate || ')' end || E'\n'; end;
   perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
   if has18 then
     update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = loanE;
@@ -1101,8 +1119,9 @@ begin
         cnt := cnt + 1;
       end loop;
     exception when others then v := sqlerrm; end;
-    res := res || format('%s (13) message rate limit: %s accepted then "%s" (want 29 then message_rate_limited)%s',
-      case when cnt = 29 and v like 'message_rate_limited%' then 'ok  ' else 'FAIL' end, cnt, left(v, 22), E'\n');
+    -- (26) 30 per minute per sender: E has sent 'got it' (and, from 28 on, 'too early') already in this transaction
+    res := res || format('%s (13/26) message rate limit: %s accepted then "%s" (want %s then message_rate_limited)%s',
+      case when cnt = (case when has28 then 28 else 29 end) and v like 'message_rate_limited%' then 'ok  ' else 'FAIL' end, cnt, left(v, 22), case when has28 then 28 else 29 end, E'\n');
   end if;
   begin perform public.delete_my_account();
         res := res || 'FAIL borrower deleted account while holding an item' || E'\n';
@@ -1138,7 +1157,7 @@ begin
       res := res || format('%s (18) the agreed time stays on the anonymised loan (time and agreement kept, nothing pending)%s', case when n=1 then 'ok  ' else 'FAIL' end, E'\n');
     end if;
     select count(*) into n from public.messages where loan_id = loanE and sender_id is null and body = '[message removed]';
-    res := res || format('%s (13) the borrower message in that thread is redacted (%s, want 1)%s', case when n=1 then 'ok  ' else 'FAIL' end, n, E'\n');
+    res := res || format('%s (13) the borrower messages in that thread are redacted (%s, want %s)%s', case when n = (case when has28 then 2 else 1 end) then 'ok  ' else 'FAIL' end, n, case when has28 then 2 else 1 end, E'\n');
     set local role authenticated;
   end if;
   perform set_config('request.jwt.claims', json_build_object('sub', L, 'role', 'authenticated')::text, true);
@@ -1187,7 +1206,7 @@ begin
   select count(*) into n from public.loans where id in (loanB, loanC, loanE) and lender_id is null and item_id is null;
   res := res || format('%s %s loans kept with lender and item unlinked (want 3)%s', case when n=3 then 'ok  ' else 'FAIL' end, n, E'\n');
   select count(*) into n from public.messages where loan_id in (loanB, loanE);
-  res := res || format('%s message threads kept (%s msgs, want 3)%s', case when n=3 then 'ok  ' else 'FAIL' end, n, E'\n');
+  res := res || format('%s message threads kept (%s msgs, want %s)%s', case when n = (case when has28 then 4 else 3 end) then 'ok  ' else 'FAIL' end, n, case when has28 then 4 else 3 end, E'\n');
   select count(*) into n from public.reports where reporter_id = C and reported_item_id is null and reason_code = 'unsafe_item';
   res := res || format('%s report about the deleted item kept as evidence (%s)%s', case when n=1 then 'ok  ' else 'FAIL' end, n, E'\n');
 
@@ -1503,269 +1522,6 @@ begin
                 and not has_function_privilege('anon', 'public.prepare_account_deletion()', 'execute') then 'ok  ' else 'FAIL' end, E'\n');
   exception when others then
     res := res || 'FAIL (20) the group stopped early: ' || left(sqlerrm, 120) || E'\n';
-  end;
-  end if;
-
-  -- ===================================================== 21: live updates (ids-only events on private topics) and unread counts
-  -- Own scenario with four new people: P lends item3 and item4, Q borrows item3, R and S queue for it, S asks for item4.
-  -- Everything is rolled back with the transaction. Message and read times are moved around by the console steps below,
-  -- because now() is constant inside one transaction.
-  if not has21 then
-    res := res || 'INFO 21-realtime not applied yet: live update and unread tests skipped' || E'\n';
-  elsif not has18 then
-    res := res || 'INFO 21-realtime is applied but 18-return-time-stands is not: the live update tests are skipped' || E'\n';
-  else
-  begin
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    insert into auth.users (id, email, raw_user_meta_data) values
-      (u_p, 'p21@test.invalid', jsonb_build_object('over_18_confirmed', true)),
-      (u_q, 'q21@test.invalid', jsonb_build_object('over_18_confirmed', true)),
-      (u_r, 'r21@test.invalid', jsonb_build_object('over_18_confirmed', true)),
-      (u_s, 's21@test.invalid', jsonb_build_object('over_18_confirmed', true));
-    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (u_p,'Ladder','camping',true,30,'Toronto',array[u_p::text||'/seed/a.jpg']) returning id into item3;
-    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (u_p,'Rope','camping',true,12,'Toronto',array[u_p::text||'/seed/a.jpg']) returning id into item4;
-    -- does realtime.messages have a partition for today? realtime.send swallows its own errors, so look at what arrived
-    perform realtime.send(jsonb_build_object('probe', 1), 'probe21', 'probe21:' || u_p::text, true);
-    select count(*) into n from realtime.messages where topic = 'probe21:' || u_p::text;
-    part21 := (n = 1);
-    if not part21 then
-      res := res || 'INFO 21: realtime.messages has no partition for today, so the event checks are skipped (the other checks still run)' || E'\n';
-    end if;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_q, 'role', 'authenticated')::text, true);
-    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (item3,u_q,true,30,false) returning id into loan_q;
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    if part21 then
-      select count(*) into k1 from realtime.messages where topic = 'user:' || u_p::text and event = 'loan' and payload->>'loan_id' = loan_q::text and payload->>'status' = 'requested' and payload->>'old_status' is null and payload->>'role' = 'lender' and payload->>'actor' = u_q::text;
-      select count(*) into k2 from realtime.messages where topic = 'user:' || u_q::text and event = 'loan' and payload->>'loan_id' = loan_q::text and payload->>'status' = 'requested' and payload->>'role' = 'borrower';
-      res := res || format('%s (21) a new request sends one loan event to each person, with the right role%s', case when k1 = 1 and k2 = 1 then 'ok  ' else 'FAIL' end, E'\n');
-      select (select array_agg(k order by k) from jsonb_object_keys(m.payload) k) into ks from realtime.messages m where m.topic = 'user:' || u_p::text and m.event = 'loan' limit 1;
-      res := res || format('%s (21) a loan event carries only ids, states and roles%s', case when array_remove(ks, 'id') = array['actor','item_id','loan_id','old_status','role','status'] then 'ok  ' else 'FAIL' end, E'\n');
-    end if;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = loan_q;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_q, 'role', 'authenticated')::text, true);
-    perform public.accept_return_time(loan_q, (select due_proposal_at from public.loans where id = loan_q));
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    if part21 then
-      select count(*) into k1 from realtime.messages where topic = 'user:' || u_p::text and event = 'loan' and payload->>'loan_id' = loan_q::text;
-      select count(*) into k2 from realtime.messages where topic = 'user:' || u_q::text and event = 'loan' and payload->>'loan_id' = loan_q::text;
-      res := res || format('%s (21) approving and agreeing the return time each send a loan event to both people (%s)%s', case when k1 = 3 and k2 = k1 then 'ok  ' else 'FAIL' end, k1::text, E'\n');
-      select count(*) into n from realtime.messages where topic = 'user:' || u_q::text and event = 'loan' and payload->>'status' = 'approved' and payload->>'old_status' = 'requested' and payload->>'role' = 'borrower' and payload->>'actor' = u_p::text;
-      res := res || format('%s (21) the approval event says requested to approved, role borrower, and who acted%s', case when n >= 1 then 'ok  ' else 'FAIL' end, E'\n');
-    end if;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_q, 'role', 'authenticated')::text, true);
-    insert into public.messages (loan_id,sender_id,body) values (loan_q,u_q,'hello from Q');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated')::text, true);
-    begin insert into public.messages (loan_id,sender_id,body) values (loan_q,u_r,'let me in');
-          res := res || 'FAIL (21) a stranger posted into the thread' || E'\n';
-    exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(21) a refused write (stranger posting into the thread) is refused (' || sqlstate || ')' || E'\n'; end;
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    update public.messages set created_at = now() - interval '3 hours' where loan_id = loan_q;
-    if part21 then
-      select count(*) into k1 from realtime.messages where topic = 'user:' || u_p::text and event = 'message' and payload->>'loan_id' = loan_q::text and payload->>'sender_id' = u_q::text;
-      select count(*) into k2 from realtime.messages where topic = 'user:' || u_q::text and event = 'message' and payload->>'loan_id' = loan_q::text;
-      select count(*) into n from realtime.messages where topic = 'user:' || u_r::text;
-      res := res || format('%s (21) one message sends exactly one event to each person and none to a stranger or after a refused write%s', case when k1 = 1 and k2 = 1 and n = 0 then 'ok  ' else 'FAIL' end, E'\n');
-      select (select array_agg(k order by k) from jsonb_object_keys(m.payload) k) into ks from realtime.messages m where m.topic = 'user:' || u_p::text and m.event = 'message' limit 1;
-      select count(*) into n from realtime.messages where topic in ('user:' || u_p::text, 'user:' || u_q::text) and (payload::text like '%hello%' or payload::text like '%let me in%');
-      res := res || format('%s (21) a message event carries ids only, never the text%s', case when array_remove(ks, 'id') = array['loan_id','message_id','sender_id'] and n = 0 then 'ok  ' else 'FAIL' end, E'\n');
-    end if;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    insert into public.messages (loan_id,sender_id,body) values (loan_q,u_p,'p1'), (loan_q,u_p,'p2');
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    update public.messages set created_at = now() - interval '2 hours' where loan_id = loan_q and sender_id = u_p;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_q, 'role', 'authenticated')::text, true);
-    n := coalesce((select unread from public.my_unread() where loan_id = loan_q), 0);
-    res := res || format('%s (21) the borrower has 2 unread messages (the lender sent 2) (%s)%s', case when n = 2 then 'ok  ' else 'FAIL' end, n, E'\n');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    n := coalesce((select unread from public.my_unread() where loan_id = loan_q), 0);
-    res := res || format('%s (21) the lender has 1 unread message (own messages never count) (%s)%s', case when n = 1 then 'ok  ' else 'FAIL' end, n, E'\n');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated')::text, true);
-    select count(*) into n from public.my_unread();
-    res := res || format('%s (21) a stranger has no unread counts (%s)%s', case when n = 0 then 'ok  ' else 'FAIL' end, n, E'\n');
-    begin perform public.mark_loan_read(loan_q);
-          res := res || 'FAIL (21) a stranger marked a thread read' || E'\n';
-    exception when others then res := res || case when sqlerrm like 'read_not_party%' then 'ok   ' else 'FAIL ' end || '(21) mark_loan_read refuses a stranger (' || left(sqlerrm, 16) || ')' || E'\n'; end;
-    begin perform public.mark_loan_read(gen_random_uuid());
-          res := res || 'FAIL (21) an unknown loan was marked read' || E'\n';
-    exception when others then res := res || case when sqlerrm like 'read_not_party%' then 'ok   ' else 'FAIL ' end || '(21) mark_loan_read treats an unknown loan like a stranger (' || left(sqlerrm, 16) || ')' || E'\n'; end;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_q, 'role', 'authenticated')::text, true);
-    perform public.mark_loan_read(loan_q);
-    perform public.mark_loan_read(loan_q);
-    select count(*) into n from public.my_unread();
-    res := res || format('%s (21) after mark_loan_read the borrower has no unread (called twice) (%s)%s', case when n = 0 then 'ok  ' else 'FAIL' end, n, E'\n');
-    select count(*) into k1 from public.loan_reads where user_id = u_q;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    select count(*) into k2 from public.loan_reads where user_id = u_q;
-    res := res || format('%s (21) a read row is visible to its owner only (%s)%s', case when k1 = 1 and k2 = 0 then 'ok  ' else 'FAIL' end, k1 || '/' || k2, E'\n');
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    if part21 then
-      select count(*) into n from realtime.messages where topic = 'user:' || u_q::text and event = 'read' and payload->>'loan_id' = loan_q::text;
-      select count(*) into k2 from realtime.messages where topic = 'user:' || u_p::text and event = 'read';
-      res := res || format('%s (21) reading sends one read event to the reader only; the second call sends none (%s)%s', case when n = 1 and k2 = 0 then 'ok  ' else 'FAIL' end, n || '/' || k2, E'\n');
-    end if;
-    -- time passes: the borrower's last read moves back one hour (the trigger is switched off for this one update)
-    alter table public.loan_reads disable trigger loan_reads_realtime;
-    update public.loan_reads set last_read_at = now() - interval '1 hour' where loan_id = loan_q and user_id = u_q;
-    alter table public.loan_reads enable trigger loan_reads_realtime;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    insert into public.messages (loan_id,sender_id,body) values (loan_q,u_p,'p3');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_q, 'role', 'authenticated')::text, true);
-    n := coalesce((select unread from public.my_unread() where loan_id = loan_q), 0);
-    perform public.mark_loan_read(loan_q);
-    k1 := (select count(*) from public.my_unread());
-    res := res || format('%s (21) a new message makes 1 unread again and reading clears it (%s)%s', case when n = 1 and k1 = 0 then 'ok  ' else 'FAIL' end, n || '/' || k1, E'\n');
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    if part21 then
-      select count(*) into n from realtime.messages where topic = 'user:' || u_q::text and event = 'read' and payload->>'loan_id' = loan_q::text;
-      res := res || format('%s (21) a read that changes something sends a second read event (%s)%s', case when n = 2 then 'ok  ' else 'FAIL' end, n, E'\n');
-    end if;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    update public.loans set status = 'handed_off' where id = loan_q;
-    perform public.mark_loan_read(loan_q);
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    alter table public.loan_reads disable trigger loan_reads_realtime;
-    update public.loan_reads set last_read_at = now() - interval '1 hour' where loan_id = loan_q and user_id = u_p;
-    alter table public.loan_reads enable trigger loan_reads_realtime;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_q, 'role', 'authenticated')::text, true);
-    insert into public.messages (loan_id,sender_id,body) values (loan_q,u_q,'late message');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    n := coalesce((select unread from public.my_unread() where loan_id = loan_q), 0);
-    res := res || format('%s (21) the lender has 1 unread again after the borrower wrote (%s)%s', case when n = 1 then 'ok  ' else 'FAIL' end, n, E'\n');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_r, 'role', 'authenticated')::text, true);
-    insert into public.queue_entries (item_id,user_id,status) values (item3,u_r,'waiting');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_s, 'role', 'authenticated')::text, true);
-    insert into public.queue_entries (item_id,user_id,status) values (item3,u_s,'waiting');
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    alter table public.queue_entries disable trigger queue_guard;
-    update public.queue_entries set created_at = now() - interval '1 hour' where user_id = u_r and item_id = item3;
-    alter table public.queue_entries enable trigger queue_guard;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    update public.loans set status = 'returned' where id = loan_q;
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    select count(*) into n from public.queue_entries where user_id = u_r and item_id = item3 and status = 'offered';
-    res := res || format('%s (21) returning the item offered it to the first person in the queue (setup for the queue events)%s', case when n = 1 then 'ok  ' else 'FAIL' end, E'\n');
-    if part21 then
-      select count(*) into k1 from realtime.messages where topic = 'user:' || u_r::text and event = 'queue' and payload->>'role' = 'waiter' and payload->>'status' = 'offered' and payload->>'old_status' = 'waiting';
-      select count(*) into k2 from realtime.messages where topic = 'user:' || u_s::text and event = 'queue' and payload->>'status' = 'offered';
-      select (select array_agg(k order by k) from jsonb_object_keys(m.payload) k) into ks from realtime.messages m where m.topic = 'user:' || u_p::text and m.event = 'queue' limit 1;
-      select count(*) into n from realtime.messages where topic = 'user:' || u_p::text and event = 'queue' and payload->>'role' = 'owner' and payload->>'item_id' = item3::text;
-      res := res || format('%s (21) an offer reaches the offered person and the owner (ids only); the other waiting person gets nothing (%s)%s', case when k1 = 1 and k2 = 0 and n = 1 and array_remove(ks, 'id') = array['item_id','role'] then 'ok  ' else 'FAIL' end, k1 || '/' || k2 || '/' || n, E'\n');
-      select count(*) into n from realtime.messages where topic = 'user:' || u_s::text and event = 'queue' and payload->>'status' = 'waiting';
-      res := res || format('%s (21) joining the queue sends the waiting person one queue event (%s)%s', case when n = 1 then 'ok  ' else 'FAIL' end, n, E'\n');
-    end if;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_s, 'role', 'authenticated')::text, true);
-    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (item4,u_s,true,12,false) returning id into loan_s;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = loan_s;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_s, 'role', 'authenticated')::text, true);
-    insert into public.messages (loan_id,sender_id,body) values (loan_s,u_s,'hi from S');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    k1 := coalesce((select unread from public.my_unread() where loan_id = loan_s), 0);
-    update public.loans set status = 'cancelled' where id = loan_s;
-    k2 := coalesce((select unread from public.my_unread() where loan_id = loan_s), 0);
-    res := res || format('%s (21) a message counts while the loan is open and stops counting when the loan is cancelled (%s)%s', case when k1 = 1 and k2 = 0 then 'ok  ' else 'FAIL' end, k1 || '/' || k2, E'\n');
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    select count(*) into k1 from realtime.messages where topic = 'user:' || u_p::text and event = 'message_changed';
-    select count(*) into k2 from realtime.messages where topic = 'user:' || u_p::text and event = 'loan';
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_q, 'role', 'authenticated')::text, true);
-    begin perform public.delete_my_account();
-    exception when others then res := res || 'FAIL (21) delete_my_account failed with the realtime triggers in place: ' || left(sqlerrm, 80) || E'\n'; end;
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    select count(*) into n from public.profiles where id = u_q;
-    res := res || format('%s (21) the borrower''s account is deleted (the realtime triggers did not block it) (%s)%s', case when n = 0 then 'ok  ' else 'FAIL' end, n, E'\n');
-    select count(*) into n from public.loan_reads where user_id = u_q;
-    res := res || format('%s (21) the deleted person''s read rows are gone (%s)%s', case when n = 0 then 'ok  ' else 'FAIL' end, n, E'\n');
-    if part21 then
-      select count(*) into n from realtime.messages where topic = 'user:' || u_p::text and event = 'loan';
-      select count(*) into k1 from realtime.messages where topic = 'user:' || u_p::text and event = 'message_changed' and payload->>'loan_id' = loan_q::text;
-      res := res || format('%s (21) the remaining person gets message_changed (redaction) and a loan event (anonymised loan) (%s)%s', case when k1 >= 1 and n >= k2 + 1 then 'ok  ' else 'FAIL' end, k1 || '/' || n, E'\n');
-    end if;
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    n := coalesce((select unread from public.my_unread() where loan_id = loan_q), 0);
-    perform public.mark_loan_read(loan_q);
-    k1 := (select count(*) from public.my_unread() where loan_id = loan_q);
-    res := res || format('%s (21) a message from a deleted account counts as unread until it is read (%s)%s', case when n = 1 and k1 = 0 then 'ok  ' else 'FAIL' end, n || '/' || k1, E'\n');
-    -- who may join which topic: Realtime runs the policy with the topic setting; simulate it
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    select count(*) into n from pg_policies where schemaname = 'realtime' and tablename = 'messages';
-    res := res || format('%s (21) pa_own_topic_read is the only policy on realtime.messages and it is a select policy (%s)%s', case when n = 1 and exists (select 1 from pg_policies where schemaname = 'realtime' and tablename = 'messages' and policyname = 'pa_own_topic_read' and cmd = 'SELECT') then 'ok  ' else 'FAIL' end, n, E'\n');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    perform set_config('realtime.topic', 'user:' || u_p::text, true);
-    select count(*) into k1 from realtime.messages;
-    perform set_config('realtime.topic', 'user:' || u_q::text, true);
-    select count(*) into k2 from realtime.messages;
-    perform set_config('realtime.topic', '', true);
-    select count(*) into n from realtime.messages;
-    if part21 then
-      res := res || format('%s (21) a person can read the broadcast table only with their own topic (own / someone else''s / none) (%s)%s', case when k1 > 0 and k2 = 0 and n = 0 then 'ok  ' else 'FAIL' end, k1 || '/' || k2 || '/' || n, E'\n');
-    else
-      res := res || format('%s (21) someone else''s topic and no topic show nothing (%s)%s', case when k2 = 0 and n = 0 then 'ok  ' else 'FAIL' end, k2 || '/' || n, E'\n');
-    end if;
-    set local role anon;
-    perform set_config('request.jwt.claims', '{"role":"anon"}', true);
-    perform set_config('realtime.topic', 'user:' || u_p::text, true);
-    begin select count(*) into n from realtime.messages; exception when insufficient_privilege then n := 0; end;     -- no table privilege for anon is as good as no rows
-    res := res || format('%s (21) a visitor who is not signed in sees nothing, even with a valid topic name (%s)%s', case when n = 0 then 'ok  ' else 'FAIL' end, n, E'\n');
-    set local role authenticated;
-    perform set_config('request.jwt.claims', json_build_object('sub', u_p, 'role', 'authenticated')::text, true);
-    if part21 then
-      begin insert into realtime.messages (topic, extension, payload, event, private) values ('user:' || u_p::text, 'broadcast', '{}'::jsonb, 'forged', true);
-            res := res || 'FAIL (21) a signed-in person inserted a broadcast' || E'\n';
-      exception when others then res := res || case when sqlstate = '42501' then 'ok   ' else 'FAIL ' end || '(21) a signed-in person cannot send a broadcast (' || sqlstate || ')' || E'\n'; end;
-    end if;
-    reset role;
-    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
-    res := res || format('%s (21) grants: anon cannot run mark_loan_read / my_unread, authenticated can; nobody can run the helpers or write loan_reads%s',
-      case when not has_function_privilege('anon', 'public.mark_loan_read(uuid)', 'execute') and not has_function_privilege('anon', 'public.my_unread()', 'execute')
-                and has_function_privilege('authenticated', 'public.mark_loan_read(uuid)', 'execute') and has_function_privilege('authenticated', 'public.my_unread()', 'execute')
-                and not has_function_privilege('authenticated', 'public.rt_notify(uuid, text, jsonb)', 'execute') and not has_function_privilege('anon', 'public.rt_notify(uuid, text, jsonb)', 'execute')
-                and not has_function_privilege('authenticated', 'public.messages_realtime()', 'execute') and not has_function_privilege('authenticated', 'public.loans_realtime()', 'execute')
-                and not has_function_privilege('authenticated', 'public.queue_realtime()', 'execute') and not has_function_privilege('authenticated', 'public.loan_reads_realtime()', 'execute')
-                and not has_table_privilege('anon', 'public.loan_reads', 'select,insert,update,delete')
-                and has_table_privilege('authenticated', 'public.loan_reads', 'select')
-                and not has_table_privilege('authenticated', 'public.loan_reads', 'insert,update,delete') then 'ok  ' else 'FAIL' end, E'\n');
-  exception when others then
-    res := res || 'FAIL (21) the group stopped early: ' || left(sqlerrm, 120) || E'\n';
   end;
   end if;
 
@@ -2470,6 +2226,1111 @@ begin
     res := res || 'FAIL (23) the group stopped early: ' || left(sqlerrm, 120) || E'\n';
   end;
   end if;
+
+  -- >>> GROUP 26
+      -- ===================================================== 26: conversations, blocks, caps, guards (own scenario; needs 26 and 18)
+      -- Fourteen new people, kept apart from the earlier groups. Every probe that must fail is rolled back; the whole test is.
+      if not has26 then
+        res := res || 'INFO 26-conversations not applied yet: conversation tests skipped' || E'\n';
+      elsif not has18 then
+        res := res || 'INFO 26 is applied but 18-return-time-stands is not: the conversation tests are skipped' || E'\n';
+      else
+      declare
+        gp uuid := gen_random_uuid(); gq uuid := gen_random_uuid(); gr uuid := gen_random_uuid(); gs uuid := gen_random_uuid(); gt uuid := gen_random_uuid();
+        gu uuid := gen_random_uuid(); gv uuid := gen_random_uuid(); gw uuid := gen_random_uuid(); gx uuid := gen_random_uuid(); gx2 uuid := gen_random_uuid();
+        gy uuid := gen_random_uuid(); gy2 uuid := gen_random_uuid(); gu2 uuid := gen_random_uuid(); gv2 uuid := gen_random_uuid();
+        i1 uuid; i2 uuid; i3 uuid; i4 uuid; i5 uuid; j1 uuid; j2 uuid; r1 uuid; u1 uuid; u2i uuid; u3 uuid; y1 uuid; y1b uuid; y2i uuid; x2i uuid; w1 uuid; u9 uuid;
+        l1 uuid; l2 uuid; l3 uuid; lj1 uuid; lr uuid; lj2 uuid; lrs uuid; lu1 uuid; lu2 uuid; lu3 uuid; lx uuid; lx2 uuid; lxb uuid; l9 uuid;
+        q1 uuid; q2 uuid; qe uuid; conv_pq uuid; conv_rs uuid; conv2 uuid; k int; k0 int; cnt int; v text; m1 uuid; m1b uuid; m2 uuid; rid uuid; seq0 bigint;
+      begin
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        create function public.zz_t_line(c boolean, label text) returns text language sql immutable as $f$ select (case when c is true then 'ok   ' else 'FAIL ' end) || label || E'\n' $f$;
+        create function public.zz_t_err(e text, want text, label text) returns text language sql immutable as $f$ select (case when e like want || '%' then 'ok   ' else 'FAIL ' end) || label || ' (' || left(e, 44) || ')' || E'\n' $f$;
+        create function public.zz_t_st(st text, want text, e text, label text) returns text language sql immutable as $f$ select (case when st = want then 'ok   ' else 'FAIL ' end) || label || ' (' || st || ': ' || left(e, 44) || ')' || E'\n' $f$;
+        insert into auth.users (id, email, raw_user_meta_data) values
+          (gp, 'p-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'P')),
+    (gq, 'q-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'Q')),
+    (gr, 'r-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'R')),
+    (gs, 's-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'S')),
+    (gt, 't-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'T')),
+    (gu, 'u-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'U')),
+    (gv, 'v-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'V')),
+    (gw, 'w-m26@test.invalid', jsonb_build_object('over_18_confirmed', false, 'display_name', 'W')),
+    (gx, 'x-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'X')),
+    (gx2, 'x2-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'X2')),
+    (gy, 'y-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'Y')),
+    (gy2, 'y2-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'Y2')),
+    (gu2, 'u2-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'U2')),
+    (gv2, 'v2-m26@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'V2'));
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gp,'p1','camping',true,10,'Toronto',array[gp::text||'/seed/a.jpg']) returning id into i1;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gp,'p2','camping',true,10,'Toronto',array[gp::text||'/seed/a.jpg']) returning id into i2;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gp,'p3','camping',true,10,'Toronto',array[gp::text||'/seed/a.jpg']) returning id into i3;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gp,'p4','camping',true,10,'Toronto',array[gp::text||'/seed/a.jpg']) returning id into i4;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gp,'p5','camping',true,10,'Toronto',array[gp::text||'/seed/a.jpg']) returning id into i5;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gq,'q1','camping',true,10,'Toronto',array[gq::text||'/seed/a.jpg']) returning id into j1;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gq,'q2','camping',true,10,'Toronto',array[gq::text||'/seed/a.jpg']) returning id into j2;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gr,'r1','camping',true,10,'Toronto',array[gr::text||'/seed/a.jpg']) returning id into r1;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gu,'u1','camping',true,10,'Toronto',array[gu::text||'/seed/a.jpg']) returning id into u1;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gu,'u2','camping',true,10,'Toronto',array[gu::text||'/seed/a.jpg']) returning id into u2i;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gu,'u3','camping',true,10,'Toronto',array[gu::text||'/seed/a.jpg']) returning id into u3;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gy,'y1','camping',true,10,'Toronto',array[gy::text||'/seed/a.jpg']) returning id into y1;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gy,'y1b','camping',true,10,'Toronto',array[gy::text||'/seed/a.jpg']) returning id into y1b;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gy2,'y2','camping',true,10,'Toronto',array[gy2::text||'/seed/a.jpg']) returning id into y2i;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gx2,'x2','camping',true,10,'Toronto',array[gx2::text||'/seed/a.jpg']) returning id into x2i;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gw,'w1','camping',true,10,'Toronto',array[gw::text||'/seed/a.jpg']) returning id into w1;
+        insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (gu2,'u9','camping',true,10,'Toronto',array[gu2::text||'/seed/a.jpg']) returning id into u9;
+        -- ---------------------------------------------------- the pair's conversation
+        perform set_config('request.jwt.claims', json_build_object('sub', gq, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (i1,gq,true,10,false) returning id into l1;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        select conversation_id into conv_pq from public.loans where id = l1;
+        res := res || public.zz_t_line((conv_pq is not null and (select count(*) from public.conversations c where c.id = conv_pq and c.user_lo = least(gp, gq) and c.user_hi = greatest(gp, gq) and c.started_via = 'request' and c.created_by = gq) = 1), '(26) a request creates the pair''s conversation, counted for the borrower');
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (j1,gp,true,10,false) returning id into lj1;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line(((select conversation_id from public.loans where id = lj1) = conv_pq and (select count(*) from public.conversations where user_lo in (gp, gq) and user_hi in (gp, gq)) = 1), '(26) the reverse direction finds the same conversation: one row per pair');
+        begin perform public._conversation_for(gp, gp, 'message', gp);
+        res := res || 'FAIL (26) no conversation with yourself: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_self', '(26) no conversation with yourself'); end;
+        begin insert into public.conversations (user_lo, user_hi, started_via) values (greatest(gp, gq), least(gp, gq), 'message');
+        res := res || 'FAIL (26) the pair is stored in order (check constraint): accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'new row for relation', '(26) the pair is stored in order (check constraint)'); end;
+        begin insert into public.conversations (user_lo, user_hi, started_via) values (least(gp, gq), greatest(gp, gq), 'message');
+        res := res || 'FAIL (26) the same pair cannot be stored twice: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'duplicate key', '(26) the same pair cannot be stored twice'); end;
+        -- ---------------------------------------------------- messages under the live rules (an approved loan): fill, seq, time, mismatch, limits
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (r1,gs,true,10,false) returning id into lrs;
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = lrs;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        select conversation_id into conv_rs from public.loans where id = lrs;
+        select last_seq into seq0 from public.conversations where id = conv_rs;       -- the cards of the loan already took numbers (27)
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.messages (loan_id, sender_id, body) values (lrs, gs, 'hello from the old composer') returning id into m1;
+        insert into public.messages (loan_id, sender_id, body, created_at) values (lrs, gs, 'forged time', now() - interval '5 days') returning id into m1b;
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.messages (loan_id, sender_id, body) values (lrs, gr, 'reply') returning id into m2;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line(((select conversation_id from public.messages where id = m1) = conv_rs and (select seq from public.messages where id = m1) = seq0 + 1 and (select seq from public.messages where id = m1b) = seq0 + 2 and (select seq from public.messages where id = m2) = seq0 + 3), '(26) the old-style insert gets its conversation and the next seq numbers');
+        res := res || public.zz_t_line(((select created_at from public.messages where id = m1b) = now()), '(26) the client cannot choose a message time');
+        res := res || public.zz_t_line(((select last_seq from public.conversations where id = conv_rs) = seq0 + 3), '(26) last_seq follows the messages');
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.messages (conversation_id, loan_id, sender_id, body) values (conv_rs, l1, gs, 'wrong loan');
+        res := res || 'FAIL (26) a message with the loan of another pair is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_loan_mismatch', '(26) a message with the loan of another pair is refused'); end;
+        perform set_config('request.jwt.claims', json_build_object('sub', gt, 'role', 'authenticated')::text, true); set local role authenticated;
+        res := res || public.zz_t_line(((select count(*) from public.conversations) = 0 and (select count(*) from public.messages) = 0 and (select count(*) from public.conversation_reads) = 0 and (select count(*) from public.blocks) = 0), '(26) a stranger reads no conversation, message, read mark or block');
+        begin insert into public.messages (loan_id, sender_id, body) values (lrs, gs, 'spoof');
+        res := res || 'FAIL (26) a stranger cannot send in somebody else''s name: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) a stranger cannot send in somebody else''s name'); end;
+        begin insert into public.messages (conversation_id, loan_id, sender_id, body) values (conv_rs, lrs, gt, 'intruder');
+        res := res || 'FAIL (26) a stranger cannot send into a conversation: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) a stranger cannot send into a conversation'); end;
+        -- 30 per minute: count what S has sent in this transaction, then send until refused
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+        select count(*) into k0 from public.messages where sender_id = gs;
+        cnt := 0; v := 'no error';
+        begin for k in 1..40 loop insert into public.messages (loan_id, sender_id, body) values (lrs, gs, 'burst ' || k); cnt := cnt + 1; end loop;
+        exception when others then v := sqlerrm; end;
+        res := res || public.zz_t_line(cnt + k0 = 30 and v like 'message_rate_limited%per minute%', '(26) the 31st text in one minute is refused (' || (cnt + k0) || ' sent, ' || left(v, 40) || ')');
+        begin for k in 1..(30 - k0) loop insert into public.messages (loan_id, sender_id, body) values (lrs, gs, 'fill ' || k); end loop; exception when others then null; end;
+        perform set_config('request.jwt.claims', json_build_object('sub', gt, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.messages (loan_id, sender_id, body) values (lrs, gs, 'probe the limit');
+        res := res || 'FAIL (26) a stranger gets the RLS error, not the rate limit of somebody else: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) a stranger gets the RLS error, not the rate limit of somebody else'); end;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        update public.messages set created_at = now() - interval '2 minutes' where sender_id = gs;      -- the next minute
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.messages (loan_id, sender_id, body) values (lrs, gs, 'after the minute');
+        res := res || 'ok   (26) it works again the next minute' || E'\n';
+  exception when others then res := res || 'FAIL (26) it works again the next minute: ' || left(sqlerrm, 90) || E'\n'; end;
+        -- 300 per hour
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        insert into public.messages (conversation_id, loan_id, sender_id, body, created_at) select conv_rs, lrs, gr, 'bulk ' || g, now() - interval '30 minutes' from generate_series(1, 300) g;
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.messages (loan_id, sender_id, body) values (lrs, gr, 'one too many');
+        res := res || 'FAIL (26) the 301st text in one hour is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_rate_limited: at most 300 messages per hour', '(26) the 301st text in one hour is refused'); end;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        update public.messages set created_at = now() - interval '2 hours' where sender_id = gr and body like 'bulk %';
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.messages (loan_id, sender_id, body) values (lrs, gr, 'an hour later');
+        res := res || 'ok   (26) the hourly cap lifts when the texts are older than an hour' || E'\n';
+  exception when others then res := res || 'FAIL (26) the hourly cap lifts when the texts are older than an hour: ' || left(sqlerrm, 90) || E'\n'; end;
+        -- ---------------------------------------------------- message reports
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.reports (reporter_id, reported_user_id, reported_message_id, reason_code, details, message_snapshot, created_at) values (gr, gs, m1, 'harassment', 'rude', 'FORGED SNAPSHOT', now() - interval '9 days') returning id into rid;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line(((select message_snapshot from public.reports where id = rid) = 'hello from the old composer' and (select created_at from public.reports where id = rid) = now()), '(26) the snapshot comes from the message body and the time is the server''s');
+        update public.messages set body = '[message removed]' where id = m1;
+        res := res || public.zz_t_line(((select message_snapshot from public.reports where id = rid) = 'hello from the old composer'), '(26) the copy stays after the text is removed');
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.reports (reporter_id, reported_user_id, reported_message_id, reason_code) values (gr, gs, m1b, 'spam');
+        res := res || 'ok   (26) a second message of the same person can be reported' || E'\n';
+  exception when others then res := res || 'FAIL (26) a second message of the same person can be reported: ' || left(sqlerrm, 90) || E'\n'; end;
+        begin insert into public.reports (reporter_id, reported_user_id, reported_message_id, reason_code) values (gr, gs, m1, 'spam');
+        res := res || 'FAIL (26) a second report on the same message is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'duplicate key', '(26) a second report on the same message is refused'); end;
+        begin insert into public.reports (reporter_id, reported_user_id, reported_message_id, reason_code) values (gr, gr, m2, 'spam');
+        res := res || 'FAIL (26) your own message cannot be reported: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'new row', '(26) your own message cannot be reported'); end;
+        begin insert into public.reports (reporter_id, reported_user_id, reported_message_id, reason_code) values (gr, gq, m1, 'spam');
+        res := res || 'FAIL (26) the reported person must be the sender of the message: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) the reported person must be the sender of the message'); end;
+        perform set_config('request.jwt.claims', json_build_object('sub', gt, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.reports (reporter_id, reported_user_id, reported_message_id, reason_code) values (gt, gs, m1b, 'spam');
+        res := res || 'FAIL (26) a stranger cannot report a message of a chat they are not in: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) a stranger cannot report a message of a chat they are not in'); end;
+        begin insert into public.reports (reporter_id, reported_user_id, reason_code) values (gs, gr, 'spam');
+        res := res || 'FAIL (26) no oracle: a report filed as somebody else is refused with the RLS error: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) no oracle: a report filed as somebody else is refused with the RLS error'); end;
+        -- ---------------------------------------------------- block (P blocks Q)
+        perform set_config('request.jwt.claims', json_build_object('sub', gq, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (i2,gq,true,10,false) returning id into l2;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (i3,gq,true,10,false) returning id into l3;
+
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = l2;
+        update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = l3;
+        perform set_config('request.jwt.claims', json_build_object('sub', gq, 'role', 'authenticated')::text, true); set local role authenticated;
+        perform public.accept_return_time(l3, (select due_proposal_at from public.loans where id = l3));
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        update public.loans set status = 'handed_off' where id = l3;
+        -- R borrows i4 (approved), Q waits for it; R borrows Q's j2, P waits for it
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (i4,gr,true,10,false) returning id into lr;
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = lr;
+        perform set_config('request.jwt.claims', json_build_object('sub', gq, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.queue_entries (user_id, item_id) values (gq, i4) returning id into q1;
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (j2,gr,true,10,false) returning id into lj2;
+        perform set_config('request.jwt.claims', json_build_object('sub', gq, 'role', 'authenticated')::text, true); set local role authenticated;
+        update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = lj2;
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.queue_entries (user_id, item_id) values (gp, j2) returning id into q2;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line(((select count(*) from public.queue_entries where id in (q1, q2) and status = 'waiting') = 2), '(26) fixture: two waiting queue places across the pair');
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        perform public.block_member(gq);
+        perform public.block_member(gq);      -- idempotent
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line(((select count(*) from public.blocks where blocker_id = gp and blocked_id = gq) = 1), '(26) the block is stored once');
+        res := res || public.zz_t_line(((select status from public.loans where id = l1) = 'declined'), '(26) block by the lender: a request is declined');
+        res := res || public.zz_t_line(((select status from public.loans where id = l2) = 'cancelled' and (select status from public.items where id = i2) = 'available' and not exists (select 1 from public.loan_meeting_places where loan_id = l2)), '(26) block by the lender: an accepted loan is cancelled and the item is free again');
+        res := res || public.zz_t_line(((select status from public.loans where id = l3) = 'handed_off'), '(26) block: a handed-off loan is untouched');
+        res := res || public.zz_t_line(((select status from public.loans where id = lj1) = 'cancelled'), '(26) block by the borrower: the blocker''s own request is withdrawn');
+        res := res || public.zz_t_line(((select status from public.queue_entries where id = q1) = 'cancelled' and (select status from public.queue_entries where id = q2) = 'cancelled'), '(26) block: queue places end both ways');
+        res := res || public.zz_t_line((coalesce((select last_read_seq from public.conversation_reads where user_id = gp and conversation_id = conv_pq), 0) = (select last_seq from public.conversations where id = conv_pq)), '(26) block: the blocker''s read mark moves to the newest position');
+        perform set_config('request.jwt.claims', json_build_object('sub', gq, 'role', 'authenticated')::text, true); set local role authenticated;
+        res := res || public.zz_t_line(((select count(*) from public.blocks) = 0), '(26) the blocked person cannot read the block');
+        begin insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (i5,gq,true,10,false);
+        res := res || 'FAIL (26) block: no request to the blocker: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'request_unavailable', '(26) block: no request to the blocker'); end;
+        begin insert into public.queue_entries (user_id, item_id) values (gq, i4);
+        res := res || 'FAIL (26) block: no queue join: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'queue_unavailable', '(26) block: no queue join'); end;
+        begin insert into public.messages (loan_id, sender_id, body) values (l3, gq, 'hello?');
+        res := res || 'FAIL (26) block: the blocked person cannot send: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_unavailable', '(26) block: the blocked person cannot send'); end;
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.messages (loan_id, sender_id, body) values (l3, gp, 'hello?');
+        res := res || 'FAIL (26) block: the blocker cannot send either: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_unavailable', '(26) block: the blocker cannot send either'); end;
+        res := res || public.zz_t_line(((select reason from public.conversation_state(conv_pq)) = 'you_blocked' and (select count(*) from public.blocks) = 1), '(26) conversation_state: the blocker sees you_blocked, and reads the own block');
+        perform set_config('request.jwt.claims', json_build_object('sub', gq, 'role', 'authenticated')::text, true); set local role authenticated;
+        res := res || public.zz_t_line(((select reason from public.conversation_state(conv_pq)) = 'unavailable'), '(26) conversation_state: the blocked person sees unavailable');
+        -- no oracle: a stranger inserting as somebody else gets the RLS error whatever the victim's state is (Q is blocked by P and P's queue is closed to Q)
+        perform set_config('request.jwt.claims', json_build_object('sub', gt, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.queue_entries (user_id, item_id) values (gq, i4);
+        res := res || 'FAIL (26) no oracle: queue join as somebody else: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) no oracle: queue join as somebody else'); end;
+        begin insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (i5,gq,true,10,false);
+        res := res || 'FAIL (26) no oracle: loan as somebody else: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) no oracle: loan as somebody else'); end;
+        begin insert into public.messages (conversation_id, loan_id, sender_id, body) values (conv_pq, l3, gq, 'hi');
+        res := res || 'FAIL (26) no oracle: message as somebody else: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) no oracle: message as somebody else'); end;
+        begin insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (i5,gq,true,999,false);
+        res := res || 'FAIL (26) no oracle: a loan as somebody else with a wrong damage price is still the RLS error: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) no oracle: a loan as somebody else with a wrong damage price is still the RLS error'); end;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        insert into public.reports (reporter_id, reported_item_id, reason_code, status) select gq, i1, 'spam', 'resolved' from generate_series(1, 10);       -- Q has used the daily report limit
+        perform set_config('request.jwt.claims', json_build_object('sub', gt, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.reports (reporter_id, reported_item_id, reason_code) values (gq, i5, 'spam');
+        res := res || 'FAIL (26) no oracle: a report as somebody else who is at the daily limit is still the RLS error: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(26) no oracle: a report as somebody else who is at the daily limit is still the RLS error'); end;
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        perform public.unblock_member(gq);
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line(((select count(*) from public.blocks where blocker_id = gp) = 0 and (select status from public.loans where id = l2) = 'cancelled' and (select status from public.queue_entries where id = q1) = 'cancelled'), '(26) unblock deletes the block and reopens nothing');
+        perform set_config('request.jwt.claims', json_build_object('sub', gq, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (i5,gq,true,10,false) returning id into lx;
+        res := res || 'ok   (26) after the unblock a request works again' || E'\n';
+  exception when others then res := res || 'FAIL (26) after the unblock a request works again: ' || left(sqlerrm, 90) || E'\n'; end;
+        begin select public.block_member(gq);
+        res := res || 'FAIL (26) you cannot block yourself: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'block_self', '(26) you cannot block yourself'); end;
+        begin select public.block_member(gen_random_uuid());
+        res := res || 'FAIL (26) blocking an unknown member is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'member_not_found', '(26) blocking an unknown member is refused'); end;
+        -- ---------------------------------------------------- approval between a blocked pair; the borrower blocks
+        perform set_config('request.jwt.claims', json_build_object('sub', gv, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (u1,gv,true,10,false) returning id into lu1;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (u2i,gv,true,10,false) returning id into lu2;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (u3,gv,true,10,false) returning id into lu3;
+        perform set_config('request.jwt.claims', json_build_object('sub', gu, 'role', 'authenticated')::text, true); set local role authenticated;
+        update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = lu3;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        insert into public.blocks (blocker_id, blocked_id) values (gu, gv);       -- console: lets a requested loan outlive a block
+        perform set_config('request.jwt.claims', json_build_object('sub', gu, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = lu1;
+        res := res || 'FAIL (26) an approval between a blocked pair is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'request_unavailable', '(26) an approval between a blocked pair is refused'); end;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        delete from public.blocks where blocker_id = gu;
+        perform set_config('request.jwt.claims', json_build_object('sub', gv, 'role', 'authenticated')::text, true); set local role authenticated;
+        perform public.block_member(gu);
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line(((select status from public.loans where id = lu1) = 'cancelled' and (select status from public.loans where id = lu2) = 'cancelled'), '(26) block by the borrower: requests are withdrawn');
+        res := res || public.zz_t_line(((select status from public.loans where id = lu3) = 'approved'), '(26) block by the borrower: an accepted loan stays open');
+        -- ---------------------------------------------------- the daily cap of new conversations (20)
+        insert into public.conversations (user_lo, user_hi, started_via, created_by) select null, gx, 'message', gx from generate_series(1, 19);
+        perform set_config('request.jwt.claims', json_build_object('sub', gx, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (y1,gx,true,10,false) returning id into lx2;
+        res := res || 'ok   (26) the 20th new conversation works (through a request)' || E'\n';
+  exception when others then res := res || 'FAIL (26) the 20th new conversation works (through a request): ' || left(sqlerrm, 90) || E'\n'; end;
+        begin insert into public.queue_entries (user_id, item_id) values (gx, y2i);
+        res := res || 'FAIL (26) the 21st is refused (through a queue join): accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'conversation_cap_reached', '(26) the 21st is refused (through a queue join)'); end;
+        begin insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (y1b,gx,true,10,false) returning id into lxb;
+        res := res || 'ok   (26) a request inside an existing pair is free' || E'\n';
+  exception when others then res := res || 'FAIL (26) a request inside an existing pair is free: ' || left(sqlerrm, 90) || E'\n'; end;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        update public.conversations set created_at = now() - interval '25 hours' where created_by = gx and user_lo is null;
+        perform set_config('request.jwt.claims', json_build_object('sub', gx, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.queue_entries (user_id, item_id) values (gx, y2i);
+        res := res || 'ok   (26) conversations older than 24 hours do not count' || E'\n';
+  exception when others then res := res || 'FAIL (26) conversations older than 24 hours do not count: ' || left(sqlerrm, 90) || E'\n'; end;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        insert into public.conversations (user_lo, user_hi, started_via, created_by) select null, gx2, 'queue_offer', gx2 from generate_series(1, 25);
+        perform set_config('request.jwt.claims', json_build_object('sub', gx2, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) select u9, gx2, true, 10, false;
+        res := res || 'ok   (26) queue-offer conversations do not count toward the cap' || E'\n';
+  exception when others then res := res || 'FAIL (26) queue-offer conversations do not count toward the cap: ' || left(sqlerrm, 90) || E'\n'; end;
+        -- the same states, read through conversation_with
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        update public.conversations set created_at = now() where created_by = gx and user_lo is null;
+        perform set_config('request.jwt.claims', json_build_object('sub', gx, 'role', 'authenticated')::text, true); set local role authenticated;
+        res := res || public.zz_t_line(((select state from public.conversation_with(gt)) = 'cap_reached'), '(26) conversation_with: cap_reached');
+        -- ---------------------------------------------------- queue joins: 3 per item in 7 days
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.queue_entries (user_id, item_id) values (gs, i1) returning id into qe;
+        update public.queue_entries set status = 'cancelled' where id = qe;
+        insert into public.queue_entries (user_id, item_id) values (gs, i1) returning id into qe;
+        update public.queue_entries set status = 'cancelled' where id = qe;
+        insert into public.queue_entries (user_id, item_id) values (gs, i1) returning id into qe;
+        update public.queue_entries set status = 'cancelled' where id = qe;
+        begin insert into public.queue_entries (user_id, item_id) values (gs, i1);
+        res := res || 'FAIL (26) the 4th join of one item in 7 days is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'too_many_joins_for_item', '(26) the 4th join of one item in 7 days is refused'); end;
+        -- ---------------------------------------------------- conversation_with, read marks, loans.conversation_id, queue deletes
+        perform set_config('request.jwt.claims', json_build_object('sub', gp, 'role', 'authenticated')::text, true); set local role authenticated;
+        res := res || public.zz_t_line(((select state from public.conversation_with(gp)) = 'self' and (select state from public.conversation_with(gen_random_uuid())) = 'not_found'), '(26) conversation_with: self and not_found');
+        res := res || public.zz_t_line(((select state from public.conversation_with(gt)) = 'ok' and (select conversation_id from public.conversation_with(gt)) is null), '(26) conversation_with: a free start is ok, with no id');
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+        res := res || public.zz_t_line(((select conversation_id from public.conversation_with(gr)) = conv_rs and (select state from public.conversation_with(gr)) = 'ok'), '(26) conversation_with: an existing chat returns its id');
+        perform set_config('request.jwt.claims', json_build_object('sub', gw, 'role', 'authenticated')::text, true); set local role authenticated;
+        res := res || public.zz_t_line(((select state from public.conversation_with(gt)) = 'adult_only'), '(26) conversation_with: adult_only without the 18+ confirmation');
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+        perform public.mark_conversation_read(conv_rs, 1);
+        res := res || public.zz_t_line(((select last_read_seq from public.conversation_reads where user_id = gs and conversation_id = conv_rs) >= 1), '(26) mark_conversation_read moves the mark');
+        perform public.mark_conversation_read(conv_rs, 1000000);
+        res := res || public.zz_t_line(((select last_read_seq from public.conversation_reads where user_id = gs and conversation_id = conv_rs) = (select last_seq from public.conversations where id = conv_rs)), '(26) the mark never goes past last_seq');
+        perform public.mark_conversation_read(conv_rs, 1);
+        res := res || public.zz_t_line(((select last_read_seq from public.conversation_reads where user_id = gs and conversation_id = conv_rs) = (select last_seq from public.conversations where id = conv_rs)), '(26) the mark never goes backwards');
+        perform set_config('request.jwt.claims', json_build_object('sub', gt, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin perform public.mark_conversation_read(conv_rs, 1);
+        res := res || 'FAIL (26) a stranger cannot mark a chat read: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'read_not_member', '(26) a stranger cannot mark a chat read'); end;
+        perform set_config('request.jwt.claims', json_build_object('sub', gs, 'role', 'authenticated')::text, true); set local role authenticated;
+
+        begin update public.loans set conversation_id = (select id from public.conversations where id <> conv_rs limit 1) where id = lrs;
+        res := res || 'FAIL (26) a party cannot move a loan to another conversation: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'immutable loan fields changed', '(26) a party cannot move a loan to another conversation'); end;
+        -- queue rows: delete only an expired one
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.queue_entries (user_id, item_id) values (gr, i4) returning id into qe;
+        delete from public.queue_entries where id = qe;      get diagnostics k = row_count;
+        res := res || public.zz_t_line((k = 0), '(26) a waiting queue place cannot be deleted');
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        update public.queue_entries set status = 'offered' where id = qe;
+        update public.queue_entries set status = 'expired' where id = qe;
+        perform set_config('request.jwt.claims', json_build_object('sub', gr, 'role', 'authenticated')::text, true); set local role authenticated;
+        delete from public.queue_entries where id = qe;      get diagnostics k = row_count;
+        res := res || public.zz_t_line((k = 1), '(26) an expired queue place can be dismissed (deleted)');
+        -- ---------------------------------------------------- privileges
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line((not has_table_privilege('anon', 'public.conversations', 'select') and not has_table_privilege('anon', 'public.conversation_reads', 'select') and not has_table_privilege('anon', 'public.blocks', 'select') and has_table_privilege('authenticated', 'public.blocks', 'select') and not has_table_privilege('authenticated', 'public.blocks', 'insert,update,delete') and not has_table_privilege('authenticated', 'public.conversations', 'insert,update,delete') and not has_table_privilege('authenticated', 'public.conversation_reads', 'insert,update,delete')), '(26) the new tables: anon nothing, authenticated select only');
+        res := res || public.zz_t_line((not has_table_privilege('authenticated', 'public.messages', 'update') and not has_table_privilege('authenticated', 'public.messages', 'delete')), '(26) authenticated cannot update or delete messages');
+        res := res || public.zz_t_line((not exists (select 1 from unnest(array['public._actor()','public._blocked(uuid,uuid)','public._pair_lock(uuid,uuid,boolean)','public._next_seq(uuid)','public._conversation_cap()','public._conversation_for(uuid,uuid,text,uuid)','public.loans_conversation()','public.queue_join_guard()','public.messages_guard()','public.messages_rate_limit()','public.reports_before_insert()','public.queue_guard()','public.loans_ack_damage()','public.reports_rate_limit()']) fnx where has_function_privilege('authenticated', fnx, 'execute') or has_function_privilege('anon', fnx, 'execute'))), '(26) no helper or trigger function is executable by users');
+        res := res || public.zz_t_line((has_function_privilege('authenticated', 'public.block_member(uuid)', 'execute') and not has_function_privilege('anon', 'public.block_member(uuid)', 'execute') and has_function_privilege('authenticated', 'public.conversation_with(uuid)', 'execute') and not has_function_privilege('anon', 'public.conversation_with(uuid)', 'execute') and not has_function_privilege('anon', 'public.mark_conversation_read(uuid,bigint)', 'execute')), '(26) the RPCs are executable by authenticated only');
+        -- ---------------------------------------------------- a member's account is deleted: the chat stays, nobody can write into it
+        perform set_config('request.jwt.claims', json_build_object('sub', gv2, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (u9,gv2,true,10,false) returning id into l9;
+        perform set_config('request.jwt.claims', json_build_object('sub', gu2, 'role', 'authenticated')::text, true); set local role authenticated;
+        update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = l9;
+        perform set_config('request.jwt.claims', json_build_object('sub', gv2, 'role', 'authenticated')::text, true); set local role authenticated;
+        insert into public.messages (loan_id, sender_id, body) values (l9, gv2, 'see you soon');
+        perform set_config('request.jwt.claims', json_build_object('sub', gu2, 'role', 'authenticated')::text, true); set local role authenticated;
+        perform public.mark_conversation_read((select conversation_id from public.loans where id = l9), 1000000);
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        insert into public.blocks (blocker_id, blocked_id) values (gu2, gx), (gx, gu2);
+        res := res || public.zz_t_line(((select count(*) from public.conversation_reads where user_id = gu2) = 1 and (select count(*) from public.blocks where gu2 in (blocker_id, blocked_id)) = 2), '(26) fixture: the member has a read mark and blocks');
+        perform set_config('request.jwt.claims', json_build_object('sub', gu2, 'role', 'authenticated')::text, true); set local role authenticated;
+        perform public.delete_my_account();
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        res := res || public.zz_t_line(((select count(*) from public.conversations c where c.id = (select conversation_id from public.loans where id = l9) and (c.user_lo is null or c.user_hi is null)) = 1), '(26) the conversation stays after a member deletes the account (the member becomes empty)');
+        res := res || public.zz_t_line(((select count(*) from public.conversation_reads where user_id = gu2) = 0 and (select count(*) from public.blocks where gu2 in (blocker_id, blocked_id)) = 0), '(26) read marks and blocks of a deleted member are gone');
+        perform set_config('request.jwt.claims', json_build_object('sub', gv2, 'role', 'authenticated')::text, true); set local role authenticated;
+        begin insert into public.messages (loan_id, sender_id, body) values (l9, gv2, 'are you there?');
+        res := res || 'FAIL (26) nobody can write into a conversation whose other member is gone: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_closed', '(26) nobody can write into a conversation whose other member is gone'); end;
+        reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+        drop function public.zz_t_line(boolean, text); drop function public.zz_t_err(text, text, text); drop function public.zz_t_st(text, text, text, text);
+      exception when others then
+        res := res || 'FAIL (26) the group stopped early: ' || left(sqlerrm, 160) || E'\n';
+        begin reset role; exception when others then null; end;
+      end;
+      end if;
+  -- <<< GROUP 26
+
+  -- >>> GROUP 27
+  -- ===================================================== 27: loan cards, hand-off, undo, return mark, queue cards, unread (own scenario; needs 26, 27 and 18)
+  -- Every person below is new. Cards are compared as one string per loan, in seq order: kind:outcome (open when not locked).
+  if not has27 then
+    res := res || 'INFO 27-loan-cards not applied yet: card tests skipped' || E'\n';
+  elsif not has18 then
+    res := res || 'INFO 27 is applied but 18-return-time-stands is not: the card tests are skipped' || E'\n';
+  else
+  declare
+    ha uuid := gen_random_uuid(); hb uuid := gen_random_uuid(); hc uuid := gen_random_uuid(); hd uuid := gen_random_uuid(); he uuid := gen_random_uuid();
+    hg uuid := gen_random_uuid(); hh uuid := gen_random_uuid(); hk uuid := gen_random_uuid(); hf uuid := gen_random_uuid(); hs1 uuid := gen_random_uuid(); hs2 uuid := gen_random_uuid();
+    hn1 uuid := gen_random_uuid(); hn2 uuid := gen_random_uuid(); ho1 uuid := gen_random_uuid(); ho2 uuid := gen_random_uuid(); hp1 uuid := gen_random_uuid(); hp2 uuid := gen_random_uuid();
+    hv1 uuid := gen_random_uuid(); hv2 uuid := gen_random_uuid(); hv3 uuid := gen_random_uuid(); hz uuid := gen_random_uuid(); hw uuid := gen_random_uuid(); hr1 uuid := gen_random_uuid(); hr2 uuid := gen_random_uuid(); hr3 uuid := gen_random_uuid();
+    a1 uuid; a2 uuid; a3 uuid; a4 uuid; a5 uuid; a6 uuid; a7 uuid; a8 uuid; g1 uuid; h1 uuid; k1 uuid; s1i uuid; n1i uuid; o1i uuid; p1i uuid; v1i uuid; v2i uuid; v3i uuid;
+    m1 uuid; m2 uuid; m3 uuid; m4 uuid; m5 uuid; m6 uuid; m7 uuid; m8 uuid; m9 uuid; m10 uuid; m11 uuid; m12 uuid; m13 uuid; m14 uuid; m15 uuid; mn uuid; mo uuid; mp uuid; ms uuid; mv1 uuid; mv2 uuid; mv3 uuid; mv4 uuid; mr1 uuid; mr2 uuid; r1i uuid; r2i uuid;
+    e1 uuid; e2 uuid; e3 uuid; e4 uuid; e5 uuid; cv uuid; t1 timestamptz; t2 timestamptz; t3 timestamptz; v text; seq0 bigint; ap0 timestamptz; cid uuid;
+  begin
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    create function public.zz_t_line(c boolean, label text) returns text language sql immutable as $f$ select (case when c is true then 'ok   ' else 'FAIL ' end) || label || E'\n' $f$;
+    create function public.zz_t_err(e text, want text, label text) returns text language sql immutable as $f$ select (case when e like want || '%' then 'ok   ' else 'FAIL ' end) || label || ' (' || left(e, 44) || ')' || E'\n' $f$;
+    create function public.zz_t_st(st text, want text, e text, label text) returns text language sql immutable as $f$ select (case when st = want then 'ok   ' else 'FAIL ' end) || label || ' (' || st || ': ' || left(e, 44) || ')' || E'\n' $f$;
+    insert into auth.users (id, email, raw_user_meta_data) values
+      (ha, 'ha-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HA')),
+    (hb, 'hb-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HB')),
+    (hc, 'hc-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HC')),
+    (hd, 'hd-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HD')),
+    (he, 'he-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HE')),
+    (hg, 'hg-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HG')),
+    (hh, 'hh-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HH')),
+    (hk, 'hk-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HK')),
+    (hf, 'hf-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HF')),
+    (hs1, 'hs1-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HS1')),
+    (hs2, 'hs2-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HS2')),
+    (hn1, 'hn1-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HN1')),
+    (hn2, 'hn2-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HN2')),
+    (ho1, 'ho1-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HO1')),
+    (ho2, 'ho2-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HO2')),
+    (hp1, 'hp1-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HP1')),
+    (hp2, 'hp2-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HP2')),
+    (hv1, 'hv1-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HV1')),
+    (hv2, 'hv2-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HV2')),
+    (hv3, 'hv3-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HV3')),
+    (hz, 'hz-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HZ')),
+    (hw, 'hw-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HW')),
+    (hr1, 'hr1-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HR1')),
+    (hr2, 'hr2-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HR2')),
+    (hr3, 'hr3-m27@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'HR3'));
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ha,'a1','camping',true,10,'Toronto',array[ha::text||'/seed/a.jpg']) returning id into a1;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ha,'a2','camping',true,10,'Toronto',array[ha::text||'/seed/a.jpg']) returning id into a2;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ha,'a3','camping',true,10,'Toronto',array[ha::text||'/seed/a.jpg']) returning id into a3;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ha,'a4','camping',true,10,'Toronto',array[ha::text||'/seed/a.jpg']) returning id into a4;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ha,'a5','camping',true,10,'Toronto',array[ha::text||'/seed/a.jpg']) returning id into a5;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ha,'a6','camping',true,10,'Toronto',array[ha::text||'/seed/a.jpg']) returning id into a6;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ha,'a7','camping',true,10,'Toronto',array[ha::text||'/seed/a.jpg']) returning id into a7;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ha,'a8','camping',true,10,'Toronto',array[ha::text||'/seed/a.jpg']) returning id into a8;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hg,'g1','camping',true,10,'Toronto',array[hg::text||'/seed/a.jpg']) returning id into g1;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hh,'h1','camping',true,10,'Toronto',array[hh::text||'/seed/a.jpg']) returning id into h1;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hk,'k1','camping',true,10,'Toronto',array[hk::text||'/seed/a.jpg']) returning id into k1;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hs1,'s1','camping',true,10,'Toronto',array[hs1::text||'/seed/a.jpg']) returning id into s1i;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hn1,'n1','camping',true,10,'Toronto',array[hn1::text||'/seed/a.jpg']) returning id into n1i;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (ho1,'o1','camping',true,10,'Toronto',array[ho1::text||'/seed/a.jpg']) returning id into o1i;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hp1,'p1','camping',true,10,'Toronto',array[hp1::text||'/seed/a.jpg']) returning id into p1i;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hv1,'v1','camping',true,10,'Toronto',array[hv1::text||'/seed/a.jpg']) returning id into v1i;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hv1,'v2','camping',true,10,'Toronto',array[hv1::text||'/seed/a.jpg']) returning id into v2i;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hv1,'v3','camping',true,10,'Toronto',array[hv1::text||'/seed/a.jpg']) returning id into v3i;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hr1,'r1','camping',true,10,'Toronto',array[hr1::text||'/seed/a.jpg']) returning id into r1i;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hr1,'r2','camping',true,10,'Toronto',array[hr1::text||'/seed/a.jpg']) returning id into r2i;
+    insert into public.item_locations (item_id, address, lat, lng) values (a1, 'Address One', -30.5, -150.5), (s1i, 'Shared Street One', -31.5, -151.5);
+    -- ---------------------------------------------------- the happy path with the borrower's confirm (m1)
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (a1,hb,true,10,false) returning id into m1;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m1) = 'request:open' and (select count(*) from public.loan_cards k where k.loan_id = m1 and k.outcome is null and k.kind in ('request', 'approved', 'out', 'return_check')) = 1 and (select from_id from public.loan_cards where loan_id = m1 and kind = 'request') = hb), '(27) a request posts its card, from the borrower');
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m1;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m1) = 'request:approved,return_time:open,approved:open' and (select count(*) from public.loan_cards k where k.loan_id = m1 and k.outcome is null and k.kind in ('request', 'approved', 'out', 'return_check')) = 1), '(27) approval locks the request and posts the return-time card and the approved card, in that order');
+    res := res || public.zz_t_line(((select outcome_by from public.loan_cards where loan_id = m1 and kind = 'request') = ha and (select from_id from public.loan_cards where loan_id = m1 and kind = 'return_time') = ha and (select due_at from public.loan_cards where loan_id = m1 and kind = 'return_time') = (select due_proposal_at from public.loans where id = m1) and (select changed_seq from public.loan_cards where loan_id = m1 and kind = 'request') is not null), '(27) the approval cards carry the lender, the proposed time and a changed_seq');
+    res := res || public.zz_t_line((exists (select 1 from public.loan_meeting_places where loan_id = m1 and address = 'Address One')), '(27) fixture: the approval copied the listing''s address into the snapshot');
+    select approved_at into ap0 from public.loans where id = m1;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.confirm_handoff(m1, now() + interval '7 days');
+        res := res || 'FAIL (27) confirm_handoff: the lender cannot call it: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_not_open', '(27) confirm_handoff: the lender cannot call it'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', hc, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.confirm_handoff(m1, now() + interval '7 days');
+        res := res || 'FAIL (27) confirm_handoff: a stranger cannot call it: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_not_open', '(27) confirm_handoff: a stranger cannot call it'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.confirm_handoff(m1, now() + interval '5 days');
+        res := res || 'FAIL (27) confirm_handoff: a time other than the shown one is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'due_at_changed', '(27) confirm_handoff: a time other than the shown one is refused'); end;
+    perform public.confirm_handoff(m1, (select due_proposal_at from public.loans where id = m1));
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = m1) = 'handed_off' and (select handed_off_by from public.loans where id = m1) = hb and (select due_at from public.loans where id = m1) is not null), '(27) confirm_handoff accepts the lender''s pending time and hands off; handed_off_by is the borrower');
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m1) = 'request:approved,return_time:agreed,approved:picked_up,out:open' and (select count(*) from public.loan_cards k where k.loan_id = m1 and k.outcome is null and k.kind in ('request', 'approved', 'out', 'return_check')) = 1 and (select from_id from public.loan_cards where loan_id = m1 and kind = 'out') = hb and (select outcome_by from public.loan_cards where loan_id = m1 and kind = 'approved') = hb), '(27) the hand-off locks the approved card as picked up and posts the out card');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.confirm_handoff(m1, (select due_at from public.loans where id = m1));
+        res := res || 'FAIL (27) confirm_handoff: a second call finds nothing to do: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_not_open', '(27) confirm_handoff: a second call finds nothing to do'); end;
+    begin update public.loans set status = 'approved' where id = m1;
+        res := res || 'FAIL (27) undo: the person who confirmed cannot undo it: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_undo_closed', '(27) undo: the person who confirmed cannot undo it'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.item_locations set address = 'Address Changed' where item_id = a1;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved' where id = m1;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = m1) = 'approved' and (select approved_at from public.loans where id = m1) = ap0 and (select handed_off_at from public.loans where id = m1) is null and (select handed_off_by from public.loans where id = m1) is null), '(27) undo: back to approved, approved_at kept, the hand-off columns cleared');
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m1) = 'request:approved,return_time:agreed,approved:picked_up,out:undone,approved:open' and (select count(*) from public.loan_cards k where k.loan_id = m1 and k.outcome is null and k.kind in ('request', 'approved', 'out', 'return_check')) = 1), '(27) undo locks the out card as undone and posts a new approved card');
+    res := res || public.zz_t_line((exists (select 1 from public.loan_meeting_places where loan_id = m1 and address = 'Address One')), '(27) undo keeps the snapshot: the listing''s new address is NOT copied again');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.confirm_handoff(m1, (select due_at from public.loans where id = m1));
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set status = 'approved' where id = m1;
+        res := res || 'FAIL (27) undo: once per person and loan (the lender used theirs): accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_undo_closed', '(27) undo: once per person and loan (the lender used theirs)'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = now() - interval '5 days' where id = m1;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select borrower_returned_at from public.loans where id = m1) = now() and (select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m1) like '%out:brought_back,return_check:open'  and (select count(*) from public.loan_cards k where k.loan_id = m1 and k.outcome is null and k.kind in ('request', 'approved', 'out', 'return_check')) = 1), '(27) the return mark: the time is the server''s, the out card locks as brought back, a return check opens');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set borrower_returned_at = now() + interval '1 hour' where id = m1;
+        res := res || 'FAIL (27) the return mark cannot be changed by the borrower once set: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'return_mark_locked', '(27) the return mark cannot be changed by the borrower once set'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = null where id = m1;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m1) like '%return_check:not_back,out:open' and (select borrower_returned_at from public.loans where id = m1) is null and (select count(*) from public.loan_cards k where k.loan_id = m1 and k.outcome is null and k.kind in ('request', 'approved', 'out', 'return_check')) = 1), '(27) Not back yet clears the mark, locks the check and posts a fresh out card');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = now() where id = m1;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'returned' where id = m1;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m1) like '%return_check:returned_ok' and (select count(*) from public.loan_cards where loan_id = m1 and outcome is null) = 0 and (select status from public.items where id = a1) = 'available'), '(27) Returned OK locks the return check; no card stays open on a closed loan');
+    res := res || public.zz_t_line((not exists (select 1 from public.loan_meeting_places where loan_id = m1)), '(27) the snapshot is gone when the loan closes');
+    -- ---------------------------------------------------- the lender hands off alone; the borrower undoes once (m2); the borrower cannot cancel afterwards (F4)
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (a2,hb,true,10,false) returning id into m2;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m2;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(m2, (select due_proposal_at from public.loans where id = m2));
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'handed_off' where id = m2;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select handed_off_by from public.loans where id = m2) = ha and (select outcome from public.loan_cards where loan_id = m2 and kind = 'approved') = 'handed_off' and (select from_id from public.loan_cards where loan_id = m2 and kind = 'out') = ha), '(27) the lender''s own hand-off stores handed_off_by and locks the approved card as handed over');
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set status = 'approved' where id = m2;
+        res := res || 'FAIL (27) undo: the lender who confirmed cannot undo: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_undo_closed', '(27) undo: the lender who confirmed cannot undo'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved' where id = m2;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = m2) = 'approved' and (select outcome_by from public.loan_cards where loan_id = m2 and kind = 'out') = hb), '(27) the borrower undid the lender''s hand-off (I don''t have it)');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set status = 'cancelled' where id = m2;
+        res := res || 'FAIL (27) F4: after the borrower''s undo only the lender can cancel: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'borrower_cancel_closed', '(27) F4: after the borrower''s undo only the lender can cancel'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'handed_off' where id = m2;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set status = 'approved' where id = m2;
+        res := res || 'FAIL (27) F3: the borrower cannot undo a second time: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_undo_closed', '(27) F3: the borrower cannot undo a second time'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.loans set borrower_returned_at = null where id = m2;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set borrower_returned_at = now() where id = m2;
+        res := res || 'FAIL (27) the lender cannot set the return mark: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'return_mark_locked', '(27) the lender cannot set the return mark'); end;
+    -- ---------------------------------------------------- 24 hours, and an undo after the borrower has said it is back (F13)
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (a3,hb,true,10,false) returning id into m3;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m3;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.confirm_handoff(m3, (select due_proposal_at from public.loans where id = m3));
+  reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true); alter table public.loans disable trigger loans_before_update; update public.loans set handed_off_at = now() - interval '25 hours' where id = m3; alter table public.loans enable trigger loans_before_update;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set status = 'approved' where id = m3;
+        res := res || 'FAIL (27) undo: not after 24 hours: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_undo_closed', '(27) undo: not after 24 hours'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (a4,hb,true,10,false) returning id into m4;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m4;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(m4, (select due_proposal_at from public.loans where id = m4));
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'handed_off' where id = m4;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = now() where id = m4;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = null where id = m4;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set status = 'approved' where id = m4;
+        res := res || 'FAIL (27) F13: the undo stays closed after the mark was set, even after Not back yet: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'handoff_undo_closed', '(27) F13: the undo stays closed after the mark was set, even after Not back yet'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (a5,hb,true,10,false) returning id into m5;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m5;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set borrower_returned_at = now() where id = m5;
+        res := res || 'FAIL (27) the return mark needs the item to be out: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'return_mark_locked', '(27) the return mark needs the item to be out'); end;
+    -- ---------------------------------------------------- the lender blocked the borrower: the borrower's undo ends the loan (m7)
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hz,'z1','camping',true,10,'Toronto',array[hz::text||'/seed/a.jpg']) returning id into e1;
+    insert into public.item_locations (item_id, address, lat, lng) values (e1, 'Block Street', -32.5, -152.5);
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (e1,hb,true,10,false) returning id into m7;
+    perform set_config('request.jwt.claims', json_build_object('sub', hz, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m7;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(m7, (select due_proposal_at from public.loans where id = m7));
+    perform set_config('request.jwt.claims', json_build_object('sub', hz, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'handed_off' where id = m7;
+    perform set_config('request.jwt.claims', json_build_object('sub', hw, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.queue_entries (user_id, item_id) values (hw, e1);      -- somebody waiting for the item while it is out
+    perform set_config('request.jwt.claims', json_build_object('sub', hz, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.block_member(hb);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = m7) = 'handed_off'), '(27) block: the handed-off loan is untouched');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved' where id = m7;      -- the database turns this into the cancel, because the lender blocked the borrower
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = m7) = 'cancelled' and (select closed_at from public.loans where id = m7) is not null and (select handed_off_at from public.loans where id = m7) is not null and (select handed_off_by from public.loans where id = m7) = hz), '(27) F2: the undo under a block cancels the loan and keeps the hand-off record');
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m7) like '%out:undone_blocked' and (select outcome_by from public.loan_cards where loan_id = m7 and kind = 'out') = hb and (select count(*) from public.loan_cards where loan_id = m7 and outcome is null) = 0), '(27) the out card locks with its own outcome, undone_blocked');
+    res := res || public.zz_t_line((not exists (select 1 from public.loan_meeting_places where loan_id = m7)), '(27) F2: the address stops showing');
+    res := res || public.zz_t_line(((select status from public.items where id = e1) = 'hidden'), '(27) S2: the item is hidden, not relisted: the lender decides');
+    res := res || public.zz_t_line(((select status from public.queue_entries where item_id = e1 and user_id = hw) = 'waiting' and not exists (select 1 from public.loan_cards k where k.queue_entry_id in (select id from public.queue_entries where item_id = e1) and k.kind = 'queue_offer')), '(27) S2: the next person in line got no offer');
+    res := res || public.zz_t_line(((select loans_completed + loans_damaged from public.profile_stats(hz)) = 0), '(27) a cancelled loan with a hand-off record counts in no public figure');
+    -- ---------------------------------------------------- proposals while the item is out, and their limit (m8)
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (a6,hb,true,10,false) returning id into m8;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m8;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.confirm_handoff(m8, (select due_proposal_at from public.loans where id = m8));
+    update public.loans set due_proposal_at = now() + interval '8 days' where id = m8;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m8) like '%return_time:agreed,approved:picked_up,out:open,return_time:open' and (select from_id from public.loan_cards where loan_id = m8 and kind = 'return_time' and outcome is null) = hb), '(27) an extension posts a return-time card from the proposer; the agreed time card stays agreed');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set due_proposal_at = now() + interval '9 days' where id = m8;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select count(*) from public.loan_cards where loan_id = m8 and kind = 'return_time' and outcome = 'replaced') = 1), '(27) the same person''s newer proposal replaces their older card');
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set due_proposal_at = now() + interval '10 days' where id = m8;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select count(*) from public.loan_cards where loan_id = m8 and kind = 'return_time' and outcome = 'countered') = 1 and (select count(*) from public.loan_cards where loan_id = m8 and kind = 'return_time' and outcome is null) = 1), '(27) the other person''s proposal counters it; one open return-time card at most');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set due_proposal_at = now() + interval '11 days' where id = m8;
+    update public.loans set due_proposal_at = now() + interval '12 days' where id = m8;
+    update public.loans set due_proposal_at = now() + interval '13 days' where id = m8;
+    begin update public.loans set due_proposal_at = now() + interval '14 days' where id = m8;
+        res := res || 'FAIL (27) the 6th proposal by one person in 24 hours is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'due_at_too_many_proposals', '(27) the 6th proposal by one person in 24 hours is refused'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set due_proposal_at = now() + interval '15 days' where id = m8;
+        res := res || 'ok   (27) the other person can still propose' || E'\n';
+  exception when others then res := res || 'FAIL (27) the other person can still propose: ' || left(sqlerrm, 90) || E'\n'; end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.loans set due_agreed_at = now() - interval '1 hour', due_at = due_at - interval '1 hour' where id = m8 and false;
+    alter table public.loans disable trigger loans_before_update; alter table public.loans disable trigger loans_due_at;
+    update public.loans set due_agreed_at = now() - interval '1 hour' where id = m8;      -- (inside one test transaction now() never moves: an acceptance must differ from the earlier one)
+    alter table public.loans enable trigger loans_before_update; alter table public.loans enable trigger loans_due_at;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(m8, (select due_proposal_at from public.loans where id = m8));
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select count(*) from public.loan_cards where loan_id = m8 and kind = 'return_time' and outcome is null) = 0 and (select count(*) from public.loan_cards where loan_id = m8 and kind = 'return_time' and outcome = 'agreed') = 2), '(27) accepting locks the open return-time card as agreed' || ' [' || coalesce(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m8))::text, 'null') || ']');
+    update public.loans set status = 'handed_off' where false;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = now() where id = m8;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'returned' where id = m8;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m8) like '%return_check:returned_ok' and (select count(*) from public.loan_cards where loan_id = m8 and outcome is null) = 0), '(27) closing the loan leaves no open card');
+    -- ---------------------------------------------------- damage (own scenario: the borrower confirmed, so only 13's one hour applies)
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (a7,hb,true,10,false) returning id into m9;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m9;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.confirm_handoff(m9, (select due_proposal_at from public.loans where id = m9));
+  reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true); alter table public.loans disable trigger loans_before_update; update public.loans set handed_off_at = now() - interval '2 hours' where id = m9; alter table public.loans enable trigger loans_before_update;
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'damaged', damage_note = 'the strap is torn off' where id = m9;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = m9) like '%out:damaged' and (select count(*) from public.loan_cards where loan_id = m9 and outcome is null) = 0 and (select status from public.items where id = a7) = 'hidden'), '(27) a damage report locks the out card as damaged; the item is hidden');
+    -- ---------------------------------------------------- confirm_handoff: an extension stays pending; time passed; own proposal (m10-m12)
+    perform set_config('request.jwt.claims', json_build_object('sub', hd, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hd,'d1','camping',true,10,'Toronto',array[hd::text||'/seed/a.jpg']) returning id into e2;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hd,'d2','camping',true,10,'Toronto',array[hd::text||'/seed/a.jpg']) returning id into e3;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hd,'d3','camping',true,10,'Toronto',array[hd::text||'/seed/a.jpg']) returning id into e4;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (e2,hb,true,10,false) returning id into m10;
+    perform set_config('request.jwt.claims', json_build_object('sub', hd, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m10;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(m10, (select due_proposal_at from public.loans where id = m10));
+    perform set_config('request.jwt.claims', json_build_object('sub', hd, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set due_proposal_at = now() + interval '12 days' where id = m10;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.confirm_handoff(m10, (select due_at from public.loans where id = m10));
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = m10) = 'handed_off' and (select due_proposal_at from public.loans where id = m10) is not null and (select count(*) from public.loan_cards where loan_id = m10 and kind = 'return_time' and outcome is null) = 1), '(27) confirm_handoff with an agreed time ahead leaves the newer proposal pending');
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (e3,hb,true,10,false) returning id into m11;
+    perform set_config('request.jwt.claims', json_build_object('sub', hd, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m11;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    alter table public.loans disable trigger loans_before_update; alter table public.loans disable trigger loans_due_at;
+    update public.loans set due_at = now() - interval '1 hour', due_agreed_at = now() - interval '2 hours', due_proposal_at = null, due_proposed_by = null where id = m11;
+    alter table public.loans enable trigger loans_before_update; alter table public.loans enable trigger loans_due_at;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.confirm_handoff(m11, (select due_at from public.loans where id = m11));
+        res := res || 'FAIL (27) confirm_handoff: an agreed time that has passed is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'due_at_too_early', '(27) confirm_handoff: an agreed time that has passed is refused'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (e4,hb,true,10,false) returning id into m12;
+    perform set_config('request.jwt.claims', json_build_object('sub', hd, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = m12;
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set due_proposal_at = now() + interval '6 days' where id = m12;
+    begin select public.confirm_handoff(m12, (select due_proposal_at from public.loans where id = m12));
+        res := res || 'FAIL (27) confirm_handoff: the borrower''s own pending proposal does not count as agreed: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'due_at_not_agreed', '(27) confirm_handoff: the borrower''s own pending proposal does not count as agreed'); end;
+    -- ---------------------------------------------------- queue offers (owner HA's item a5 is in m5; use fresh items)
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hg,'q1','camping',true,10,'Toronto',array[hg::text||'/seed/a.jpg']) returning id into e5;
+    perform set_config('request.jwt.claims', json_build_object('sub', he, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (e5,he,true,10,false) returning id into mv1;
+    perform set_config('request.jwt.claims', json_build_object('sub', hg, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = mv1;
+    perform set_config('request.jwt.claims', json_build_object('sub', he, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.confirm_handoff(mv1, (select due_proposal_at from public.loans where id = mv1));
+    perform set_config('request.jwt.claims', json_build_object('sub', hc, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.queue_entries (user_id, item_id) values (hc, e5);
+    perform set_config('request.jwt.claims', json_build_object('sub', hd, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.queue_entries (user_id, item_id) values (hd, e5);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    alter table public.queue_entries disable trigger queue_guard;
+    update public.queue_entries set created_at = now() - interval '1 hour' where item_id = e5 and user_id = hc;      -- C is ahead of D (one transaction: same now())
+    alter table public.queue_entries enable trigger queue_guard;
+    perform set_config('request.jwt.claims', json_build_object('sub', he, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = now() where id = mv1;
+    perform set_config('request.jwt.claims', json_build_object('sub', hg, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'returned' where id = mv1;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select count(*) from public.loan_cards k where k.kind = 'queue_offer' and k.outcome is null and k.item_id = e5 and k.from_id = hg and k.queue_entry_id = (select id from public.queue_entries where item_id = e5 and user_id = hc and status = 'offered')) = 1), '(27) the item frees up: the first waiter gets an offer card from the owner, in their chat' || ' [' || coalesce(((select string_agg(k.kind || ':' || coalesce(k.outcome, 'open') || ':' || coalesce(k.from_id::text, 'null'), ',') from public.loan_cards k where k.item_id = e5))::text, 'null') || ']');
+    res := res || public.zz_t_line(((select count(*) from public.conversations c join public.loan_cards k on k.conversation_id = c.id where k.kind = 'queue_offer' and k.item_id = e5 and k.outcome is null and c.user_lo in (hg, hc) and c.user_hi in (hg, hc)) = 1), '(27) the offer card sits in the pair''s conversation');
+    perform set_config('request.jwt.claims', json_build_object('sub', hc, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.queue_entries set status = 'cancelled' where item_id = e5 and user_id = hc;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select outcome from public.loan_cards k where k.kind = 'queue_offer' and k.item_id = e5 and k.queue_entry_id = (select id from public.queue_entries where item_id = e5 and user_id = hc order by created_at desc limit 1)) = 'passed' and (select count(*) from public.loan_cards k where k.kind = 'queue_offer' and k.item_id = e5 and k.outcome is null) = 1), '(27) passing locks the offer as passed and the next waiter gets one');
+    perform set_config('request.jwt.claims', json_build_object('sub', hg, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.skip_offer((select id from public.queue_entries where item_id = e5 and user_id = hd and status = 'offered'));
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select outcome from public.loan_cards k where k.kind = 'queue_offer' and k.item_id = e5 and k.queue_entry_id = (select id from public.queue_entries where item_id = e5 and user_id = hd order by created_at desc limit 1)) = 'skipped'), '(27) the owner skipping an offer locks it as skipped');
+    perform set_config('request.jwt.claims', json_build_object('sub', hc, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.queue_entries (user_id, item_id) values (hc, e5);
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (e5,hc,true,10,false) returning id into mv2;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select outcome from public.loan_cards k where k.kind = 'queue_offer' and k.item_id = e5 and k.queue_entry_id = (select id from public.queue_entries where item_id = e5 and user_id = hc and status = 'fulfilled' or item_id = e5 and user_id = hc and status = 'offered' order by created_at desc limit 1)) = 'claimed' and (select count(*) from public.loan_cards where loan_id = mv2 and kind = 'request' and outcome is null) = 1), '(27) a claimed offer locks as claimed and the request card is posted');
+    perform set_config('request.jwt.claims', json_build_object('sub', hd, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.queue_entries (user_id, item_id) values (hd, e5);
+    perform set_config('request.jwt.claims', json_build_object('sub', hg, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'declined' where id = mv2;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    alter table public.queue_entries disable trigger queue_offered_at;
+    update public.queue_entries set offered_at = now() - interval '49 hours' where item_id = e5 and user_id = hd and status = 'offered';
+    alter table public.queue_entries enable trigger queue_offered_at;
+    perform set_config('request.jwt.claims', json_build_object('sub', hd, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.queue_entries set status = 'cancelled' where item_id = e5 and user_id = hd and status = 'offered';
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((exists (select 1 from public.loan_cards k where k.kind = 'queue_offer' and k.item_id = e5 and k.outcome = 'expired' and k.outcome_by = hd)), '(27) leaving after the 48 hours locks the offer as ran out of time');
+    update public.queue_entries set status = 'offered' where false;
+    -- ---------------------------------------------------- queue offers and account deletion (D36)
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hh,'h1','camping',true,10,'Toronto',array[hh::text||'/seed/a.jpg']) returning id into h1;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (hk,'k1','camping',true,10,'Toronto',array[hk::text||'/seed/a.jpg']) returning id into k1;
+    perform set_config('request.jwt.claims', json_build_object('sub', hc, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.queue_entries (user_id, item_id) values (hc, h1);
+    perform set_config('request.jwt.claims', json_build_object('sub', hf, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.queue_entries (user_id, item_id) values (hf, k1);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select count(*) from public.loan_cards where kind = 'queue_offer' and outcome is null and item_id in (h1, k1)) = 2), '(27) fixture: two open offers on idle items');
+    update public.items set status = 'hidden' where id = h1;     -- taken down
+    perform set_config('request.jwt.claims', json_build_object('sub', hh, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.prepare_account_deletion();
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select outcome from public.loan_cards where kind = 'queue_offer' and item_id = h1) in ('closed')), '(27) an offer ended because the item was taken down locks as closed');
+    perform set_config('request.jwt.claims', json_build_object('sub', hh, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.delete_my_account();
+    perform set_config('request.jwt.claims', json_build_object('sub', hk, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.delete_my_account();     -- the owner deletes without preparing: the cascade deletes the offered row
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select outcome from public.loan_cards where kind = 'queue_offer' and item_id = k1) = 'closed' and (select outcome_by from public.loan_cards where kind = 'queue_offer' and item_id = k1) is null and (select from_id from public.loan_cards where kind = 'queue_offer' and item_id = k1) is null), '(27) deleting an owner who holds an open offer works: the card locks closed with no actor, names go empty');
+    -- ---------------------------------------------------- account deletion against handed_off_by (F1) and the undo rule (F4)
+    perform set_config('request.jwt.claims', json_build_object('sub', hn2, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (n1i,hn2,true,10,false) returning id into mn;
+    perform set_config('request.jwt.claims', json_build_object('sub', hn1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = mn;
+    perform set_config('request.jwt.claims', json_build_object('sub', hn2, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(mn, (select due_proposal_at from public.loans where id = mn));
+    perform set_config('request.jwt.claims', json_build_object('sub', hn1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'handed_off' where id = mn;
+    perform set_config('request.jwt.claims', json_build_object('sub', hn2, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = now() where id = mn;
+    perform set_config('request.jwt.claims', json_build_object('sub', hn1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'returned' where id = mn;
+    perform public.delete_my_account();
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = mn) = 'returned' and (select handed_off_by from public.loans where id = mn) is null and (select lender_id from public.loans where id = mn) is null and (select count(*) from public.loan_cards where loan_id = mn and from_id is null) >= 1), '(27) F1: a lender whose hand-off is on record can delete the account; the record keeps no name');
+    perform set_config('request.jwt.claims', json_build_object('sub', ho2, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (o1i,ho2,true,10,false) returning id into mo;
+    perform set_config('request.jwt.claims', json_build_object('sub', ho1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = mo;
+    perform set_config('request.jwt.claims', json_build_object('sub', ho2, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.confirm_handoff(mo, (select due_proposal_at from public.loans where id = mo));
+  reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true); alter table public.loans disable trigger loans_before_update; update public.loans set handed_off_at = now() - interval '31 days' where id = mo; alter table public.loans enable trigger loans_before_update;
+    perform set_config('request.jwt.claims', json_build_object('sub', ho2, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.delete_my_account();
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = mo) = 'handed_off' and (select borrower_id from public.loans where id = mo) is null and (select handed_off_by from public.loans where id = mo) is null), '(27) F1: a borrower who tapped I''ve got it can delete the account after 30 days');
+    perform set_config('request.jwt.claims', json_build_object('sub', hp2, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (p1i,hp2,true,10,false) returning id into mp;
+    perform set_config('request.jwt.claims', json_build_object('sub', hp1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = mp;
+    perform set_config('request.jwt.claims', json_build_object('sub', hp2, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(mp, (select due_proposal_at from public.loans where id = mp));
+    perform set_config('request.jwt.claims', json_build_object('sub', hp1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'handed_off' where id = mp;
+    perform set_config('request.jwt.claims', json_build_object('sub', hp2, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved' where id = mp;
+    perform public.prepare_account_deletion();      -- does not delete the account, so it must not close this loan either
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = mp) = 'approved'), '(27) F4: prepare_account_deletion leaves the loan of a borrower who undid alone (only delete_my_account closes it)');
+    perform set_config('request.jwt.claims', json_build_object('sub', hp2, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.delete_my_account();
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = mp) = 'cancelled' and (select borrower_id from public.loans where id = mp) is null), '(27) F4: a borrower who undid a hand-off can still delete the account (the loan closes)');
+    -- ---------------------------------------------------- the lender blocks, then undoes the borrower's hand-off themselves (S1) and the hand-off backstop
+    perform set_config('request.jwt.claims', json_build_object('sub', hr2, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (r1i,hr2,true,10,false) returning id into mr1;
+    perform set_config('request.jwt.claims', json_build_object('sub', hr1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = mr1;
+    perform set_config('request.jwt.claims', json_build_object('sub', hr2, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.confirm_handoff(mr1, (select due_proposal_at from public.loans where id = mr1));
+    perform set_config('request.jwt.claims', json_build_object('sub', hr1, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.block_member(hr2);
+    update public.loans set status = 'approved' where id = mr1;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select status from public.loans where id = mr1) = 'cancelled' and (select handed_off_by from public.loans where id = mr1) = hr2 and (select string_agg(k.kind || ':' || coalesce(k.outcome, 'open'), ',' order by k.seq) from public.loan_cards k where k.loan_id = mr1) like '%out:undone_blocked' and (select outcome_by from public.loan_cards where loan_id = mr1 and kind = 'out') = hr1), '(27) S1: the lender''s undo under their own block ends the loan too (no approved loan stays under a block)');
+    perform set_config('request.jwt.claims', json_build_object('sub', hr3, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (r2i,hr3,true,10,false) returning id into mr2;
+    perform set_config('request.jwt.claims', json_build_object('sub', hr1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = mr2;
+    perform set_config('request.jwt.claims', json_build_object('sub', hr3, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(mr2, (select due_proposal_at from public.loans where id = mr2));
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.blocks (blocker_id, blocked_id) values (hr1, hr3);       -- console: an accepted loan under a block
+    perform set_config('request.jwt.claims', json_build_object('sub', hr1, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set status = 'handed_off' where id = mr2;
+        res := res || 'FAIL (27) a hand-off is refused while the lender has blocked the borrower: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'request_unavailable', '(27) a hand-off is refused while the lender has blocked the borrower'); end;
+    -- ---------------------------------------------------- the meeting address: no card or message ever holds it
+    perform set_config('request.jwt.claims', json_build_object('sub', hs2, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (s1i,hs2,true,10,false) returning id into ms;
+    perform set_config('request.jwt.claims', json_build_object('sub', hs1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = ms;
+    perform public.share_meeting_place(ms);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select count(*) from public.loan_cards where loan_id = ms and kind = 'address_update') = 0), '(27) sharing an unchanged address posts nothing');
+    update public.item_locations set address = 'Shared Street Two' where item_id = s1i;
+    perform set_config('request.jwt.claims', json_build_object('sub', hs1, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.share_meeting_place(ms);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select count(*) from public.loan_cards where loan_id = ms and kind = 'address_update' and outcome = 'info' and from_id = hs1) = 1 and exists (select 1 from public.loan_meeting_places where loan_id = ms and address = 'Shared Street Two')), '(27) a changed address posts one info card and updates the snapshot');
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.item_locations set address = 'Shared Street Three' where item_id = s1i;
+    perform set_config('request.jwt.claims', json_build_object('sub', hs1, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.share_meeting_place(ms);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.item_locations set address = 'Shared Street Four' where item_id = s1i;
+    perform set_config('request.jwt.claims', json_build_object('sub', hs1, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.share_meeting_place(ms);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    update public.item_locations set address = 'Shared Street Five' where item_id = s1i;
+    perform set_config('request.jwt.claims', json_build_object('sub', hs1, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.share_meeting_place(ms);
+        res := res || 'FAIL (27) the 4th address change in 24 hours is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'meeting_share_limit', '(27) the 4th address change in 24 hours is refused'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((not exists (select 1 from public.loan_cards k join public.item_locations il on position(lower(il.address) in lower(k::text)) > 0) and not exists (select 1 from public.messages m join public.item_locations il on position(lower(il.address) in lower(m.body)) > 0)), '(27) no card or message contains any listing address');
+    res := res || public.zz_t_line(((select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'loan_cards' and data_type = 'text') = 3), '(27) loan_cards has no text column besides kind, outcome and item_title');
+    -- ---------------------------------------------------- unread and 'your move' (O5), my_conversations
+    perform set_config('request.jwt.claims', json_build_object('sub', hv2, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (v1i,hv2,true,10,false) returning id into mv3;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    select conversation_id into cv from public.loans where id = mv3;
+    perform set_config('request.jwt.claims', json_build_object('sub', hv1, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select unread from public.my_unread() where conversation_id = cv) = 1 and (select needs_you from public.my_unread() where conversation_id = cv)), '(27) a new request: one unread and your move for the lender');
+    perform set_config('request.jwt.claims', json_build_object('sub', hv2, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line((not exists (select 1 from public.my_unread() where conversation_id = cv)), '(27) the borrower has nothing unread and no move after requesting');
+    perform set_config('request.jwt.claims', json_build_object('sub', hv1, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.mark_conversation_read(cv, 1000000);
+    res := res || public.zz_t_line((not exists (select 1 from public.my_unread() u where u.conversation_id = cv and u.unread > 0) and (select needs_you from public.my_unread() where conversation_id = cv)), '(27) reading clears the count but the move stays while the card is open');
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = mv3;
+    res := res || public.zz_t_line((not exists (select 1 from public.my_unread() where conversation_id = cv)), '(27) the lender''s own cards never count and nothing waits for them after approving');
+    perform set_config('request.jwt.claims', json_build_object('sub', hv2, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select unread from public.my_unread() where conversation_id = cv) = 2 and (select needs_you from public.my_unread() where conversation_id = cv)), '(27) after approval the borrower has two unread cards and can say I''ve got it');
+    perform set_config('request.jwt.claims', json_build_object('sub', hv2, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (v2i,hv2,true,10,false) returning id into mv4;
+    perform public.mark_conversation_read(cv, 1000000);
+    perform set_config('request.jwt.claims', json_build_object('sub', hv1, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'declined' where id = mv4;
+    perform set_config('request.jwt.claims', json_build_object('sub', hv2, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select unread from public.my_unread() where conversation_id = cv) = 1), '(27) a final answer counts once, even for a card the reader posted themselves');
+    perform set_config('request.jwt.claims', json_build_object('sub', hs2, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select unread from public.my_unread() u where u.conversation_id = (select conversation_id from public.loans where id = ms)) = 2), '(27) address-update cards never count as unread (three were posted)');
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    alter table public.loans disable trigger loans_before_update; alter table public.loans disable trigger loans_due_at;
+    update public.loans set due_proposal_at = null, due_proposed_by = null where id = mv3;
+    alter table public.loans enable trigger loans_before_update; alter table public.loans enable trigger loans_due_at;
+    update public.loan_cards set outcome = 'agreed', outcome_at = now() where loan_id = mv3 and kind = 'return_time' and outcome is null;
+    perform set_config('request.jwt.claims', json_build_object('sub', hv1, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select needs_you from public.my_unread() where conversation_id = cv)), '(27) F14: an approved loan with no usable return time is the lender''s move');
+    perform set_config('request.jwt.claims', json_build_object('sub', hv2, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line((not coalesce((select needs_you from public.my_unread() where conversation_id = cv), false)), '(27) F14: and not the borrower''s');
+    perform set_config('request.jwt.claims', json_build_object('sub', hv3, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (v3i,hv3,true,10,false) returning id into m13;
+    perform set_config('request.jwt.claims', json_build_object('sub', hv1, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select count(*) from public.my_conversations()) = 2), '(27) my_conversations lists the two chats that have content');
+    insert into public.queue_entries (user_id, item_id) values (hv1, a5);      -- an item that is out: the join opens a chat with nothing in it
+    res := res || public.zz_t_line(((select count(*) from public.my_conversations()) = 2), '(27) a chat opened by a queue join with nothing in it is not listed');
+    res := res || public.zz_t_line(((select conversation_id from public.my_conversations() where other_id = hv2) = cv and (select last_seq from public.my_conversations() where other_id = hv2) = (select last_seq from public.conversations where id = cv) and (select other_name from public.my_conversations() where other_id = hv2) = 'HV2' and (select last_type from public.my_conversations() where other_id = hv2) = 'card'), '(27) my_conversations: the chat row carries the person, last_seq and the kind of the last item');
+    res := res || public.zz_t_line(((select count(*) from public.my_conversations(10, now() + interval '1 day', null)) >= 1), '(27) my_conversations: a time cursor without an id still pages');
+    res := res || public.zz_t_line(((select count(*) from public.my_conversations(1)) = 1 and (select conversation_id from public.my_conversations(1, (select last_activity_at from public.my_conversations(1)), (select conversation_id from public.my_conversations(1)))) <> (select conversation_id from public.my_conversations(1))), '(27) my_conversations pages by keyset');
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((not exists (select 1 from (select conversation_id, seq from public.messages union all select conversation_id, seq from public.loan_cards) x group by conversation_id, seq having count(*) > 1)), '(27) seq is used once per conversation across messages and cards');
+    perform set_config('request.jwt.claims', json_build_object('sub', hf, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select count(*) from public.loan_cards where conversation_id = cv) = 0), '(27) a stranger sees no card');
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((not has_table_privilege('anon', 'public.loan_cards', 'select,insert,update,delete') and has_table_privilege('authenticated', 'public.loan_cards', 'select') and not has_table_privilege('authenticated', 'public.loan_cards', 'insert,update,delete')), '(27) loan_cards: anon nothing, authenticated select only');
+    res := res || public.zz_t_line((not exists (select 1 from unnest(array['public._card_post(uuid,text,uuid,uuid,uuid,text,uuid,timestamptz,text)','public._card_lock(uuid,text[],text,uuid)','public._card_lock_entry(uuid,text,uuid)','public._card_stage(public.loans,text,uuid)','public.loans_cards()','public.queue_cards()']) fnx where has_function_privilege('authenticated', fnx, 'execute') or has_function_privilege('anon', fnx, 'execute'))), '(27) card helpers and triggers are executable by nobody');
+    res := res || public.zz_t_line((has_function_privilege('authenticated', 'public.confirm_handoff(uuid,timestamptz)', 'execute') and not has_function_privilege('anon', 'public.confirm_handoff(uuid,timestamptz)', 'execute') and has_function_privilege('authenticated', 'public.my_unread()', 'execute') and not has_function_privilege('anon', 'public.my_unread()', 'execute') and has_function_privilege('authenticated', 'public.my_conversations(integer,timestamptz,uuid)', 'execute') and not has_function_privilege('anon', 'public.my_conversations(integer,timestamptz,uuid)', 'execute')), '(27) confirm_handoff, my_unread and my_conversations: authenticated only');
+    drop function public.zz_t_line(boolean, text); drop function public.zz_t_err(text, text, text); drop function public.zz_t_st(text, text, text, text);
+  exception when others then
+    res := res || 'FAIL (27) the group stopped early: ' || left(sqlerrm, 200) || E'\n';
+    begin reset role; exception when others then null; end;
+  end;
+  end if;
+  -- <<< GROUP 27
+
+  -- >>> GROUP 28
+  -- ===================================================== 28: plain messages and start_conversation (own scenario; needs 26, 27 and 28)
+  if not has28 then
+    res := res || 'INFO 28-open-messages not applied yet: plain message tests skipped' || E'\n';
+  elsif not has27 then
+    res := res || 'INFO 28 is applied but 27 is not: the plain message tests are skipped' || E'\n';
+  else
+  declare
+    n1 uuid := gen_random_uuid(); n2 uuid := gen_random_uuid(); n3 uuid := gen_random_uuid(); n4 uuid := gen_random_uuid(); n5 uuid := gen_random_uuid(); n6 uuid := gen_random_uuid(); n7 uuid := gen_random_uuid(); n8 uuid := gen_random_uuid(); n9 uuid := gen_random_uuid(); n10 uuid := gen_random_uuid(); ia uuid; ib uuid; ic uuid; idd uuid; la uuid; lb uuid; lc uuid; ld uuid;
+    cx uuid; cy uuid; cid1 uuid := gen_random_uuid(); cid2 uuid := gen_random_uuid(); mid uuid; cnt int; v text;
+  begin
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    create function public.zz_t_line(c boolean, label text) returns text language sql immutable as $f$ select (case when c is true then 'ok   ' else 'FAIL ' end) || label || E'\n' $f$;
+    create function public.zz_t_err(e text, want text, label text) returns text language sql immutable as $f$ select (case when e like want || '%' then 'ok   ' else 'FAIL ' end) || label || ' (' || left(e, 44) || ')' || E'\n' $f$;
+    create function public.zz_t_st(st text, want text, e text, label text) returns text language sql immutable as $f$ select (case when st = want then 'ok   ' else 'FAIL ' end) || label || ' (' || st || ': ' || left(e, 44) || ')' || E'\n' $f$;
+    insert into auth.users (id, email, raw_user_meta_data) values
+      (n1, 'n1-m28@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'N1')),
+    (n2, 'n2-m28@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'N2')),
+    (n3, 'n3-m28@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'N3')),
+    (n4, 'n4-m28@test.invalid', jsonb_build_object('over_18_confirmed', false, 'display_name', 'N4')),
+    (n5, 'n5-m28@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'N5')),
+    (n6, 'n6-m28@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'N6')),
+    (n7, 'n7-m28@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'N7')),
+    (n8, 'n8-m28@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'N8')),
+    (n9, 'n9-m28@test.invalid', jsonb_build_object('over_18_confirmed', true, 'display_name', 'N9')),
+    (n10, 'n10-m28@test.invalid', jsonb_build_object('over_18_confirmed', false, 'display_name', 'N10'));
+    perform set_config('request.jwt.claims', json_build_object('sub', n1, 'role', 'authenticated')::text, true); set local role authenticated;
+    cx := public.start_conversation(n2, 'hello there', cid1);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line(((select count(*) from public.conversations where user_lo in (n1, n2) and user_hi in (n1, n2)) = 1 and (select started_via from public.conversations where id = cx) = 'message' and (select created_by from public.conversations where id = cx) = n1), '(28) start_conversation creates the pair''s conversation, started by the caller');
+    res := res || public.zz_t_line(((select count(*) from public.messages where conversation_id = cx) = 1 and (select seq from public.messages where conversation_id = cx) = 1 and (select loan_id from public.messages where conversation_id = cx) is null and (select client_id from public.messages where conversation_id = cx) = cid1), '(28) the first message is plain (no loan), numbered 1, with its client id');
+    perform set_config('request.jwt.claims', json_build_object('sub', n1, 'role', 'authenticated')::text, true); set local role authenticated;
+    cy := public.start_conversation(n2, 'hello there', cid1);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((cy = cx and (select count(*) from public.messages where conversation_id = cx) = 1), '(28) a retry with the same client id returns the same conversation and adds no message');
+    perform set_config('request.jwt.claims', json_build_object('sub', n1, 'role', 'authenticated')::text, true); set local role authenticated;
+    cy := public.start_conversation(n2, 'second message', gen_random_uuid());
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((cy = cx and (select count(*) from public.messages where conversation_id = cx) = 2 and (select count(*) from public.conversations where created_by = n1) = 1), '(28) a new message to an existing pair uses the same conversation and does not count as a start');
+    perform set_config('request.jwt.claims', json_build_object('sub', n2, 'role', 'authenticated')::text, true); set local role authenticated;
+    cy := public.start_conversation(n1, 'and back', null);
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((cy = cx and (select count(*) from public.messages where conversation_id = cx and sender_id = n2) = 1), '(28) the other person starting the same pair ends up in the same conversation');
+    perform set_config('request.jwt.claims', json_build_object('sub', n2, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin insert into public.messages (conversation_id, sender_id, body) values (cx, n2, 'plain, no loan');
+        res := res || 'ok   (28) a member can send a plain message into the conversation' || E'\n';
+  exception when others then res := res || 'FAIL (28) a member can send a plain message into the conversation: ' || left(sqlerrm, 90) || E'\n'; end;
+    res := res || public.zz_t_line(((select unread from public.my_unread() where conversation_id = cx) = 2), '(28) unread counts only the other person''s texts (N2 sees N1''s two, not their own)');
+    perform set_config('request.jwt.claims', json_build_object('sub', n1, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select unread from public.my_unread() where conversation_id = cx) = 2), '(28) the other person has the two texts unread');
+    begin insert into public.messages (conversation_id, sender_id, body) values (cx, n1, 'reply');
+        res := res || 'ok   (28) and can answer' || E'\n';
+  exception when others then res := res || 'FAIL (28) and can answer: ' || left(sqlerrm, 90) || E'\n'; end;
+    perform set_config('request.jwt.claims', json_build_object('sub', n3, 'role', 'authenticated')::text, true); set local role authenticated;
+    res := res || public.zz_t_line(((select count(*) from public.messages where conversation_id = cx) = 0), '(28) a stranger reads no plain message');
+    begin insert into public.messages (conversation_id, sender_id, body) values (cx, n3, 'intruder');
+        res := res || 'FAIL (28) a stranger cannot send into a conversation: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(28) a stranger cannot send into a conversation'); end;
+    begin insert into public.messages (conversation_id, sender_id, body) values (cx, n1, 'spoof');
+        res := res || 'FAIL (28) nor in somebody else''s name: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_st(sqlstate, '42501', sqlerrm, '(28) nor in somebody else''s name'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', n1, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.start_conversation(n1, 'to me', null);
+        res := res || 'FAIL (28) you cannot start a conversation with yourself: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_self', '(28) you cannot start a conversation with yourself'); end;
+    begin select public.start_conversation(gen_random_uuid(), 'to nobody', null);
+        res := res || 'FAIL (28) an unknown member is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'member_not_found', '(28) an unknown member is refused'); end;
+    begin select public.start_conversation(n3, '   ', null);
+        res := res || 'FAIL (28) a blank first message is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'new row for relation', '(28) a blank first message is refused'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((not exists (select 1 from public.conversations where user_lo in (n1, n3) and user_hi in (n1, n3))), '(28) a refused start leaves no conversation behind');
+    perform set_config('request.jwt.claims', json_build_object('sub', n4, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.start_conversation(n1, 'hi', null);
+        res := res || 'FAIL (28) without the 18+ confirmation a start is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_adult_only', '(28) without the 18+ confirmation a start is refused'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.conversations (user_lo, user_hi, started_via) values (least(n4, n6), greatest(n4, n6), 'backfill') returning id into cid2;
+    perform set_config('request.jwt.claims', json_build_object('sub', n4, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin insert into public.messages (conversation_id, sender_id, body) values (cid2, n4, 'hi');
+        res := res || 'FAIL (28) nor can they send a plain message: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_adult_only', '(28) nor can they send a plain message'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', n1, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.block_member(n3);
+    begin select public.start_conversation(n3, 'hi', null);
+        res := res || 'FAIL (28) a block refuses the start before anything is created: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_unavailable', '(28) a block refuses the start before anything is created'); end;
+    perform set_config('request.jwt.claims', json_build_object('sub', n3, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.start_conversation(n1, 'hi', null);
+        res := res || 'FAIL (28) and from the blocked side: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_unavailable', '(28) and from the blocked side'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((not exists (select 1 from public.conversations where user_lo in (n1, n3) and user_hi in (n1, n3))), '(28) nothing was created either way');
+    perform set_config('request.jwt.claims', json_build_object('sub', n1, 'role', 'authenticated')::text, true); set local role authenticated;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    begin select public.start_conversation(n1, 'anon', null);
+        res := res || 'FAIL (28) start_conversation needs a signed-in member: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'not_signed_in', '(28) start_conversation needs a signed-in member'); end;
+    insert into public.conversations (user_lo, user_hi, started_via, created_by) select null, n5, 'message', n5 from generate_series(1, 20);
+    perform set_config('request.jwt.claims', json_build_object('sub', n5, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin select public.start_conversation(n1, 'one too many', null);
+        res := res || 'FAIL (28) the 21st new conversation in 24 hours is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'conversation_cap_reached', '(28) the 21st new conversation in 24 hours is refused'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((not exists (select 1 from public.conversations where user_lo in (n1, n5) and user_hi in (n1, n5))), '(28) and leaves nothing behind');
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.conversations (user_lo, user_hi, started_via) values (n6, null, 'backfill') returning id into cid2;
+    perform set_config('request.jwt.claims', json_build_object('sub', n6, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin insert into public.messages (conversation_id, sender_id, body) values (cid2, n6, 'is anyone there');
+        res := res || 'FAIL (28) a plain message into a conversation whose other member is gone is refused: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_closed', '(28) a plain message into a conversation whose other member is gone is refused'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (n7,'i1','camping',true,10,'Toronto',array[n7::text||'/seed/a.jpg']) returning id into ia;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (n7,'i2','camping',true,10,'Toronto',array[n7::text||'/seed/a.jpg']) returning id into ib;
+    perform set_config('request.jwt.claims', json_build_object('sub', n8, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (ia,n8,true,10,false) returning id into la;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (ib,n8,true,10,false) returning id into lb;
+    perform set_config('request.jwt.claims', json_build_object('sub', n7, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id in (la, lb);
+    perform set_config('request.jwt.claims', json_build_object('sub', n8, 'role', 'authenticated')::text, true); set local role authenticated;
+    perform public.accept_return_time(la, (select due_proposal_at from public.loans where id = la)); perform public.accept_return_time(lb, (select due_proposal_at from public.loans where id = lb));
+    perform set_config('request.jwt.claims', json_build_object('sub', n7, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set status = 'handed_off' where id in (la, lb);
+    perform set_config('request.jwt.claims', json_build_object('sub', n8, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = now() where id in (la, lb);
+    perform set_config('request.jwt.claims', json_build_object('sub', n7, 'role', 'authenticated')::text, true); set local role authenticated;
+    update public.loans set borrower_returned_at = null where id = lb;      -- Not back yet: the return check stays on record
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    alter table public.loans disable trigger loans_before_update; update public.loans set handed_off_at = now() - interval '2 hours' where id in (la, lb); alter table public.loans enable trigger loans_before_update;
+    perform set_config('request.jwt.claims', json_build_object('sub', n7, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin update public.loans set status = 'damaged', damage_note = 'the lid is cracked' where id = la;
+        res := res || 'ok   (28) damage_unconfirmed does not apply once the borrower set the return mark' || E'\n';
+  exception when others then res := res || 'FAIL (28) damage_unconfirmed does not apply once the borrower set the return mark: ' || left(sqlerrm, 90) || E'\n'; end;
+    begin update public.loans set status = 'damaged', damage_note = 'the lid is cracked' where id = lb;
+        res := res || 'ok   (28) nor after Not back yet (the return check is on record)' || E'\n';
+  exception when others then res := res || 'FAIL (28) nor after Not back yet (the return check is on record): ' || left(sqlerrm, 90) || E'\n'; end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (n10,'i3','camping',true,10,'Toronto',array[n10::text||'/seed/a.jpg']) returning id into ic;
+    insert into public.items (owner_id,title,category,safety_ack,damage_price,city,photos) values (n10,'i4','camping',true,10,'Toronto',array[n10::text||'/seed/a.jpg']) returning id into idd;
+    perform set_config('request.jwt.claims', json_build_object('sub', n9, 'role', 'authenticated')::text, true); set local role authenticated;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (ic,n9,true,10,false) returning id into lc;
+    insert into public.loans (item_id,borrower_id,borrower_ack_damage_price,damage_price,damage_waived) values (idd,n9,true,10,false) returning id into ld;
+    perform set_config('request.jwt.claims', json_build_object('sub', n10, 'role', 'authenticated')::text, true); set local role authenticated;
+    begin insert into public.messages (loan_id, sender_id, body) values (lc, n10, 'is this still free');
+        res := res || 'FAIL (28) M3: a member without the 18+ confirmation cannot text on a requested loan: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_adult_only', '(28) M3: a member without the 18+ confirmation cannot text on a requested loan'); end;
+    update public.loans set status = 'declined' where id = ld;
+    begin insert into public.messages (loan_id, sender_id, body) values (ld, n10, 'sorry');
+        res := res || 'FAIL (28) M3: nor on a declined loan: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_adult_only', '(28) M3: nor on a declined loan'); end;
+    update public.loans set status = 'approved', due_proposal_at = now() + interval '7 days' where id = lc;
+    begin insert into public.messages (loan_id, sender_id, body) values (lc, n10, 'see you then');
+        res := res || 'ok   (28) M3: once the loan is approved the loan-bound message keeps today''s rule (no 18+ test)' || E'\n';
+  exception when others then res := res || 'FAIL (28) M3: once the loan is approved the loan-bound message keeps today''s rule (no 18+ test): ' || left(sqlerrm, 90) || E'\n'; end;
+    begin insert into public.messages (conversation_id, sender_id, body) values ((select conversation_id from public.loans where id = lc), n10, 'plain');
+        res := res || 'FAIL (28) M3: a plain message in the same conversation still needs the confirmation: accepted' || E'\n';
+  exception when others then res := res || public.zz_t_err(sqlerrm, 'message_adult_only', '(28) M3: a plain message in the same conversation still needs the confirmation'); end;
+    reset role; perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+    res := res || public.zz_t_line((has_function_privilege('authenticated', 'public.start_conversation(uuid,text,uuid)', 'execute') and not has_function_privilege('anon', 'public.start_conversation(uuid,text,uuid)', 'execute')), '(28) start_conversation: authenticated only');
+    drop function public.zz_t_line(boolean, text); drop function public.zz_t_err(text, text, text); drop function public.zz_t_st(text, text, text, text);
+  exception when others then
+    res := res || 'FAIL (28) the group stopped early: ' || left(sqlerrm, 200) || E'\n';
+    begin reset role; exception when others then null; end;
+  end;
+  end if;
+  -- <<< GROUP 28
 
   raise exception E'BEHAVIOUR TEST REPORT (transaction rolled back)\n%', res;
 end $test$;

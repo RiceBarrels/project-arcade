@@ -25,17 +25,14 @@ export default async function ChangelogPage() {
         </BodyHeaderDescription>
       </BodyHeader>
       {CHANGELOG.length === 0 ? (
-        <p className="rounded-lg border bg-card p-5 font-bold text-card-foreground shadow-sm">
+        <p className="font-bold">
           {t("Nothing to show yet. Check back soon.")}
         </p>
       ) : (
-        <ol className="space-y-6">
+        <ol className="space-y-10">
           {CHANGELOG.map((release, i) => (
             <li key={`${release.date}-${i}`}>
-              <article
-                aria-labelledby={`release-${i}`}
-                className="space-y-3 rounded-lg border bg-card p-5 text-card-foreground shadow-sm sm:p-6"
-              >
+              <article aria-labelledby={`release-${i}`} className="space-y-3">
                 {release.date ? (
                   <time
                     dateTime={release.date}

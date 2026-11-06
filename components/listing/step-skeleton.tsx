@@ -18,7 +18,7 @@ export function StepSkeleton() {
   return (
     <div
       data-step-skeleton={browser ? "" : undefined}
-      className="h-96 animate-pulse rounded-lg border border-border bg-muted"
+      className="h-96 animate-pulse rounded-lg bg-muted"
       aria-hidden
     />
   );

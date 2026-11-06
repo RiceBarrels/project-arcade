@@ -6,6 +6,7 @@ import { cn } from "cn";
 import { useT } from "@/i18n/client";
 import { Link } from "@/i18n/link";
 import { activeTab, TABS, type TabKey } from "@/lib/nav";
+import { NeedsYouBadge, NeedsYouSpoken } from "@/components/messages/unread-badge";
 import { TAB_ICONS } from "./tab-icons";
 
 /** A tab tapped whose page hasn't arrived by then (a navigation that never completed) stops showing as current. */
@@ -31,8 +32,9 @@ export function BottomNav() {
  * the muted colour, and presses in (press in globals.css); its icon plays
  * its own short animation (tab-icons.tsx), once per tap: never on load, and
  * not again when the bar comes back after a page without it. Also used as the
- * Suspense fallback (no current tab, no pill) and on the 404 page. Height is
- * fixed (h-16 + 1px border + home indicator) and mirrored by --bottom-nav-h
+ * Suspense fallback (no current tab, no pill) and on the 404 page. Glass, no
+ * visible border (globals.css; the 1px top border stays, transparent, so the
+ * height is unchanged). Height is fixed (h-16 + 1px border + home indicator) and mirrored by --bottom-nav-h
  * in globals.css. Not shown on pages whose TopBar has a back button
  * (globals.css), which take its place.
  */
@@ -81,7 +83,7 @@ export function BottomNavBar({ active }: { active: TabKey | null }) {
     <nav
       aria-label={t("Main")}
       data-bottom-nav=""
-      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] [view-transition-name:bottom-nav] md:hidden in-data-[keyboard=open]:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-transparent glass pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] [view-transition-name:bottom-nav] md:hidden in-data-[keyboard=open]:hidden"
     >
       <div className="relative h-16">
         {/* The pill: one cell wide, moved a whole cell per tab (start to end, so it mirrors right to left). */}
@@ -114,18 +116,24 @@ export function BottomNavBar({ active }: { active: TabKey | null }) {
                   }}
                   className="group press flex h-full items-center justify-center p-1.5 outline-none"
                 >
-                  {/* The pill's shape: pressed (muted, with full-contrast text: muted text on it is 4.28:1) and
-                      focused (ring). On the pill, the label takes the pill's own text colour (secondary-foreground). */}
+                  {/* The pill's shape: pressed (muted) and focused (ring). On the pill, the label takes the pill's own
+                      text colour (secondary-foreground); off it, the body text colour: the bar is glass, and muted
+                      text over whatever scrolls under it can fall to 2.4:1 (4号's review, 2026-11-06). */}
                   <span
                     className={cn(
                       "flex size-full max-w-20 flex-col items-center justify-center gap-1 rounded-full text-xs leading-none transition-colors group-focus-visible:inset-ring-2 group-focus-visible:inset-ring-ring",
-                      on ? "font-semibold text-secondary-foreground" : "font-medium text-muted-foreground group-active:bg-muted group-active:text-foreground group-data-pressed:bg-muted group-data-pressed:text-foreground",
+                      on ? "font-semibold text-secondary-foreground" : "font-medium text-foreground group-active:bg-muted group-data-pressed:bg-muted",
                     )}
                   >
-                    <Icon on={on} pop={popping.has(tab.key)} className={cn("transition-colors", on && CURRENT_ICON)} />
+                    <span className="relative">
+                      <Icon on={on} pop={popping.has(tab.key)} className={cn("transition-colors", on && CURRENT_ICON)} />
+                      {tab.key === "messages" && <TabUnread />}
+                    </span>
                     {/* A long label (tl "Pagpapahiram") ends with an ellipsis inside its pill, not past it; the
                         whole word stays its name for screen readers (F36). */}
                     <span className="max-w-full truncate px-1">{t(tab.label)}</span>
+                    {/* The badge's count for screen readers, after the name: "Messages, 3 chats need your attention". */}
+                    {tab.key === "messages" && <NeedsYouSpoken />}
                   </span>
                 </Link>
               </li>
@@ -136,4 +144,12 @@ export function BottomNavBar({ active }: { active: TabKey | null }) {
       <div aria-hidden className="h-[env(safe-area-inset-bottom,0px)]" />
     </nav>
   );
+}
+
+/**
+ * The Messages tab's badge (plan 4.9, owner round 4): the chats that need you, in red; nothing until there
+ * are some. Only seen: screen readers hear the count after the label (NeedsYouSpoken).
+ */
+function TabUnread() {
+  return <NeedsYouBadge spoken={false} className="pointer-events-none absolute -end-3 -top-1.5" />;
 }

@@ -1,8 +1,20 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import { Check, ChevronDown, Globe } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
+import { FLAT_LIST, FLAT_ROW } from "@/components/flat-list";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +23,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useLocale, useT } from "@/i18n/client";
 import { LOCALE_INFO, LOCALES, localePath, switchLocalePath, type Locale } from "@/i18n/config";
 import { safeNextPath } from "@/lib/domain";
@@ -91,55 +102,85 @@ export function LocaleSwitcher() {
   );
 }
 
+/** One row of the Language page, made on the server (app/[locale]/language/page.tsx). */
+export interface LanguageChoice {
+  locale: Locale;
+  /** The language's name in the page's language ("French" on an English page). */
+  name: string;
+  /** The confirm dialog, written in this language itself, so no other dictionary reaches the browser. */
+  confirm: { title: string; body: string; cancel: string; action: string };
+}
+
+
 /**
- * The Language page's list: one radio per language, in its own language, the
- * current one marked with a check. Picking only selects; Save switches. A
- * radio group selects on arrow keys, so switching on select would reload the
- * page at every arrow press.
+ * The Language page's list: one flat list (components/flat-list.ts), a row per language (a real
+ * button): its own name on the first line (in its own language and
+ * direction), its name in the page's language below (left out when the two
+ * are the same), and a check on the current one, which screen readers hear
+ * from aria-current. Tapping another language asks first, in that language
+ * (a shadcn AlertDialog); Switch opens the same page in it. Cancel or Escape
+ * close it (as an alert dialog, a tap outside does nothing) and focus goes
+ * back to the row. The current row does nothing.
  */
-export function LanguageChoices() {
-  const id = useId();
+export function LanguageChoices({ choices }: { choices: LanguageChoice[] }) {
   const t = useT();
   const locale = useLocale();
-  const [picked, setPicked] = useState<Locale>(locale);
-
   return (
-    <form
-      className="space-y-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (picked !== locale) switchTo(picked, true);
-      }}
-    >
-      <RadioGroup
-        aria-label={t("Language")}
-        value={picked}
-        onValueChange={(v) => isLocale(v) && setPicked(v)}
-        className="gap-3 sm:grid-cols-2"
-      >
-        {LOCALES.map((l) => {
-          const info = LOCALE_INFO[l];
-          return (
-            <label
-              key={l}
-              htmlFor={`${id}-${l}`}
-              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border bg-card px-4 py-2 text-card-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-[[data-state=checked]]:border-primary"
-            >
-              <RadioGroupItem id={`${id}-${l}`} value={l} lang={info.htmlLang} aria-labelledby={`${id}-${l}-l`} />
+    <ul aria-label={t("Language")} className={FLAT_LIST}>
+      {choices.map((c) => {
+        const info = LOCALE_INFO[c.locale];
+        const current = c.locale === locale;
+        const row = (
+          <button type="button" aria-current={current || undefined} className={FLAT_ROW}>
+            <span className="min-w-0 flex-1">
               {/* The row follows the page direction; only the name is isolated in its own language and direction. */}
-              <span className="min-w-0 flex-1 text-start text-lg font-semibold">
-                <bdi id={`${id}-${l}-l`} lang={info.htmlLang} dir={info.dir}>
+              <span className="block font-semibold">
+                <bdi lang={info.htmlLang} dir={info.dir}>
                   {info.nativeName}
                 </bdi>
               </span>
-              {l === locale && <Check aria-hidden className="size-5 shrink-0 text-primary" />}
-            </label>
-          );
-        })}
-      </RadioGroup>
-      <Button type="submit" size="lg" disabled={picked === locale}>
-        {t("Save")}
-      </Button>
-    </form>
+              {c.name !== info.nativeName && <span className="block text-sm text-muted-foreground">{c.name}</span>}
+            </span>
+            {current && <Check aria-hidden className="size-5 shrink-0 text-primary" />}
+          </button>
+        );
+        return (
+          <li key={c.locale}>
+            {current ? row : <ConfirmSwitch choice={c}>{row}</ConfirmSwitch>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * The question before switching, written in the language chosen, with its
+ * lang and direction on the dialog. Switch keeps the dialog open while the new
+ * page loads (a full load, replacing this page in the history).
+ */
+function ConfirmSwitch({ choice, children }: { choice: LanguageChoice; children: React.ReactElement }) {
+  const info = LOCALE_INFO[choice.locale];
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      <AlertDialogContent lang={info.htmlLang} dir={info.dir}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{choice.confirm.title}</AlertDialogTitle>
+          <AlertDialogDescription>{choice.confirm.body}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{choice.confirm.cancel}</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={(e) => {
+              e.preventDefault();
+              switchTo(choice.locale, true);
+            }}
+          >
+            {choice.confirm.action}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

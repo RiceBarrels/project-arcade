@@ -129,7 +129,7 @@
 
 **Values left the same as English, or containing English on purpose:**
 - Bio, Bug, Camping, Description, Instruments, Message, Messages, Photos, Spam, Sports, Type: the French word is spelled the same (Bug is the copy-fr choice for the feedback type). I checked each one and all are correct as they are.
-- DELETE, pre-alpha, [message removed] and USD are inside values and kept verbatim, as required.
+- DELETE, pre-alpha and USD are inside values and kept verbatim, as required. ([message removed] was kept verbatim too until 2026-11-05; since the messages batch it is translated as [mensaje eliminado].)
 - 'e.g. Portland, OR' became 'p. ex. Portland, OR'. Only 'e.g.' is translated; the US city example is kept.
 
 **For native review:**
@@ -169,7 +169,7 @@
 
 **Values left the same as English, or containing English on purpose:**
 - No value is identical to its English key.
-- These literals stay in Latin script inside Arabic values, as the rules and copy-ar.md require: {site} and the other placeholders, pre-alpha, DELETE, [message removed], iPhone/iPad. (USD) was removed from the damage price label.
+- These literals stay in Latin script inside Arabic values, as the rules and copy-ar.md require: {site} and the other placeholders, pre-alpha, DELETE, iPhone/iPad. ([message removed] was in this list until 2026-11-05; since the messages batch it is translated as [رسالة محذوفة].) (USD) was removed from the damage price label.
 
 **For native review:**
 - 'Queue' = الانتظار: one key serves both the bottom-bar tab (lib/nav.ts:14) and the item-page h2 (item/[id]/page.tsx:101). It is fine on the tab but bare as a heading; قائمة الانتظار would need a separate key in code.
@@ -202,7 +202,7 @@
 **Values left the same as English, or containing English on purpose:**
 - Bio, Display name, Email, Password, Profile, Settings, Item, Spam, Bug, Home: these loanwords match the loanword list in copy-tl.md and the bottom bar in section 18.2
 - Camping, Sports: category chips kept as common loanwords
-- Kept verbatim on purpose inside translated values: DELETE, [message removed], Portland, OR, USD, pre-alpha, all placeholders and tags
+- Kept verbatim on purpose inside translated values: DELETE, Portland, OR, USD, pre-alpha, all placeholders and tags ([message removed] too until 2026-11-05; since the messages batch it is translated as [inalis ang mensahe])
 
 **For native review:**
 - "{item} with {name}" = "{item}, kausap: {name}" (an uppercase h1 in thread-view.tsx:46). It differs from copy-tl.md 17.6 ("{item} kasama si {Name}") because {name} can be "Binurang account", and si goes only before personal names. Either the copy doc or the dictionary needs updating so they agree.
@@ -239,7 +239,7 @@
 **Values left the same as English, or containing English on purpose:**
 - Email: copy-vi.md uses 'Email' as the field label (17.1, 17.3)
 - Spam: copy-vi.md section 9 keeps 'Spam' as a report reason
-- Also kept verbatim inside translated strings: DELETE, pre-alpha, iPhone/iPad, USD, [message removed], and 'arcade' in 'hội arcade' (glossary)
+- Also kept verbatim inside translated strings: DELETE, pre-alpha, iPhone/iPad, USD, and 'arcade' in 'hội arcade' (glossary) ([message removed] too until 2026-11-05; since the messages batch it is translated as [tin nhắn đã bị xóa])
 
 **For native review:**
 - 'Fair' = 'Khá' (item condition, below 'Tốt'): the order is right, but 'Tạm được' or 'Bình thường' may read more like English 'Fair'
@@ -248,7 +248,7 @@
 - '{item}, do {name} mượn.' (return-check.tsx:77): grammatical, but a native speaker may prefer no comma or another construction
 - 'Rời hàng chờ: {title}' / 'Bạn đã rời hàng chờ: {title}.' use a colon so nothing is glued to user text, which reads a little stiffly
 - 'trên {total}' under '#N' (uppercase xs) and 'ĐANG XẾP HÀNG' in the narrow queue column: check diacritic clipping and wrapping with CSS uppercase (i18n-notes vi, uppercase and diacritics)
-- Curly quotes around “[message removed]” and “Không tính phí nếu hư hỏng” follow copy-vi.md; the English keys use straight or curly quotes
+- Curly quotes around “[message removed]” (since 2026-11-05 “[tin nhắn đã bị xóa]”) and “Không tính phí nếu hư hỏng” follow copy-vi.md; the English keys use straight or curly quotes
 
 **Not verified:**
 - Not rendered in a browser: badge and button widths, wrapping and stacked-diacritic clipping under CSS uppercase were not seen
@@ -270,7 +270,7 @@
 
 **Values left the same as English, or containing English on purpose:**
 - No value is identical to its English key.
-- Parts kept in English on purpose: pre-alpha in prose (the glossary section 6 rule), DELETE in two keys, "[message removed]" (a database literal), USD in 'Damage price (USD)' and 'Fee in USD', iPhone/iPad, and 'Portland, OR' in '예: Portland, OR'. The site uses USD; a native reviewer may prefer a Korean example city.
+- Parts kept in English on purpose: pre-alpha in prose (the glossary section 6 rule), DELETE in two keys ("[message removed]" was here too as a database literal until 2026-11-05; since the messages batch it is translated as [삭제된 메시지]), USD in 'Damage price (USD)' and 'Fee in USD', iPhone/iPad, and 'Portland, OR' in '예: Portland, OR'. The site uses USD; a native reviewer may prefer a Korean example city.
 
 **For native review:**
 - "{site} is pre-alpha, so your notes really help..." and "<b>{site}</b> is a non-profit community project..." were restructured so only the invariant 에/에는 follows {site}. copy-ko.md writes 'project-arcade는'. If SITE_NAME stays project-arcade, the copy-doc wording would also be safe.
@@ -485,3 +485,18 @@ Built by one agent and reviewed key by key by a second, independent agent. `bun 
 - **Terms:** "agreed" and "proposed" each have one word per language, used the same way in all the status lines (for example zh 约定 / 提议, ja 合意 / 提案, es acordada / propuesta, ru согласованный / предложенный). "Expected back" is a noun phrase in most languages so it does not read as a promise.
 - **Privacy page:** the new sentence and its [NEEDS REVIEW] marker are in docs/legal-drafts/<code>/privacy.md, with content/legal/<code>/privacy.md as a byte-identical copy (checked with cmp), and the same text in the §15 line of docs/copy-<code>.md. Each translation follows the wording of that file's own markers.
 - **Confidence:** medium-high for meaning and placeholders in all languages, medium for naturalness in tl. Open points are in docs/i18n-review-questions.md under "Round of 2026-10-31 (later)".
+
+## Update 2026-11-05: messages batch (196 keys added, 75 removed; 926 keys)
+
+- **Source:** copy-en section 39 (191 keys) and the delete-account dialog changes in 39.16 items 2 to 6 (5 keys added, 3 removed). One translator per language, given section 39, the retired keys and their current translations; I checked placeholders, plural forms, key order and the fr NBSP rule, and `bun run i18n:check` passes.
+- **"[message removed]" is now translated** in every dictionary (key "[message removed]"): zh [消息已删除], zh-hant [訊息已移除], ja [メッセージは削除されました], es [mensaje eliminado], fr [message supprimé], ar [رسالة محذوفة], tl [inalis ang mensahe], vi [tin nhắn đã bị xóa], ko [삭제된 메시지], pt [mensagem removida], ru [сообщение удалено]. The database still stores the English text; the screen never shows it. The notes above that list it as kept verbatim are from before this change. The privacy pages quote the same translations.
+- **"chat":** zh 聊天, zh-hant 聊天室, ja チャット, es/pt/tl chat, fr discussion ("card" is « fiche », since « carte » is the map), ar دردشة, vi đoạn chat, ko 채팅, ru чат. The privacy pages keep each language's earlier word for "conversation".
+- **Open for a native speaker:** ru gender-neutral rewrites of lines about {name} or "you"; ja plain-form buttons; tl "mamaya" for "later"; zh-hant "Queue offer" length on a chip; vi "Claimed" and "Picked up" read alike. Machine-assisted; no native-speaker review.
+
+## Update 2026-11-05 (later): Messages badge, Account settings and the Language page (19 keys added, 2 removed; 943 keys)
+
+- **Messages badge (after the update above, 927 keys):** one plural key for the screen-reader name of the Messages tab and header link badge, "{count} chat(s) need(s) your attention" (copy-en 39.1).
+- **Source of the rest:** copy-en section 40 (owner request, folded into the messages batch): 18 keys added ("Account settings", its docked short label "body header short::Settings", the changed block-limit line, the Language page's confirm dialog and the 12 "language name::" keys), 2 removed ("Settings" and the old block-limit line). One translator per language; I checked key order, placeholders, the fr NBSP rule, that each language's own "language name::" value equals its nativeName in i18n/config.ts, and that each short label appears inside its "Account settings". `bun run i18n:check`: exit 0.
+- **Account settings / short label:** zh 账户设置 / 设置, zh-hant 帳號設定 / 設定, ja アカウント設定 / 設定, es Configuración de la cuenta / Configuración, fr Paramètres du compte / Paramètres, ar إعدادات الحساب / إعدادات, tl Settings ng account / Settings, vi Cài đặt tài khoản / Cài đặt, ko 계정 설정 / 설정, pt Configurações da conta / Configurações, ru Настройки аккаунта / Настройки.
+- **Confirm dialog title, as shown:** zh 切换到简体中文？, zh-hant 要切換成繁體中文嗎？, ja 日本語に切り替えますか？, es ¿Cambiar el idioma a «Español»?, fr Passer en « Français » ?, ar التبديل إلى العربية؟, tl Lumipat sa Tagalog?, vi Chuyển sang “Tiếng Việt”?, ko 한국어로 바꿀까요?, pt Mudar o idioma para "Português (Brasil)"?, ru Переключить язык на «Русский»?. es, fr, pt, ru and vi quote the name so the capitalized nativeName reads as a label. The line names the language itself in ko, pt, ru and vi ("em português") instead of "this language"; each dictionary's line is only shown for its own language.
+- **Language names:** Tagalog, not Filipino, everywhere (tl calls itself "Tagalog"); Chinese is named by script (Simplified / Traditional). zh-hant ends every name in 文 (英文, 日文, 他加祿文), matching its existing 日文. tl writes English as "English", as its dictionary already does, and the others in Tagalog spelling (Hapones, Espanyol).

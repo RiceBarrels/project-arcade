@@ -28,6 +28,8 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-field: var(--field);
+  --color-input-strong: var(--input-strong);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -95,7 +97,9 @@
   --secondary: oklch(0.8925 0.1667 94.5471);
   --secondary-foreground: oklch(0.3211 0 0);
   --muted: oklch(0.9551 0 0);
-  --muted-foreground: oklch(0.5486 0 0);
+  /* Darker than the theme's oklch(0.5486 0 0), so a field's placeholder passes: 4.63:1 on the field and muted
+     (was 4.28), 5.18 on the background, 5.28 on a card (4号's review, 2026-11-06). */
+  --muted-foreground: oklch(0.5300 0 0);
   --accent: oklch(0.7626 0.1496 146.6234);
   /* Same for accent: white was 2.01:1, this is 6.28:1. */
   --accent-foreground: oklch(0.3211 0 0);
@@ -105,6 +109,12 @@
   --destructive: oklch(0.5400 0.2146 25.0397);
   --border: oklch(0.9128 0 0);
   --input: oklch(0.9128 0 0);
+  /* A form field's fill (borderless, owner 2026-11-05): 1.12:1 on the background, 1.14 on a card; text on it 11.09,
+     placeholder 4.63. Below WCAG 1.4.11's 3:1 by itself, so the label carries the field (the owner's choice: fill
+     only, no field edge). --input-strong reaches it: 3.20 on the field, 3.57 on the background, 3.64 on a card. It
+     outlines the controls whose edge is the control (checkbox, radio, an unchecked switch), not the fields. */
+  --field: oklch(0.9551 0 0);
+  --input-strong: oklch(0.6200 0 0);
   /* Focus: darker than the primary (oklch(0.7116 0.1812 22.8389)), same hue, so
      the solid ring edge (border-ring, outline-ring) is 3.19:1 on the
      background (was 2.72). */
@@ -179,6 +189,10 @@
   --destructive-foreground: oklch(0.2284 0.0134 98.2779);
   --border: oklch(0.3171 0.0198 98.2779);
   --input: oklch(0.3171 0.0198 98.2779);
+  /* The field fill: 1.32:1 on the background, 1.23 on a card (muted would be 1.06 on a card); text 11.23,
+     placeholder 4.90. The edge offer: 3.25 on the field, 4.30 on the background, 4.01 on a card. */
+  --field: oklch(0.3171 0.0198 98.2779);
+  --input-strong: oklch(0.6000 0.0198 98.2779);
   /* Focus: lighter than the theme's oklch(0.7685 0.1369 20.7298), so even the
      ring/50 halo is 3.07:1 on the background (the ring itself 8.34, 7.77 on a card). */
   --ring: oklch(0.7900 0.1209 20.7298);
@@ -239,6 +253,73 @@
     @apply font-sans;
   }
 }
+/* ---- Borderless surfaces and glass (owner, 2026-11-05) ----------------------
+   Surfaces are set apart by tone (card, background, muted), spacing and the
+   theme's soft shadows, not by borders or rings (focus rings stay). Set here
+   once, so the look can change in one place:
+   - surface: a card on the page (card colour, its text, the small shadow).
+   - glass / glass-popover: what floats over content (the phone bars, the
+     desktop header, the sticky bars, the chat's composer, menus, popovers,
+     selects): the background (or popover) colour at --glass-alpha over a
+     --glass-blur backdrop blur. Text on glass is the body colour (foreground),
+     never muted: what scrolls under it can be bright or dark, and muted text
+     falls to 2.4:1 over it (foreground keeps 5.49:1 at worst, dark glass over
+     white). A surface that needs muted text (the request form's calendar) is
+     solid instead (PopoverContent surface="solid").
+   - scrim: the overlay behind a dialog or sheet, the shadow colour at
+     --scrim-alpha over a --scrim-blur blur.
+   A solid colour wherever backdrop-filter isn't supported and under Reduce
+   Transparency (the scrim then just darkens a little more). Never on cards or
+   rows in a list: a blur per row costs the phone's GPU on every scroll frame
+   (the chat's log above all). Form fields: the --field fill (tokens above). */
+:root {
+  --glass-alpha: 72%;
+  --glass-blur: 20px;
+  --scrim-alpha: 0.12;
+  --scrim-blur: 8px;
+}
+@utility surface {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-sm);
+}
+@utility glass {
+  background-color: color-mix(in oklab, var(--background) var(--glass-alpha), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--background);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@utility glass-popover {
+  background-color: color-mix(in oklab, var(--popover) var(--glass-alpha), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--popover);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@utility scrim {
+  background-color: rgba(var(--shadow-color), var(--scrim-alpha));
+  -webkit-backdrop-filter: blur(var(--scrim-blur));
+  backdrop-filter: blur(var(--scrim-blur));
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: rgba(var(--shadow-color), calc(var(--scrim-alpha) * 3));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* ---- Languages (app/fonts.ts, docs/font-sources.md, docs/i18n.md) ----------
    The theme's stack: Quicksand (latin, latin-ext, vietnamese) first everywhere,
    then the language's own rounded face for the scripts Quicksand lacks:
@@ -285,8 +366,15 @@ html[lang="zh-Hant"] {
 
 /* ---- Phone layout (below md) ---------------------------------------------
    --bottom-nav-h: height of the fixed bottom bar (h-16 + 1px border + home
-   indicator). The scrolling content area stops this far above the bottom of
-   the screen, so nothing (bottom-sticky bars included) ever sits under the bar. */
+   indicator). --top-bar-h: the fixed top bar's. On a tab page the content
+   area runs the whole height of the screen, under both bars (glass, so the
+   page shows through as it scrolls), and keeps their heights free at its two
+   ends, so the page's first and last lines start and end clear of them; its
+   scroll padding does the same for whatever is scrolled to or focused (WCAG
+   2.4.11). A page with a back bar keeps its own spacer for that bar
+   (top-bar.tsx) and its content area ends above the home indicator, so its
+   bottom-sticky bars (the item's request bar, the listing steps' bar) and
+   full-screen columns (a chat, the listing steps) sit where they always did. */
 :root {
   --bottom-nav-h: 0px;
   /* The phone top bar's height (components/mobile/top-bar.tsx: h-14 + the notch). */
@@ -306,6 +394,23 @@ html[lang="zh-Hant"] {
   :root[data-keyboard="open"] {
     --bottom-nav-h: 0px;
   }
+  /* A sticky bar at the bottom of the content (--sticky-bar-h, components/mobile/sticky-bar-room.tsx: the
+     item page's request bar, the listing form's step bar) adds its height, so what is focused or scrolled
+     to stays clear of it too. */
+  [data-app-scroll] {
+    scroll-padding-block: var(--top-bar-h) calc(var(--bottom-nav-h) + var(--sticky-bar-h, 0px));
+  }
+  [data-app-scroll]::before,
+  [data-app-scroll]::after {
+    content: "";
+    flex: none;
+  }
+  [data-app-scroll]::before {
+    block-size: var(--top-bar-h);
+  }
+  [data-app-scroll]::after {
+    block-size: var(--bottom-nav-h);
+  }
 }
 /* A page whose top bar has a back button (TopBar back, components/mobile/
    top-bar.tsx) replaces both of the layout's phone bars with it: the layout's
@@ -321,14 +426,48 @@ body:has([data-back-bar]:not([style*="display: none"] *)) :is([data-mobile-top],
   :root:has([data-back-bar]:not([style*="display: none"] *)) {
     --bottom-nav-h: env(safe-area-inset-bottom, 0px);
   }
-  /* Scrolling to a target (#request, focus) keeps it clear of the fixed top bar. */
+  /* Its content area ends above the home indicator; the bar's spacer is in the page. Scrolling to a
+     target (#request, focus) still keeps it clear of the fixed top bar (the padding above), and of a
+     sticky bar at the bottom (--sticky-bar-h). */
   :root:has([data-back-bar]:not([style*="display: none"] *)) [data-app-scroll] {
-    scroll-padding-top: var(--top-bar-h);
+    margin-block-end: var(--bottom-nav-h);
+    scroll-padding-bottom: var(--sticky-bar-h, 0px);
+    &::before,
+    &::after {
+      display: none;
+    }
   }
   :root[data-keyboard="open"]:has([data-back-bar]) {
     --bottom-nav-h: 0px;
   }
 }
+/* ---- Desktop header (md and up) --------------------------------------------
+   The header (components/site-header.tsx) is sticky, so the page scrolls under
+   it, and its category row folds away while the person scrolls down
+   (components/header/header-fold.tsx). --site-header-h is its height as it
+   shows (kept exact by header-fold.tsx; these are the unfolded ones until
+   then: the search on its own row below xl). A target scrolled to or focused
+   stays clear of it (the page's scroll padding, and the content area's where
+   that is what scrolls: the messages pages), and so do sticky columns below
+   it (the item page's side column, which follows the fold with the header's
+   own timing). */
+@media (width >= 48rem) {
+  :root {
+    --site-header-h: 12rem;
+    scroll-padding-top: var(--site-header-h);
+    /* The item page's request bar below lg (sticky-bar-room.tsx). */
+    scroll-padding-bottom: var(--sticky-bar-h, 0px);
+  }
+  [data-app-scroll] {
+    scroll-padding-top: var(--site-header-h);
+  }
+}
+@media (width >= 80rem) {
+  :root {
+    --site-header-h: 8.5rem;
+  }
+}
+
 /* Landscape phones with viewport-fit=cover: keep content clear of the notch. */
 [data-app-scroll] > main {
   padding-left: max(1rem, env(safe-area-inset-left));
@@ -1268,6 +1407,95 @@ input[type="number"]::-webkit-outer-spin-button {
     block-size: auto;
     margin-block-end: calc(var(--spacing) * 4);
   }
+}
+
+/* ---- Chats (components/messages/chat-column.tsx, messages-shell.tsx) ------
+   Phones: an open chat is one column that fills the screen under the back
+   bar, exactly: no footer, no bottom space, and every block from the main
+   area down to the column ([data-chat]) a column that stretches to the
+   bottom without growing past it, so the content area has nothing to
+   scroll. The column's own rows (the open-loans strip, the log, which is its
+   own scroller, and the composer) are page content, so they slide with the
+   page. [data-chat] is only on the chat itself, which streams in after the
+   page's shell, and on its placeholder only when the browser draws it (a
+   client navigation): WebKit holds a page load's first paint while the
+   footer is hidden and nothing much else is on screen (chat-skeleton.tsx).
+   md and up: on every messages page the two panes ([data-chat-shell]) fill
+   the screen under the header, with no footer; the content area becomes the
+   scroller, and only scrolls when the screen is shorter than the panes'
+   floor (28rem: a phone held sideways is md wide).
+   Never for a block kept hidden: a page Next keeps (display: none), or
+   streamed content still waiting ([hidden]). No display: contents on the
+   way down: the templates' divs carry the page transition's name. */
+@media (width < 48rem) {
+  [data-app-scroll]:has([data-chat]:not([style*="display: none"] *, [hidden] *)) {
+    > footer {
+      display: none;
+    }
+    > main {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+      padding-block-end: 0;
+    }
+  }
+  [data-app-scroll] > main div:has([data-chat]:not([style*="display: none"] *, [hidden] *)):not([style*="display: none"], [hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-block-size: 0;
+    inline-size: 100%;
+  }
+}
+@media (width >= 48rem) {
+  [data-app-scroll]:has([data-chat-shell]:not([style*="display: none"] *, [hidden] *)) {
+    flex: none;
+    block-size: 100dvh;
+    overflow-y: auto;
+    > footer {
+      display: none;
+    }
+    > main {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      /* The panes' floor plus main's own space above (pt-8) and below. */
+      min-block-size: calc(28rem + var(--spacing) * 14);
+      padding-block-end: calc(var(--spacing) * 6);
+    }
+  }
+  [data-app-scroll] > main div:has([data-chat-shell]:not([style*="display: none"] *, [hidden] *)):not([style*="display: none"], [hidden]),
+  [data-chat-pane] > div,
+  [data-chat-pane] div:has([data-chat]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-block-size: 0;
+    inline-size: 100%;
+  }
+}
+/* A chat's motion (plan 4.10): a row that arrives from the other person
+   while the chat is open fades in and settles from just below (your own
+   appear at once); a card answered while on screen loses its buttons at
+   once and its outcome line fades in (the height changes at once). Only
+   opacity and translate move; under Reduce Motion the distance is 0 and the
+   fade short. */
+[data-chat] li[data-fresh] {
+  animation:
+    pa-fade-in var(--motion-duration-fast) var(--motion-spring) both,
+    chat-settle var(--motion-duration) var(--motion-spring) both;
+}
+@keyframes chat-settle {
+  from {
+    translate: 0 var(--motion-dock-shift);
+  }
+}
+[data-chat] [data-card-outcome][data-fresh] {
+  animation: pa-fade-in var(--motion-duration-fast) var(--motion-spring) both;
+}
+/* An unread count appears with a fade, nothing else (no scale on a bar item, plan 4.9). */
+[data-slot="unread-badge"] {
+  animation: pa-fade-in var(--motion-duration-fast) var(--motion-spring) both;
 }
 
 /* ---- Listing step bar (components/list-form.tsx, phones) -----------------
