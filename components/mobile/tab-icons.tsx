@@ -2,23 +2,25 @@ import { cn } from "cn";
 import type { TabKey } from "@/lib/nav";
 
 /*
- * The phone tab bar's own icons (components/mobile/bottom-nav.tsx), drawn for
- * this project (docs/svg-sources.md) in Lucide's line style, a 24 grid with
- * 2px round strokes, so they sit with the Lucide icons used everywhere else.
- * Owner exception to the SVG rule (CLAUDE.md): they follow the current theme
- * (currentColor), like the rest of the bar.
+ * The phone tab bar's own icons (components/mobile/bottom-nav.tsx), and Me's
+ * on its round button in the top bar (components/mobile/top-bar.tsx), drawn
+ * for this project (docs/svg-sources.md) in Lucide's line style, a 24 grid
+ * with 2px round strokes, so they sit with the Lucide icons used everywhere
+ * else. Owner exception to the SVG rule (CLAUDE.md): they follow the current
+ * theme (currentColor), like the rest of the bars.
  *
  * Selected (`on`), one part fills: the house's window lights up, the box on
  * the hand, the person's head. Messages keeps its dots. Each icon plays its
- * own short animation once when its tab is tapped (`pop`; globals.css,
- * Bottom nav): the light comes on, the box is held up, the bubble pops up
- * from its tail with its dots one by one, the person gives a little hop. The
- * moving parts are marked data-part. Decorative: the tab's label names it.
+ * own short animation once when its tab (or Me's button) is tapped (`pop`;
+ * globals.css, Bottom nav): the light comes on, the box is held up, the
+ * bubble pops up from its tail with its dots one by one, the person gives a
+ * little hop. The moving parts are marked data-part. Decorative: the tab's
+ * label (Me: its button's name) names it.
  */
 
 type IconProps = { on: boolean; pop: boolean; className?: string };
 
-function TabSvg({ name, on, pop, className, children }: IconProps & { name: TabKey; children: React.ReactNode }) {
+function TabSvg({ name, on, pop, className, children }: IconProps & { name: TabKey | "me"; children: React.ReactNode }) {
   return (
     <svg
       aria-hidden
@@ -76,7 +78,8 @@ function MessagesIcon(props: IconProps) {
   );
 }
 
-function MeIcon(props: IconProps) {
+/** Me: on the top bar's round button (top-bar.tsx), no longer a tab. */
+export function MeIcon(props: IconProps) {
   return (
     <TabSvg name="me" {...props}>
       <circle data-part="head" data-fill="" cx="12" cy="8" r="4" />
@@ -89,5 +92,4 @@ export const TAB_ICONS: Record<TabKey, (props: IconProps) => React.ReactNode> = 
   home: HomeIcon,
   lending: LendingIcon,
   messages: MessagesIcon,
-  me: MeIcon,
 };

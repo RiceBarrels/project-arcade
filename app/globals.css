@@ -1572,11 +1572,41 @@ input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
+/* ---- Last seen (plan C): while a page loads, the copy this device saw last
+   time ([data-last-seen], inert) shows slightly dimmed, one level for the
+   whole copy, as an inactive state (owner, C1; no text about loading). The
+   moment fresh content is in its scope ([data-last-seen-fresh], any branch),
+   the copy goes. Per scope, never :root: Next keeps pages visited before in
+   the document, hidden. Fresh content that replaces a shown copy comes up
+   from the same dim level (opacity only, so also under Reduce Motion); with
+   no copy (an empty [data-last-seen]), or when a page is shown again later,
+   it is simply there. */
+:root {
+  --last-seen-dim: 0.88;
+}
+[data-last-seen] {
+  opacity: var(--last-seen-dim);
+}
+[data-last-seen-scope]:has([data-last-seen-fresh]) > [data-last-seen] {
+  display: none;
+}
+[data-last-seen-fresh] {
+  transition: opacity var(--motion-duration-fast) var(--motion-spring);
+}
+/* From where the copy was, as fresh content is inserted (or swapped in for
+   the fallback): the copy still holds its content in that frame. The copy
+   empties itself right after, which doesn't stop a transition on its way. */
+@starting-style {
+  [data-last-seen-scope]:has(> [data-last-seen]:not(:empty)) [data-last-seen-fresh] {
+    opacity: var(--last-seen-dim);
+  }
+}
+
 /* ---- Page transitions (React <ViewTransition> in app/[locale]/template.tsx)
    Phones only. Slides only when nav-effects.tsx marked a direction on <html>:
    following a link pushes (forward), the Back button pops (back-root, or
-   back for its fallback link); tab to tab, refreshes and the browser's own
-   back and swipe stay instant. Engine-neutral on purpose (iPhone Safari):
+   back for its fallback link), tab to tab cross-fades in place (tab, below);
+   refreshes and the browser's own back and swipe stay instant. Engine-neutral on purpose (iPhone Safari):
    plain transition names and :only-child, transform: translateX() in the
    keyframes, custom properties only inherited from :root. Springs and
    distances come from the Motion tokens, so under Reduce Motion the same
@@ -1606,7 +1636,8 @@ input[type="number"]::-webkit-outer-spin-button {
 ::view-transition-group(bottom-nav),
 ::view-transition-group(bar-logo),
 ::view-transition-group(bar-back),
-::view-transition-group(bar-queue) {
+::view-transition-group(bar-queue),
+::view-transition-group(bar-me) {
   animation: none;
 }
 ::view-transition-group(.page),
@@ -1618,13 +1649,15 @@ input[type="number"]::-webkit-outer-spin-button {
    every page) and the tab bar stay put when both pages have them (only the
    new look shows); what is in the top bar has names of its own: the site
    name (bar-logo), the back button (bar-back), Home's queue button
-   (bar-queue), and per page the title and docked buttons (.bar-item,
+   (bar-queue), the Me button (bar-me), and per page the title and docked
+   buttons (.bar-item,
    components/mobile/top-bar.tsx and body-header.tsx). Anything on one side
    only moves with its page (below); the back button on both pages stays. */
 ::view-transition-group(bottom-nav),
 ::view-transition-group(bar-logo),
 ::view-transition-group(bar-back),
-::view-transition-group(bar-queue) {
+::view-transition-group(bar-queue),
+::view-transition-group(bar-me) {
   z-index: 100;
 }
 ::view-transition-group(.bar-item) {
@@ -1637,7 +1670,8 @@ input[type="number"]::-webkit-outer-spin-button {
 ::view-transition-old(bottom-nav),
 ::view-transition-old(bar-logo),
 ::view-transition-old(bar-back),
-::view-transition-old(bar-queue) {
+::view-transition-old(bar-queue),
+::view-transition-old(bar-me) {
   display: none;
 }
 ::view-transition-old(.bar-item) {
@@ -1647,7 +1681,8 @@ input[type="number"]::-webkit-outer-spin-button {
 ::view-transition-new(bottom-nav),
 ::view-transition-new(bar-logo),
 ::view-transition-new(bar-back),
-::view-transition-new(bar-queue) {
+::view-transition-new(bar-queue),
+::view-transition-new(bar-me) {
   animation: none;
 }
 /* The old page leaves quickly (fade) while it shifts away; the new one fades
@@ -1675,7 +1710,8 @@ input[type="number"]::-webkit-outer-spin-button {
   :root[data-nav="forward"]::view-transition-old(bottom-nav):only-child,
   :root[data-nav="forward"]::view-transition-old(bar-logo):only-child,
   :root[data-nav="forward"]::view-transition-old(bar-back):only-child,
-  :root[data-nav="forward"]::view-transition-old(bar-queue):only-child {
+  :root[data-nav="forward"]::view-transition-old(bar-queue):only-child,
+  :root[data-nav="forward"]::view-transition-old(bar-me):only-child {
     display: block;
     animation:
       var(--motion-duration-fade) var(--motion-spring) both pa-fade-out,
@@ -1691,7 +1727,8 @@ input[type="number"]::-webkit-outer-spin-button {
   :root[data-nav="forward"]::view-transition-new(bottom-nav):only-child,
   :root[data-nav="forward"]::view-transition-new(bar-logo):only-child,
   :root[data-nav="forward"]::view-transition-new(bar-back):only-child,
-  :root[data-nav="forward"]::view-transition-new(bar-queue):only-child {
+  :root[data-nav="forward"]::view-transition-new(bar-queue):only-child,
+  :root[data-nav="forward"]::view-transition-new(bar-me):only-child {
     animation:
       var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in,
       var(--motion-duration) var(--motion-spring) both pa-from-end;
@@ -1721,7 +1758,8 @@ input[type="number"]::-webkit-outer-spin-button {
   :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bottom-nav):only-child,
   :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bar-logo):only-child,
   :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bar-back):only-child,
-  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bar-queue):only-child {
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bar-queue):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-old(bar-me):only-child {
     display: block;
     animation:
       var(--motion-duration-fade) var(--motion-spring) both pa-fade-out,
@@ -1746,10 +1784,47 @@ input[type="number"]::-webkit-outer-spin-button {
   :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bottom-nav):only-child,
   :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bar-logo):only-child,
   :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bar-back):only-child,
-  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bar-queue):only-child {
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bar-queue):only-child,
+  :root:is([data-nav="back"], [data-nav="back-root"])::view-transition-new(bar-me):only-child {
     animation:
       var(--motion-duration-fast) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in,
       var(--motion-duration) var(--motion-spring) both pa-from-start;
+  }
+}
+/* Tab to tab (the tab bar, or the site name to Home: nav-effects.tsx sets
+   "tab"): a switch, not a step deeper, so nothing slides. The old page fades
+   out quickly, the new one fades in just after, in place: the two are
+   separate pictures, so a plain cross-fade would show both half-faded at
+   once. Whatever is on one side only (Home's queue button, a page's docked
+   buttons) fades with its page; the bars and the site name on both sides
+   stay put (the rules above). None of it under Reduce Motion: there a tab
+   switch is instant, as before. */
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  :root[data-nav="tab"]::view-transition-old(.page):only-child,
+  :root[data-nav="tab"]::view-transition-old(.bar-item):only-child {
+    display: block;
+    animation: var(--motion-duration-fade) var(--motion-spring) both pa-fade-out;
+  }
+  :root[data-nav="tab"]::view-transition-old(top-bar):only-child,
+  :root[data-nav="tab"]::view-transition-old(bottom-nav):only-child,
+  :root[data-nav="tab"]::view-transition-old(bar-logo):only-child,
+  :root[data-nav="tab"]::view-transition-old(bar-back):only-child,
+  :root[data-nav="tab"]::view-transition-old(bar-queue):only-child,
+  :root[data-nav="tab"]::view-transition-old(bar-me):only-child {
+    display: block;
+    animation: var(--motion-duration-fade) var(--motion-spring) both pa-fade-out;
+  }
+  :root[data-nav="tab"]::view-transition-new(.page):only-child,
+  :root[data-nav="tab"]::view-transition-new(.bar-item):only-child {
+    animation: var(--motion-duration-fade) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in;
+  }
+  :root[data-nav="tab"]::view-transition-new(top-bar):only-child,
+  :root[data-nav="tab"]::view-transition-new(bottom-nav):only-child,
+  :root[data-nav="tab"]::view-transition-new(bar-logo):only-child,
+  :root[data-nav="tab"]::view-transition-new(bar-back):only-child,
+  :root[data-nav="tab"]::view-transition-new(bar-queue):only-child,
+  :root[data-nav="tab"]::view-transition-new(bar-me):only-child {
+    animation: var(--motion-duration-fade) var(--motion-spring) calc(var(--motion-duration-fade) * 0.8) both pa-fade-in;
   }
 }
 /* Exits are written as their own keyframes (not "reverse"): a reversed

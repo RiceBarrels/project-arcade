@@ -5,7 +5,7 @@ import { ThemeMenu } from "@/components/theme";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/link";
 import { getT } from "@/i18n/server";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { SITE_NAME } from "@/lib/site";
 
 // Footer entries: the shadcn ghost button (44px touch height from its size), like the language and theme menus.
@@ -48,7 +48,8 @@ export async function SiteFooter() {
 
 /** "Sign up" only for visitors who aren't signed in. A failed session read shows nothing (not "Sign up" to a member). */
 async function SignUpLink({ label }: { label: string }) {
-  const user = await getCurrentUser().catch(() => undefined);
+  // Only when known to be signed out (not while Auth can't be reached).
+  const user = await getCurrentUserOrUnknown();
   if (user !== null) return null;
   return (
     <Link href="/signup" className={FOOTER_LINK}>

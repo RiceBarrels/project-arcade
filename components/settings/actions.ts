@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, localePath, type Locale } from "@/i18n/config";
 import { WRITES_ENABLED } from "@/lib/domain";
 import { loanBlock } from "@/lib/data/account";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   isDeleteWord,
@@ -43,7 +43,9 @@ const loginRedirect = (l: Locale) => `${localePath("/login", l)}?next=${encodeUR
 export async function updateProfile(input: unknown, locale?: unknown): Promise<ProfileResult> {
   if (!WRITES_ENABLED) return { ok: false, error: PROFILE_ERROR };
 
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: PROFILE_ERROR };
   if (!user) redirect(loginRedirect(toLocale(locale)));
 
   const { values, errors } = validateProfile(input);
@@ -147,7 +149,9 @@ export async function deleteMyAccount(confirm: unknown, locale?: unknown): Promi
   if (!isDeleteWord(confirm)) return { ok: false, error: DELETE_ERROR };
 
   const l = toLocale(locale);
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: DELETE_ERROR };
   if (!user) redirect(loginRedirect(l));
 
   // Check before touching storage: photo removal can't be undone, and the RPC

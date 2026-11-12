@@ -4,6 +4,8 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { UnreadSummary } from "@/components/messages/types";
 import { POLL_UNREAD_MS } from "@/lib/domain";
 import { onReadMark } from "@/lib/messages/store";
+// The session cookies (lib/session-cookie.ts): only to avoid asking when signed out; the API decides.
+import { sessionCookies } from "@/lib/session-cookie";
 
 // The Messages tab badge and the header link count (3.11, 4.9): a GET of
 // /api/messages/unread every POLL_UNREAD_MS and on focus. Client-only (null on
@@ -24,17 +26,6 @@ let previewRole: "lender" | "borrower" | null = null;
 function set(next: UnreadSummary | null) {
   summary = next;
   listeners.forEach((l) => l());
-}
-
-/**
- * The Supabase session cookies the browser holds (@supabase/ssr keeps them readable: sb-<ref>-auth-token,
- * maybe in chunks), or "" when there is none. Only to avoid asking when signed out; the API decides.
- */
-function sessionCookies() {
-  return document.cookie
-    .split("; ")
-    .filter((c) => /^sb-[^=]*-auth-token/.test(c))
-    .join("; ");
 }
 
 /** Read the counts now. Signed-out visitors (public pages) send nothing, so their console stays clean. */

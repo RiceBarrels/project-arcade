@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { requestItem, updateQueueEntry, type ActionResult } from "@/components/borrowing/actions";
 import { DAMAGE_PRICE_CHANGED, QUEUE_ERROR } from "@/components/borrowing/shared";
 import { Clock, X } from "lucide-react";
+import type { QueueCopy } from "@/components/last-seen/queue-copy";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,6 +23,7 @@ import type { Translator } from "@/i18n/core";
 import { Link } from "@/i18n/link";
 import {
   LAST_CALL_HOURS,
+  RESPONSE_WINDOW_HOURS,
   damageLabel,
   formatTimeLeft,
   type Item,
@@ -203,12 +205,110 @@ export function QueueList({ initial }: { initial: QueueRow[] }) {
           ))}
         </ol>
       )}
-      <p className="text-sm">
-        {t.rich(
-          "<strong>Why 48 hours?</strong> So items don't sit idle while people are away from their phones. When it's your turn you have 48 hours to respond. Miss it and the item passes to the next person; you can join the queue again later.",
-          { strong: (c) => <strong>{c}</strong> },
-        )}
-      </p>
+      <WhyFortyEight t={t} />
+    </div>
+  );
+}
+
+function WhyFortyEight({ t }: { t: Translator }) {
+  return (
+    <p className="text-sm">
+      {t.rich(
+        "<strong>Why 48 hours?</strong> So items don't sit idle while people are away from their phones. When it's your turn you have 48 hours to respond. Miss it and the item passes to the next person; you can join the queue again later.",
+        { strong: (c) => <strong>{c}</strong> },
+      )}
+    </p>
+  );
+}
+
+/**
+ * My queue's last-seen copy (components/last-seen/queue.tsx): the list as it was, from the stages and
+ * titles kept on the device. Same rows at the same size; what isn't kept (the place in line, the line's
+ * length, the time left, the damage price) keeps its space hidden, and every control is disabled.
+ */
+export function QueueListCopy({ rows }: { rows: QueueCopy["rows"] }) {
+  const t = useT();
+  const hidden = (text: ReactNode) => (
+    <span className="invisible" aria-hidden>
+      {text}
+    </span>
+  );
+  return (
+    <div className="space-y-4">
+      <h2 className="text-xl font-bold">{t.plural(rows.length, "{count} item in your queue", "{count} items in your queue")}</h2>
+      {rows.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 py-6 text-center">
+          <EmptyQueueIllustration className="h-auto w-full max-w-64" />
+          <p className="font-bold">{t.rich("Your queue is empty. <link>Go find something good.</link>", { link: (c) => <span className="underline underline-offset-4">{c}</span> })}</p>
+        </div>
+      ) : (
+        <ol className="space-y-4">
+          {rows.map((row, i) => (
+            <li key={i}>
+              {row.stage === "claimed" ? (
+                <div className="flex flex-wrap items-center gap-4 rounded-lg bg-secondary p-4 text-secondary-foreground">
+                  <Thumb item={row} />
+                  <p className="min-w-0 flex-1 font-bold">
+                    {t("Claimed: {title}. The lender will be in touch about the handoff.", { title: row.title })}
+                  </p>
+                </div>
+              ) : row.stage === "offered" ? (
+                <div className="space-y-3 rounded-lg bg-accent p-4 text-accent-foreground">
+                  <p className="flex items-center gap-2 text-sm font-bold">{hidden(<><Clock className="size-4" aria-hidden /> {t("You're up next! #1 of {total}", { total: 1 })}</>)}</p>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <Thumb item={row} />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="text-xl font-bold">
+                        {t("Your turn: {title}.", { title: row.title })}{" "}
+                        {hidden(t("Respond within {left} to keep your spot.", { left: formatTimeLeft(RESPONSE_WINDOW_HOURS * 3_600_000, t) }))}
+                      </p>
+                      <p className="text-sm font-medium">{hidden(t("Damage price: {price}", { price: "\u00a0" }))}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" disabled>{t("Claim it")}</Button>
+                    <Button variant="outline" disabled>{t("Pass for now")}</Button>
+                    <Button variant="ghost" disabled>{t("Open in Messages")}</Button>
+                    <Button variant="ghost" disabled>{t("View item")}</Button>
+                  </div>
+                </div>
+              ) : row.stage === "expired" ? (
+                <div className="flex flex-wrap items-center gap-4">
+                  <Thumb item={row} />
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-flex items-center font-bold"><bdi>{row.title}</bdi></span>
+                    <p className="text-sm">
+                      {t("Time's up. This one moved on to the next person in the queue. You can join the queue again later.")}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" disabled>{t("Rejoin")}</Button>
+                    <Button size="icon" variant="outline" disabled aria-label={t("Dismiss {title}", { title: row.title })}>
+                      <X />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="invisible text-center" aria-hidden>
+                    <div className="text-3xl font-bold leading-none">#1</div>
+                    <div className="text-xs font-bold">{t("of {total}", { total: 1 })}</div>
+                  </div>
+                  <Thumb item={row} />
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-flex items-center font-bold"><bdi>{row.title}</bdi></span>
+                    <p className="text-sm">{hidden(t("Waiting for your turn."))}</p>
+                  </div>
+                  <Button size="icon" variant="outline" disabled aria-label={t("Leave the queue for {title}", { title: row.title })}>
+                    <X />
+                  </Button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      <WhyFortyEight t={t} />
     </div>
   );
 }
@@ -234,7 +334,7 @@ function waitingText(row: QueueRow, t: Translator) {
     : t.plural(ahead, "On loan. {count} person ahead of you.", "On loan. {count} people ahead of you.");
 }
 
-function Thumb({ item }: { item: Item }) {
+function Thumb({ item }: { item: Pick<Item, "category"> }) {
   return <CategoryArtwork slug={item.category} className="size-16 shrink-0 rounded-lg p-1" />;
 }
 

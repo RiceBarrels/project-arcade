@@ -24,8 +24,11 @@ export function BottomNav() {
 
 /**
  * The bar itself, like a native app's tab bar: fixed to the bottom of the
- * screen, four equal cells. The current tab sits on a pill in the secondary
- * colour, its label in the pill's own text colour; the other tabs are muted.
+ * screen, one equal cell per tab (three: Home, Lending, Messages; Me is a
+ * round button in the top bar). The current tab sits on a pill in the
+ * secondary colour, its label in the pill's own text colour; the other tabs
+ * are in the body text colour (the bar is glass: muted text over what scrolls
+ * under it is too faint).
  * The pill is one piece that slides to the tab chosen (globals.css, Bottom
  * nav), the moment it is tapped: the tab shows as current at once, and the
  * page follows when it has loaded. A cell pressed shows the pill's shape in
@@ -92,12 +95,12 @@ export function BottomNavBar({ active }: { active: TabKey | null }) {
             aria-hidden
             data-slot="tab-pill"
             style={{ "--tab": index } as React.CSSProperties}
-            className="pointer-events-none absolute inset-y-0 start-0 flex w-1/4 translate-x-[calc(var(--tab)*100%)] justify-center p-1.5 rtl:-translate-x-[calc(var(--tab)*100%)]"
+            className="pointer-events-none absolute inset-y-0 start-0 flex w-1/3 translate-x-[calc(var(--tab)*100%)] justify-center p-1.5 rtl:-translate-x-[calc(var(--tab)*100%)]"
           >
             <span className="size-full max-w-20 rounded-full bg-secondary" />
           </span>
         )}
-        <ul className="relative grid h-full grid-cols-4">
+        <ul className="relative grid h-full grid-cols-3">
           {TABS.map((tab) => {
             const Icon = TAB_ICONS[tab.key];
             const on = tab.key === shown;

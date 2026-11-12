@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { FeedbackPlaceholder, FeedbackTrigger, type FeedbackVariant } from "./feedback-trigger";
 
 /**
@@ -17,7 +17,8 @@ export function FeedbackEntry({ variant }: { variant: FeedbackVariant }) {
 
 /** A failed session read shows nothing: not the sign-in link, which would be wrong for a member. */
 async function SignedInCheck({ variant }: { variant: FeedbackVariant }) {
-  const user = await getCurrentUser().catch(() => undefined);
+  // Nothing while it can't be told (a failed read, or Auth unreachable) rather than a trip to sign in.
+  const user = await getCurrentUserOrUnknown();
   if (user === undefined) return null;
   return <FeedbackTrigger variant={variant} signedIn={user !== null} />;
 }

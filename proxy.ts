@@ -130,7 +130,9 @@ export async function proxy(request: NextRequest) {
   const redirectTo = (path: string) => session.finalize(NextResponse.redirect(new URL(path, request.url)));
 
   const isPrivate = (section !== undefined && PRIVATE_SECTIONS.has(section)) || (section === "profile" && id === undefined);
-  if (isPrivate && !session.userId) {
+  // Auth unreachable (session.transient): not known to be signed out, so no trip to sign in; the page
+  // renders, and requireUser shows the "couldn't load" page. (Signed-out-only pages render as they are.)
+  if (isPrivate && !session.userId && !session.transient) {
     return redirectTo(`/${first}/login?next=${encodeURIComponent(pathname + search)}`);
   }
   if (section !== undefined && SIGNED_OUT_ONLY.has(section) && session.userId && id === undefined) {

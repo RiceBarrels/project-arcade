@@ -12,7 +12,7 @@ Evidence note: session 4's research (`docs/discord-research.md`) found no publis
 |---|---|---|
 | Private thread in `#contact-mods` | Conduct in Discord: harassment, scams, DMs, spam | Moderators |
 | DM to a moderator | Same, for people who prefer DMs | That moderator copies only what's needed into a `#contact-mods` thread; a `#mod-log` entry is written only if an action is taken |
-| Email to [contact email] or DM to the owner | Complaints about a moderator, ban appeals | Owner |
+| Email to colinwilsonfan@gmail.com or DM to the owner | Complaints about a moderator, ban appeals | Owner |
 | AutoMod alert in `#mod-log` | Flagged words, spam, mentions | Moderators |
 | Discord's own reporting | Discord rule violations; Discord's Trust and Safety team decides | Members report directly; moderators also report serious cases |
 | Report button **on the site** | Listings and users on the site (copy-en section 9) | Not Discord moderators. The site handles it from there. |
@@ -99,7 +99,7 @@ Keep it factual. Don't copy personal details into the log. Don't screenshot DMs 
 ## 5. Appeals
 
 - Warnings and timeouts: the member can reply to the moderator or open a `#contact-mods` thread. A different moderator takes a look.
-- Bans: the member emails [contact email] (owner's answer to 07 Q2: the owner's personal address, which is public in the rules) within 30 days of the ban. A moderator who wasn't involved in the ban, or the owner, reviews it. One appeal per ban. Aim to answer within 14 days. Decision options: unban, shorten to a timeout, or uphold. Log the outcome in `#mod-log`.
+- Bans: the member emails colinwilsonfan@gmail.com (owner's answer to 07 Q2: the owner's personal address, which is public in the rules) within 30 days of the ban. A moderator who wasn't involved in the ban, or the owner, reviews it. One appeal per ban. Aim to answer within 14 days. Decision options: unban, shorten to a timeout, or uphold. Log the outcome in `#mod-log`.
 - Zero-tolerance bans can still be appealed, but the reviewer upholds them unless the ban was clearly a mistake (for example the wrong account). This keeps the public promise that every appeal gets a review.
 - This whole section is session 8's proposal. The appeal window, contact address and process still need review (copy-en 20.2 and 20.6, `07-open-questions.md`).
 

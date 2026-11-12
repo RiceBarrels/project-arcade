@@ -95,7 +95,7 @@ Order as posted. Each rule says what it covers, an example of what crosses the l
 
 ### 12. Follow moderators
 - If a moderator asks you to stop, stop. To disagree, message a moderator or open a private thread in `#contact-mods`. Don't argue in public channels.
-- Complaints about a moderator: email [contact email] or message the owner directly, because every moderator can read every ticket.
+- Complaints about a moderator: email colinwilsonfan@gmail.com or message the owner directly, because every moderator can read every ticket.
 
 ### Language (owner decision, 07 Q9; part of public rule 11)
 - Public wording (copy-en 20.2 rule 11): "Please post in English for now, so our small team of volunteers can follow along."

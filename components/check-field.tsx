@@ -10,16 +10,20 @@ export function CheckField({
   onChange,
   error,
   helper,
+  describedBy: extraDescribedBy,
   children,
 }: {
   id: string;
+  /** More ids for aria-describedby, read first (a stepped form's "Step n of total"). */
+  describedBy?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   error?: string;
   helper?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const describedBy = [helper ? `${id}-help` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [extraDescribedBy, helper ? `${id}-help` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   return (
     <div className="space-y-1">
       <div className="flex items-start gap-3">

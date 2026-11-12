@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ListOrdered } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { canGoBackInApp, clearNavDirection, markStepBack, setNavDirection, visibleBackBar } from "@/components/mobile/nav-effects";
+import { MeIcon } from "@/components/mobile/tab-icons";
 import { useRouter, useT } from "@/i18n/client";
 import { Link } from "@/i18n/link";
 import { SITE_NAME, SITE_STAGE } from "@/lib/site";
@@ -16,8 +17,9 @@ import { SITE_NAME, SITE_STAGE } from "@/lib/site";
  * Page transitions): the bar itself never moves or changes size.
  *
  * - Without `back` (the layout renders it): the site name at the start, and
- *   on the home page only (it renders [data-home-top]) the green "My queue"
- *   pill at the end (folded to its icon while Home's search is docked here,
+ *   at the end the round Me button (MeButton below), after the green "My
+ *   queue" pill on the home page only (it renders [data-home-top]; folded to
+ *   its icon while Home's search is docked here,
  *   components/catalogue/home-search.tsx). Fixed over the top of the content
  *   area, which runs under it (globals.css, Phone layout: the room it keeps
  *   at its top is the bar's height).
@@ -64,25 +66,29 @@ export function TopBar({
               <span className="mt-1 text-xs text-foreground">{SITE_STAGE}</span>
             </span>
           </Link>
-          {/* Home only: "My queue" as a green pill (the theme's accent), its icon at the start. It folds to
-              the icon while Home's search is docked in the bar (globals.css, Home search docking), and when
-              its label has no room beside the site name (useQueueFit); its name stays the visible label
-              either way. Before that is measured (the server's page) it may shrink, its label ending with an
-              ellipsis, but never below its 44px circle. */}
-          {queueLabel && (
-            <Button
-              asChild
-              data-bar-queue=""
-              className="ms-auto hidden min-w-11 shrink bg-accent text-accent-foreground hover:bg-accent/80 [view-transition-name:bar-queue] [body:has([data-home-top]:not([style*='display:_none']_*))_&]:inline-flex"
-            >
-              <Link href="/queue">
-                <ListOrdered aria-hidden data-icon="inline-start" />
-                <span data-bar-queue-label="">
-                  <span>{queueLabel}</span>
-                </span>
-              </Link>
-            </Button>
-          )}
+          {/* The end: one box, so the free space stays in one place (between the site name and it). */}
+          <div className="ms-auto flex min-w-0 items-center gap-3">
+            {/* Home only: "My queue" as a green pill (the theme's accent), its icon at the start. It folds to
+                the icon while Home's search is docked in the bar (globals.css, Home search docking), and when
+                its label has no room beside the site name and Me (useQueueFit); its name stays the visible
+                label either way. Before that is measured (the server's page) it may shrink, its label ending
+                with an ellipsis, but never below its 44px circle. */}
+            {queueLabel && (
+              <Button
+                asChild
+                data-bar-queue=""
+                className="hidden min-w-11 shrink bg-accent text-accent-foreground hover:bg-accent/80 [view-transition-name:bar-queue] [body:has([data-home-top]:not([style*='display:_none']_*))_&]:inline-flex"
+              >
+                <Link href="/queue">
+                  <ListOrdered aria-hidden data-icon="inline-start" />
+                  <span data-bar-queue-label="">
+                    <span>{queueLabel}</span>
+                  </span>
+                </Link>
+              </Button>
+            )}
+            <MeButton />
+          </div>
         </BarFrame>
       </div>
     );
@@ -98,9 +104,60 @@ export function TopBar({
   );
 }
 
+/** How long a tapped Me button's icon is marked for its hop (longer than it: globals.css, Bottom nav). */
+const POP_MS = 600;
+
+/**
+ * Me (phones): a round button at the bar's end, to the member's own page,
+ * which is pushed (it slides forward; its back bar returns). The same for
+ * everyone: the bar is in the static shell and never reads the session, and
+ * a signed-out visitor is sent to sign-in and back (proxy.ts), as the Me tab
+ * did. Its own icon (tab-icons.tsx) hops once when pressed (not under
+ * Reduce Motion): from the moment the finger lands, not on the click as the
+ * tabs do. Me isn't on the page it opens, so the page transition shows a
+ * still picture of it from about 50-100 ms after the click; starting at the
+ * press, most of the hop is seen before that. (A key press: on its click.)
+ * Hidden while a sign-in or sign-up form is on screen (its steps,
+ * components/auth/steps.tsx), where it would only lead back to sign-in.
+ */
+function MeButton() {
+  const t = useT();
+  const [pop, setPop] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const hop = () => {
+    window.clearTimeout(timer.current);
+    setPop(true);
+    timer.current = window.setTimeout(() => setPop(false), POP_MS);
+  };
+  return (
+    <Button
+      asChild
+      variant="secondary"
+      size="icon"
+      data-bar-me=""
+      className="shrink-0 rounded-full [view-transition-name:bar-me] [body:has([data-auth-steps]:not([style*='display:_none']_*))_&]:hidden"
+    >
+      <Link
+        href="/profile"
+        aria-label={t("Me")}
+        onPointerDown={(e) => {
+          if (e.button === 0 && !pop) hop();
+        }}
+        onClick={(e) => {
+          // A key press (no pointer before it).
+          if (e.detail === 0 && !pop) hop();
+        }}
+      >
+        <MeIcon on={false} pop={pop} />
+      </Link>
+    </Button>
+  );
+}
+
 /**
  * "My queue" shows only its icon when the bar has no room for its label
- * beside the site name (a long label at 320px: ja, vi, ru, zh-Hant), as when
+ * beside the site name and Me (a long label at 320px: ja, vi, ru, zh-Hant), as when
  * Home's search is docked (globals.css, Home search docking): measured here,
  * data-queue-fold. Already in its state on the frame the pill first shows
  * (data-queue-ready switches its motion on two frames later).
@@ -110,6 +167,7 @@ function useQueueFit(label?: string) {
   useLayoutEffect(() => {
     const pill = ref.current?.querySelector<HTMLElement>("[data-bar-queue]");
     const logo = ref.current?.querySelector<HTMLElement>("[data-bar-logo]");
+    const me = ref.current?.querySelector<HTMLElement>("[data-bar-me]");
     const row = logo?.parentElement;
     if (!pill || !logo || !row) return;
     let ready = 0;
@@ -130,7 +188,9 @@ function useQueueFit(label?: string) {
       const full = copy.getBoundingClientRect().width;
       copy.remove();
       const cs = getComputedStyle(row);
-      const room = row.clientWidth - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd) - parseFloat(cs.columnGap);
+      // Me's button and the gap before it (both in the end box beside the pill), when it shows.
+      const meRoom = me?.getClientRects().length && me.parentElement ? me.getBoundingClientRect().width + parseFloat(getComputedStyle(me.parentElement).columnGap) : 0;
+      const room = row.clientWidth - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd) - parseFloat(cs.columnGap) - meRoom;
       if (!shown) {
         // Just shown (first load, or back on Home): no motion into its state.
         shown = true;
@@ -141,9 +201,9 @@ function useQueueFit(label?: string) {
       pill.toggleAttribute("data-queue-fold", logo.getBoundingClientRect().width + full > room);
     };
     check();
-    // The row (screen width), the site name (its font arriving) and the pill (hidden -> shown).
+    // The row (screen width), the site name (its font arriving), the pill (hidden -> shown) and Me.
     const resize = new ResizeObserver(check);
-    for (const el of [row, logo, pill]) resize.observe(el);
+    for (const el of [row, logo, pill, me]) if (el) resize.observe(el);
     return () => {
       cancelAnimationFrame(ready);
       resize.disconnect();
@@ -225,8 +285,8 @@ function BackButton({ fallback }: { fallback: string }) {
     // The form reloaded on a later step: it starts over on this entry, which keeps how many step entries
     // sit below it (__paStepDepth). Those are stale, so Back passes them and the form's own entry, to the
     // page before the form (F31).
-    // Accepted gap: this button is the only Back that knows. The browser's or the system's own Back on the
-    // restarted first step still lands on one of those old step entries.
+    // (The browser's and the system's own Back from there are passed on by the form itself:
+    // components/steps/use-step-flow.ts.)
     const stale = typeof state?.__paStepDepth === "number" && state.__paStepDepth > 0 ? state.__paStepDepth : 0;
     const back = () => (stale ? window.history.go(-(stale + 1)) : router.back());
     if (!canGoBackInApp(stale)) {

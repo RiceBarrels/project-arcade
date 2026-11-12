@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, localePath, type Locale } from "@/i18n/config";
 import { isUuid, WRITES_ENABLED } from "@/lib/domain";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   ACTIVE_LIMIT,
@@ -38,7 +38,9 @@ export async function setListingStatus(itemId: unknown, to: unknown, locale?: un
   if (!WRITES_ENABLED || typeof itemId !== "string" || !isUuid(itemId) || (to !== "hidden" && to !== "available")) {
     return { ok: false, error: SAVE_ERROR };
   }
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: SAVE_ERROR };
   if (!user) signIn(toLocale(locale));
 
   const supabase = await createClient();
@@ -79,7 +81,9 @@ export async function setListingStatus(itemId: unknown, to: unknown, locale?: un
  */
 export async function deleteListing(itemId: unknown, locale?: unknown): Promise<ActionResult> {
   if (!WRITES_ENABLED || typeof itemId !== "string" || !isUuid(itemId)) return { ok: false, error: DELETE_LISTING_ERROR };
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: DELETE_LISTING_ERROR };
   if (!user) signIn(toLocale(locale));
 
   const supabase = await createClient();

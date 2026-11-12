@@ -2,8 +2,10 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { localeFromForm, localePath } from "@/i18n/config";
 import { msg } from "@/i18n/msg";
+import { BAD_EMAIL, EMAIL_RE, PASSWORD_MIN, SHORT_PASSWORD, signUpFieldErrors } from "@/lib/auth/rules";
 import { safeNextPath } from "@/lib/domain";
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,9 +23,17 @@ export interface FormState {
   fields?: Record<string, string>;
   /** Neutral success message (msg() key, e.g. after a resend). */
   ok?: string;
+  /**
+   * Where to go after a successful sign-in or sign-up, returned instead of
+   * redirect() only when the form posted js=1 (submitWith, i.e. with scripts),
+   * so the stepped form can leave its history entries first. Same-site only:
+   * safeNextPath here, and the form checks it again.
+   */
+  to?: string;
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** True when the form was dispatched by script (submitWith adds js=1); without scripts the actions redirect. */
+const fromScript = (fd: FormData) => fd.get("js") === "1";
 
 // over_email_send_rate_limit is per address: Auth only hits it when the
 // address has an account (it sends nothing for unknown addresses). Showing a
@@ -33,8 +43,6 @@ const isPerIpLimit = (code: string | undefined) => code === "over_request_rate_l
 const WAIT = msg("Please wait a moment before asking for another email.");
 const GENERIC = msg("Something went wrong. Please try again.");
 const BAD_LOGIN = msg("That email or password isn't right. Try again.");
-const BAD_EMAIL = msg("Please enter a valid email address.");
-const SHORT_PASSWORD = msg("Your password needs at least 8 characters.");
 const WEAK_PASSWORD = msg("Please choose a stronger password (at least 8 characters).");
 
 /** Absolute origin of this request, for links in auth emails. Must be allow-listed in Supabase Auth → URL configuration. */
@@ -68,6 +76,7 @@ export async function signIn(_prev: FormState, fd: FormData): Promise<FormState>
         return { error: GENERIC };
     }
   }
+  if (fromScript(fd)) return { to: next };
   redirect(next);
 }
 
@@ -77,13 +86,14 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
   const city = str(fd, "city");
   const email = str(fd, "email");
   const password = String(fd.get("password") ?? "");
-  const fields: Record<string, string> = {};
-  if (!displayName || displayName.length > 60) fields.display_name = msg("Please add a display name (up to 60 characters).");
-  if (city.length > 80) fields.city = msg("Please keep this under 80 characters.");
-  if (!EMAIL_RE.test(email)) fields.email = BAD_EMAIL;
-  if (password.length < 8) fields.password = SHORT_PASSWORD;
-  if (fd.get("adult") !== "on") fields.adult = msg("You need to be 18 or older to join.");
-  if (fd.get("terms") !== "on") fields.terms = msg("Please agree to the Terms of use and Privacy policy to continue.");
+  const fields = signUpFieldErrors({
+    display_name: displayName,
+    city,
+    email,
+    password,
+    adult: fd.get("adult") === "on",
+    terms: fd.get("terms") === "on",
+  });
   if (Object.keys(fields).length) return { fields };
 
   const supabase = await createClient();
@@ -110,7 +120,9 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
       return { error: msg("We couldn't create your account. Please check your details and try again.") };
     }
   }
-  redirect(localePath("/check-email", locale));
+  const done = localePath("/check-email", locale);
+  if (fromScript(fd)) return { to: done };
+  redirect(done);
 }
 
 export async function resendVerification(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -145,9 +157,11 @@ export async function requestPasswordReset(_prev: FormState, fd: FormData): Prom
 export async function updatePassword(_prev: FormState, fd: FormData): Promise<FormState> {
   const locale = localeFromForm(fd);
   const password = String(fd.get("password") ?? "");
-  if (password.length < 8) return { fields: { password: SHORT_PASSWORD } };
+  if (password.length < PASSWORD_MIN) return { fields: { password: SHORT_PASSWORD } };
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
+  const { data, error: authError } = await supabase.auth.getClaims();
+  // Auth unreachable: not known to be signed out, so the generic error here (the field keeps the new password), not sign-in.
+  if (!data?.claims && isAuthRetryableFetchError(authError)) return { error: GENERIC };
   if (!data?.claims) redirect(localePath(`/login?next=${localePath("/reset-password", locale)}`, locale));
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {

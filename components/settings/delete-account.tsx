@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { useT } from "@/i18n/client";
 import { WRITES_ENABLED } from "@/lib/domain";
 import { deleteMyAccount, type DeleteResult } from "@/components/settings/actions";
+import { clearSeen } from "@/lib/last-seen";
 import {
   DELETE_CONFIRM_LABEL,
   DELETE_CONFIRM_WORD,
@@ -136,6 +137,8 @@ export function DeleteAccount({ loanBlock }: { loanBlock: OpenLoansKind | null }
     }
     setError("");
     startTransition(async () => {
+      // This device's last-seen copies go first (a failed deletion only costs them); the signed-out page after it clears again.
+      clearSeen();
       // On success the action signs out and redirects, so it only resolves with an error.
       const res: DeleteResult | undefined = await deleteMyAccount(confirm, t.locale).catch(() => ({
         ok: false as const,

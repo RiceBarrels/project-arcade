@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, localePath, type Locale } from "@/i18n/config";
 import { isUuid, WRITES_ENABLED } from "@/lib/domain";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
 import { QUEUE_BLOCKED, REQUEST_BLOCKED, REQUEST_CAP, TOO_MANY_JOINS } from "@/lib/messages/errors";
 import {
@@ -73,7 +73,9 @@ export async function requestItem(
     return { ok: false, error: REQUEST_ERROR };
   }
   const l = toLocale(locale);
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: REQUEST_ERROR };
   if (!user) signIn(l, `/item/${itemId}`);
 
   const supabase = await createClient();
@@ -135,7 +137,9 @@ export async function updateQueueEntry(entryId: unknown, action: unknown, locale
   if (!WRITES_ENABLED || typeof entryId !== "string" || !isUuid(entryId) || !["pass", "leave", "dismiss"].includes(action as string)) {
     return { ok: false, error: QUEUE_ERROR };
   }
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: QUEUE_ERROR };
   if (!user) signIn(toLocale(locale), "/queue");
 
   const supabase = await createClient();

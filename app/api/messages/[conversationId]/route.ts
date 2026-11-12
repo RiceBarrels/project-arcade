@@ -8,7 +8,7 @@ import { PREVIEW_CONVERSATION_ID, previewFeedPage, previewParams } from "@/lib/m
 // write-blocked browser runs can page and poll.
 //   ?before=<seq>  an older page: FeedPage
 //   ?after=<seq>   everything since: FeedDelta, or {changed:false} when nothing has a newer seq
-// 401 {error:"signed_out"}; 404 {error:"not_found"} for an id that isn't one of your chats
+// 401 {error:"signed_out"}; 503 {error:"unavailable"} while Auth is unreachable; 404 {error:"not_found"} for an id that isn't one of your chats
 // (no rows either way); 400 {error:"invalid"}.
 // "preview" is the fixture chat of /messages/preview (?as=lender|borrower, ?state=...):
 // pages come from lib/mock-messages.ts and a poll never finds anything new.
@@ -24,6 +24,8 @@ function seqParam(raw: string | null) {
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ conversationId: string }> }) {
   const [{ conversationId }, userId] = await Promise.all([params, getCurrentUserId()]);
+  // Auth unreachable: 503, so the chat keeps polling (a 401 would stop it for good).
+  if (userId === undefined) return reply({ error: "unavailable" }, 503);
   if (!userId) return reply({ error: "signed_out" }, 401);
   const search = request.nextUrl.searchParams;
   const before = seqParam(search.get("before"));

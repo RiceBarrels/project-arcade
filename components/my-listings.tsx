@@ -28,10 +28,13 @@ import type { Item } from "@/lib/domain";
 // Edit (/item/<id>/edit) can add photos to it and relist it in one save.
 // Delete removes the row, then its photos, and is refused while a request or
 // loan is open.
+// `copy`: the page's last-seen copy (components/last-seen/lending-view.tsx):
+// listings without ids, so no links, and every action disabled. `ids` prefixes
+// the heading's id, as the copy and the page can be in the document together.
 
 export type MyListing = Pick<Item, "id" | "title" | "category" | "photos" | "status"> & { openLoan: boolean };
 
-export function MyListings({ items }: { items: MyListing[] }) {
+export function MyListings({ items, copy = false, ids = "lending" }: { items: MyListing[]; copy?: boolean; ids?: string }) {
   const t = useT();
   const router = useRouter();
   const [notice, setNotice] = useState("");
@@ -50,9 +53,9 @@ export function MyListings({ items }: { items: MyListing[] }) {
   };
 
   return (
-    <section aria-labelledby="my-listings" className="space-y-4">
+    <section aria-labelledby={`${ids}-my-listings`} className="space-y-4">
       <div className="space-y-1">
-        <h2 id="my-listings" ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
+        <h2 id={`${ids}-my-listings`} ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
           {t("Your listings")}
         </h2>
         {items.length > 0 && <p className="text-sm">{t("Taken-down listings are only visible to you. You can relist them any time.")}</p>}
@@ -72,14 +75,14 @@ export function MyListings({ items }: { items: MyListing[] }) {
         </p>
       ) : (
         <ul className="grid gap-x-8 gap-y-6 md:grid-cols-2">
-          {items.map((item) => (
-            <li key={item.id}>
+          {items.map((item, i) => (
+            <li key={copy ? i : item.id}>
               {/* A flat row (no card): photo, title and status, then the actions. */}
               <div className="space-y-3">
                 <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1">
                   <ItemPhoto item={item} sizes="64px" className="row-span-2 size-16 rounded-lg" artClassName="p-1" />
                   <div className="min-w-0 text-base font-bold">
-                    {item.status === "hidden" ? (
+                    {item.status === "hidden" || copy ? (
                       <bdi>{item.title}</bdi>
                     ) : (
                       <Link href={`/item/${item.id}`} className="underline-offset-4 hover:underline">
@@ -95,13 +98,19 @@ export function MyListings({ items }: { items: MyListing[] }) {
                   <p className="text-sm">{t(NO_PHOTOS_RELIST)}</p>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <Button asChild variant="outline">
-                    <Link href={`/item/${item.id}/edit`}>{t("Edit")}</Link>
-                  </Button>
+                  {copy ? (
+                    <Button variant="outline" disabled>
+                      {t("Edit")}
+                    </Button>
+                  ) : (
+                    <Button asChild variant="outline">
+                      <Link href={`/item/${item.id}/edit`}>{t("Edit")}</Link>
+                    </Button>
+                  )}
                   {item.status === "available" && (
                     <Button
                       variant="outline"
-                      disabled={pending}
+                      disabled={pending || copy}
                       onClick={() => run(() => setListingStatus(item.id, "hidden", t.locale), t("Taken down: {title}.", { title: item.title }))}
                     >
                       {t("Take down")}
@@ -109,7 +118,7 @@ export function MyListings({ items }: { items: MyListing[] }) {
                   )}
                   {item.status === "hidden" && item.photos.length > 0 && (
                     <Button
-                      disabled={pending}
+                      disabled={pending || copy}
                       onClick={() => run(() => setListingStatus(item.id, "available", t.locale), t("Relisted: {title}.", { title: item.title }))}
                     >
                       {t("Relist")}
@@ -117,7 +126,7 @@ export function MyListings({ items }: { items: MyListing[] }) {
                   )}
                   <Button
                     variant="outline"
-                    disabled={pending}
+                    disabled={pending || copy}
                     onClick={() => {
                       // Same rule as the database (supabase/11): say so before asking to confirm.
                       if (item.openLoan) {

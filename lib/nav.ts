@@ -1,19 +1,21 @@
 import { msg } from "@/i18n/msg";
 import { isLocale } from "./site";
 
-// Mobile navigation model (docs/copy-en.md 18.2): four tab pages, and
+// Mobile navigation model (docs/copy-en.md 18.2, 41.4): three tab pages, and
 // everything opened from them (an item, a thread, settings, the queue)
-// pushed on top. A search or a chip on Home stays on Home (the results show
-// there, components/catalogue/params.ts), so it doesn't slide. Following a link slides forward, Back slides back,
-// switching tabs doesn't slide (linkDirection below).
+// pushed on top. Me is a round button in the top bar (components/mobile/
+// top-bar.tsx) whose page is pushed too, with its own sub-pages under it. A
+// search or a chip on Home stays on Home (the results show there,
+// components/catalogue/params.ts), so it doesn't slide. Following a link
+// slides forward, Back slides back, switching tabs cross-fades in place
+// (linkDirection below; the tab bar and the site name: nav-effects.tsx).
 
-export type TabKey = "home" | "lending" | "messages" | "me";
+export type TabKey = "home" | "lending" | "messages";
 
 export const TABS: { key: TabKey; href: string; label: string }[] = [
   { key: "home", href: "/", label: msg("Home") },
   { key: "lending", href: "/lending", label: msg("Lending") },
   { key: "messages", href: "/messages", label: msg("Messages") },
-  { key: "me", href: "/profile", label: msg("Me") },
 ];
 
 /** Path segments after the locale, e.g. "/zh/item/abc" -> ["item", "abc"]. */
@@ -24,8 +26,9 @@ function segments(pathname: string) {
 
 /**
  * Which bottom tab a path belongs to (null for pages outside the tabs, like
- * /login). Items belong to Home (the search, chips and rows start there);
- * the queue and the language page to Me, where their rows are.
+ * /login, and for Me and its sub-pages: Me is pushed from the top bar, and
+ * its pages have a back bar, not the tab bar). Items belong to Home (the
+ * search, chips and rows start there).
  */
 export function activeTab(pathname: string): TabKey | null {
   const [first = ""] = segments(pathname);
@@ -37,20 +40,14 @@ export function activeTab(pathname: string): TabKey | null {
       return "lending";
     case "messages":
       return "messages";
-    case "profile":
-    case "settings":
-    case "queue":
-    case "language":
-    case "appearance":
-      return "me";
     default:
       return null;
   }
 }
 
-// Single-segment pages reached from a tab rather than being one.
+// Single-segment pages reached from a tab (or Me's button) rather than being one.
 const SUBPAGES = new Set([
-  "queue", "language", "appearance", "settings", "terms", "privacy", "forgot-password", "reset-password", "check-email", "verify-failed", "welcome",
+  "profile", "queue", "language", "appearance", "settings", "terms", "privacy", "forgot-password", "reset-password", "check-email", "verify-failed", "welcome",
 ]);
 
 /**
@@ -66,8 +63,9 @@ export function isTopLevel(pathname: string) {
 /**
  * Slide direction for following a link: a link always pushes a new page, so
  * it slides forward, wherever it leads (a thread to a profile, an item to the
- * queue). Two exceptions stay instant: top-level page to top-level page (the
- * tab bar, the top bar's name), and the same page in another language. Going
+ * queue). Two exceptions stay instant: top-level page to top-level page (a
+ * link to /login; the tab bar and the top bar's name never get here: they
+ * cross-fade, nav-effects.tsx), and the same page in another language. Going
  * back is never a link's job: the Back button and the browser's history do it
  * (components/mobile/top-bar.tsx, nav-effects.tsx).
  */

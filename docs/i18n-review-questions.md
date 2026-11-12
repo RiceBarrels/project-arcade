@@ -181,3 +181,12 @@ Machine-assisted, not reviewed by a native speaker. Points for the owner's open 
 - **tl:** English is "English" (as the dictionary already writes it) next to Tagalog spellings such as "Hapones" and "Biyetnames"; "Ingles" and "Vietnamese" are the alternatives.
 - **zh-hant:** Tagalog is 他加祿文, to match the 文 ending of the other names; 他加祿語 is the more usual name in Taiwan.
 - **ar:** Tagalog is التاغالوغية, a transliteration that is not common; the short docked label is إعدادات (without the article) so it appears inside إعدادات الحساب.
+
+## Round of 2026-11-06: stepped sign-in and sign-up, the Me button, the privacy paragraph
+
+Machine-assisted, not reviewed by a native speaker. Points for the owner's open list:
+
+- **"One last check":** es "Un último detalle" (one last thing), pt "Uma última conferida" (casual Brazilian), vi "Kiểm tra lần cuối" (may read flat; "Xác nhận lần cuối" is the alternative), ko 마지막으로 확인해 주세요 (a request; 마지막 확인 is shorter).
+- **ja:** "Which city are you in?" is どの市区町村にいますか？ (literal, like the English); お住まいの市区町村は？ ("live in") may read more naturally.
+- **Page names in What's new:** fr and tl put « Moi » / "Ako" in quote marks so they read as a name; vi puts "Tôi" in quotes in the privacy paragraph so it isn't read as "I"; zh-hant drops "your" before 「我的」 in What's new.
+- **Privacy paragraph:** zh writes `[NEEDS REVIEW:` without a space after the colon, as every marker on the zh page does. The quoted plan heading "Answers to 5号's cache questions" stays in English in every language so it can be found in the plan.

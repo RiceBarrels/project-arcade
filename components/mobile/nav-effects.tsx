@@ -8,11 +8,13 @@ import { ENTRY_KEY, entryKeyOf, entryWritten, followScroll, newEntryKey } from "
 // Page-wide listeners for the phone layout. Renders nothing.
 // - Slide direction: sets <html data-nav="forward"> just before a link is
 //   followed, so the page transition CSS (globals.css) pushes the new page in.
-//   Every link pushes (lib/nav.ts linkDirection), except a tab-bar tap (a
-//   switch, instant) and a link marked data-direction="back" ("Back to your
-//   listings"), which slides back. The Back button sets its own
-//   ("back-root", or "back" for its fallback link). Each direction is cleared
-//   only by whoever set it (a token), never one set later.
+//   Every link pushes (lib/nav.ts linkDirection), except a tab: a tap in the
+//   tab bar or on the top bar's site name ("tab": a short cross-fade in
+//   place, nothing under Reduce Motion), and a link marked
+//   data-direction="back" ("Back to your listings"), which slides back. The
+//   Back button sets its own ("back-root", or "back" for its fallback link).
+//   Each direction is cleared only by whoever set it (a token), never one set
+//   later.
 // - In-app history depth: every history entry this tab creates on the site
 //   carries __paDepth (how many site entries lie behind it), so the Back
 //   button knows whether history.back() stays on the site.
@@ -45,7 +47,7 @@ import { ENTRY_KEY, entryKeyOf, entryWritten, followScroll, newEntryKey } from "
 //   turns true, get [data-flash] for a moment, so the grow-in, pop or shake
 //   plays on that real change only, never again when a page is shown again.
 
-type Direction = "forward" | "back" | "back-root";
+type Direction = "forward" | "back" | "back-root" | "tab";
 
 const DEPTH_KEY = "__paDepth";
 
@@ -79,6 +81,11 @@ function currentDepth() {
  */
 export function canGoBackInApp(skip = 0) {
   return currentDepth() - skip > 0;
+}
+
+/** The current entry's depth among the site's entries (step forms: components/steps/use-step-flow.ts). */
+export function historyDepth() {
+  return currentDepth();
 }
 
 /**
@@ -200,7 +207,7 @@ function jumpWhenShown(id: string) {
   stopWaiting = stop;
 }
 
-const TAP_TARGETS = "button:not(:disabled), [role='button'], [data-bottom-nav] a";
+const TAP_TARGETS = "button:not(:disabled), [role='button'], [data-bottom-nav] a, a[data-bar-me]";
 
 const FLASH_TARGETS = "[data-slot='checkbox'], [data-slot='radio-group-item']";
 const flashTimers = new WeakMap<Element, number>();
@@ -258,8 +265,13 @@ export function NavEffects() {
         return;
       }
       if (url.pathname === location.pathname) return;
-      const dir = a.closest("[data-bottom-nav]")
-        ? null
+      // A tab (the tab bar, or the site name to Home): a switch, not a step deeper. Under Reduce Motion
+      // nothing moves at all (the CSS asks for no-preference too).
+      const tab = a.closest("[data-bottom-nav], [data-bar-logo]");
+      const dir = tab
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? null
+          : "tab"
         : a.dataset.direction === "back"
           ? "back"
           : linkDirection(location.pathname, url.pathname);

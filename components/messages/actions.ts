@@ -35,7 +35,7 @@ import type {
 import { DEFAULT_LOCALE, isLocale, localePath, type Locale } from "@/i18n/config";
 import { cardActionAllowed, cardView, handoffTime, sameTime } from "@/lib/cards";
 import { getCardLoans, getCardOffers, getConversationView, getFeedDelta, getMeetingPlaces, getStartTarget } from "@/lib/data/conversations";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { dueAtAllowed, dueAtProblem, isUuid, MESSAGE_MAX, WRITES_ENABLED } from "@/lib/domain";
 import { MOVE_TAGS, runMove } from "@/lib/loan-moves";
 import {
@@ -104,7 +104,9 @@ export async function sendMessage(input: SendMessageInput, locale?: unknown): Pr
   }
   const checked = checkBody(input.body);
   if ("error" in checked) return { ok: false, error: checked.error };
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: SEND_ERROR };
   if (!user) signIn(toLocale(locale));
 
   const supabase = await createClient();
@@ -139,7 +141,9 @@ export async function startConversation(input: StartConversationInput, locale?: 
   }
   const checked = checkBody(input.body);
   if ("error" in checked) return { ok: false, error: checked.error };
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: SEND_ERROR };
   if (!user) signIn(toLocale(locale));
   if (otherId === user.id) return { ok: false, error: SEND_ERROR };
 
@@ -174,7 +178,9 @@ export async function confirmAdult(input: ConfirmAdultInput, locale?: unknown): 
   if (!WRITES_ENABLED || !(typeof conversationId === "string" ? isUuid(conversationId) : typeof otherId === "string" && isUuid(otherId))) {
     return { ok: false, error: ADULT_CONFIRM_ERROR };
   }
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: ADULT_CONFIRM_ERROR };
   if (!user) signIn(toLocale(locale));
   if (!user.over_18_confirmed) {
     const supabase = await createClient();
@@ -292,7 +298,9 @@ export async function cardAction(input: CardActionInput, locale?: unknown): Prom
     note = typeof input.note === "string" ? chars(input.note.trim()).slice(0, 1000).join("") : "";
     if (chars(note).length < DAMAGE_NOTE_MIN) return { ok: false, error: DAMAGE_NOTE_SHORT, delta: null };
   }
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: CARD_FAILED, delta: null };
   if (!user) signIn(toLocale(locale));
 
   const card = await readCard(cardId);

@@ -281,9 +281,11 @@ Style (updated 2026-11-01): the existing illustrations keep their drawing as des
 
 **Title:** Privacy policy
 
-**Last updated:** Nov 5, 2026
+**Last updated:** Nov 6, 2026
 
 > **Messages batch:** the changes for messages, chats, loan cards and blocking (section 39.18) are in this section since 2026-11-05, and in docs/legal-drafts and content/legal in all 12 languages. They ship with the messages batch code.
+
+> **Next batch (section 41.5):** the paragraph about the copy of pages kept on the device (after the local storage paragraph) is in this section since 2026-11-06, and in docs/legal-drafts and content/legal in all 12 languages (translated the same day after 4号's check of the English, machine-assisted). It ships with the next batch code.
 
 > **TODO before launch:** set the real publish date in "Last updated" on both the terms (section 8) and the privacy policy (section 15). Today's Oct 20, 2026 is a draft date. Update all translated copies too. From then on, change the date whenever the content changes.
 
@@ -359,6 +361,8 @@ Cookies: the site sets only cookies it needs to work (two kinds, plus a third du
 - While the private beta password is switched on, an access cookie called pa_access remembers that you entered the password. It lasts 30 days and contains no personal information. We stop setting it when the password is switched off. [NEEDS REVIEW: checked in code on 2026-11-03 (4号, R4 item 14): pa_access lasts 30 days (lib/access.ts) and is set only by /access/check when SITE_ACCESS_PASSWORD is set; the language cookie lasts 1 year (components/locale-switcher.tsx).]
 
 The site also stores your vibration setting, your theme choice (Light or Dark; nothing is stored if you leave it on System), your progress through the welcome screens, whether the home page should skip asking for your location (set when you say no or a question gets no answer, removed when you say yes; it holds no position) and, after an address lookup, the time of the last lookup (so lookups stay at least a second apart) in your browser's local storage on your own device. For the current session it may also note that lookups switched to the backup service. These are not cookies and are not sent to us. [NEEDS REVIEW: the two lookup entries from 4号's check of the G build on 2026-11-03; the location entry (pa:location-ask) from the home location change, 2026-11-03.]
+
+While you are signed in, the site also keeps a copy of the item pages you looked at (the last 20, and only listings anyone can see) and of your Me, Lending and Queue pages in your browser's local storage on your device, so it can show that copy, dimmed, while a page loads. The copy holds your own profile (display name, city, the date you joined, bio and stats), what each item showed (title, status, category, condition, fee and damage price, description, and the public area text with the size of its circle), the stage and item title of each of your loans, the title, category and status of each of your listings, the stage of each item you are queued for (waiting, your turn, time's up or claimed) with its title and category, when you last saw each page, a scrambled form of your user ID and of each saved item page's ID (to tell whose copy it is and which item it belongs to), and the web address of each item's first photo. That address is public and contains the lender's and the item's internal IDs. For a listing anyone can see, it is the same address the item page shows to every visitor. The copy doesn't hold other members' names, messages, meeting addresses or coordinates, your location, countdowns, return times, your place in a queue or how many people are waiting. Nothing is kept while you are signed out. On this device, all of it is deleted when you sign out, when you delete your account, and when another member signs in here. If you delete your account, a copy on your other devices is deleted the first time the site is opened there after your sign-in has ended, which can take up to about an hour. A copy is never shown more than 7 days after you last saw that page, and an older copy is deleted the next time you open the site; if you don't open the site again, it stays until your browser clears this site's data. It is not a cookie and is not sent to us. [NEEDS REVIEW: from docs/next-batch-plan.md, part C ("Answers to 5号's cache questions" and the allow-lists), checked against lib/last-seen.ts and components/last-seen/ by 1号 and against part C by 4号 (S1, S2, M1, M3; S3 iii on when old copies are deleted), 2026-11-06. "Up to about an hour" assumes the default sign-in token lifetime of 3600 seconds.]
 
 We don't set advertising or cross-site tracking cookies. [NEEDS REVIEW: based on the builder's check of the code on 2026-10-20; recheck when anything is added.] The map is covered in "Location and maps" above.
 
@@ -488,7 +492,11 @@ No emoji; use Lucide icons.
 
 Rule: the site never displays any user's email address, including the user's own. Copy below refers to "your email" or "the address you signed up with" and never shows the address. This supersedes any copy above that shows {email} (see 16c).
 
+Exception (owner, 2026-11-06, next batch; section 41): on the password step of sign-in and sign-up, the form shows back what the person just typed in its email field on this page ("Signing in as {email}", "Signing up with {email}"). It is read from the field in the browser, never loaded from the server, never put in the URL or in the history state, and never stored. Nowhere else shows an address.
+
 ### 17.1 /login
+
+**Next batch (section 41.2):** the form becomes one question per screen at every width: email, then password. The strings below stay; the step headings, the email line and "Change email" are new there.
 
 **Title:** Welcome back
 **Subtitle:** Sign in to see your queue and requests.
@@ -502,6 +510,8 @@ Rule: the site never displays any user's email address, including the user's own
 - Generic: Something went wrong. Please try again.
 
 ### 17.2 /signup
+
+**Next batch (section 41.3):** the form becomes one question per screen at every width, in the owner's order: email, password, display name, city, then the 18+ and terms checks. The strings below stay; the step headings, the email line, "Change email" and the display name hint are new there.
 
 **Title:** Join the arcade
 **Subtitle:** Non-profit, no ads, no site fees.
@@ -696,10 +706,11 @@ Labels, in order: **Home** / **Lending** / **Messages** / **Me**
 (Navigation change of 2026-10-31, user decision. Lucide icons (components/mobile/bottom-nav.tsx): House, Handshake, MessagesSquare, UserRound. All four tabs look the same: Lending is no longer highlighted in red. Messages sits next to Me. All four labels already exist in the code ("Home", "Lending", "Messages", "Me"); no new strings.)
 (Browse and Queue are no longer tabs. There is no separate Browse page any more (2026-11-01): results from the search field and the chips replace the item rows on the home page itself, and the rows come back when the filters are cleared. /browse redirects to the home page (section 31). Queue opens from the round button at the top right of the home top bar, labelled "My queue" (section 31.1). Earlier bar, now gone: Home / Browse / Lending / Queue / Me.)
 Signed out, tapping Lending, Messages or Me goes to sign-in and comes back afterwards (?next=), as before. An item page (/item/{id}) belongs to the Home tab.
+**Next batch (section 41.4):** three tabs, **Home** / **Lending** / **Messages**. Me leaves the bottom bar and becomes a round button at the end of the phone top bar (accessible name "Me", existing). Signed out, tapping Lending or Messages, or the Me button, goes to sign-in and comes back afterwards, as before. No new strings.
 
 ### 18.3 "Me" page entries
 
-The Me page exists only when signed in (signed out, the Me tab goes to sign-in). From the top: profile card, stats, a notice when requests are waiting (section 30.6), then the Lending link (title: Lending, subline: Your listings, and what you have lent out; section 30.1). (The Appearance block left the Me page on 2026-11-01 for its own page, section 35. Since 2026-11-05 that page opens from its own row here, below.)
+The Me page exists only when signed in (signed out, the Me tab goes to sign-in; from the next batch, the Me button in the top bar, section 41.4, which also gives the Me page a back bar and no bottom bar). From the top: profile card, stats, a notice when requests are waiting (section 30.6), then the Lending link (title: Lending, subline: Your listings, and what you have lent out; section 30.1). (The Appearance block left the Me page on 2026-11-01 for its own page, section 35. Since 2026-11-05 that page opens from its own row here, below.)
 
 Phone rows, in this order (changed 2026-11-05, owner request, section 40):
 - **My queue** (subline: Your place in any queues)  (both existing; the queue button otherwise lives only on the home top bar)
@@ -1033,6 +1044,14 @@ A public page listing what changed on the site, newest first. One sentence per e
 **Label for the not-yet-released group:** Coming soon
 
 ### Release groups (newest first)
+
+**Coming soon** (the next batch, section 41; written 2026-11-06; content/changelog.ts has date null, shown as "Coming soon", until the real ship date is set at release)
+- Heading: Sign in step by step, and a new Me button
+- Signing in and signing up now ask one thing per screen. Tap Back or swipe back to change an answer.
+- On a phone, Me is now a round button in the top bar, and the bottom bar has three tabs.
+- Switching tabs on a phone now fades from one page to the next.
+- While you're signed in, item pages and your Me, Lending and Queue pages show what you saw last time, dimmed, while they load. That copy stays on your device and is cleared when you sign out.
+(No bullet promises speed. "Top bar", not "top right", so it holds in Arabic too. "Signing in and signing up" covers every screen size: the steps are not phone-only. The last bullet says "while you're signed in" because nothing is kept while signed out, section 41.5.)
 
 **2026-11-06, first group** (the messages release, sections 39 and 40; written 2026-11-06 with date null, shown as "Coming soon", and given the ship date on release day, 2026-11-06 in UTC as content/changelog.ts uses)
 - Heading: Chat with any member
@@ -1622,6 +1641,10 @@ User decision 2026-10-31: the home page (phones and desktop) is laid out like a 
 **Queue button (round, icon only, top right of the home top bar)**
 - Screen reader label: My queue  (existing: header link and queue page title)
 - Icon: Lucide ListOrdered, as in the desktop header link, decorative (aria-hidden). No count badge.
+
+**Me button (next batch, section 41.4; round, at the end of the phone top bar, after the queue button on Home)**
+- Screen reader label: Me  (existing: the old bottom-bar tab label)
+- Icon: our own Me icon from the bottom bar, with its tap animation (none under Reduce Motion), decorative. Hidden on /login and /signup.
 
 ### 31.2 Search field
 
@@ -2616,3 +2639,77 @@ Folded into the messages batch (the owner chose this; it ships with it). Coordin
 
 **Privacy page pointer (coordinator's call, 2026-11-05):** "unblock them in Settings" became "unblock them in Account settings" in section 15, in 39.18 and in all 12 privacy pages (docs/legal-drafts and content/legal, byte copies checked with cmp; each translation uses its dictionary's "Account settings"). Only that label changed: it is a pointer to a UI label, not new legal wording. `updated:` stays 2026-11-05, since these files already changed in this unreleased batch.
 **Not changed:** the footer language menu still switches at once, without the dialog (the owner's request was for the page). The copy-<code>.md docs are not updated for this section (deferred, like section 39), except their section 15, which mirrors the privacy pages.
+
+## 41. Sign-in and sign-up step by step, the Me button, and the copy of pages on the device (next batch, 2026-11-06)
+
+Source: docs/next-batch-plan.md (the answers, parts A to D, and "Copy 5号 needs"). Nothing here is live until the next batch ships. Every string is new unless marked existing. 1号 and 6号 wire the UI, 1号 runs `bun run i18n:extract`. Translated in all 11 languages on 2026-11-06 (machine-assisted, not reviewed by native speakers; docs/i18n-dictionary-notes.md). Voice: game-style, friendly, direct; no emoji. The tab cross-fade (part B) has no strings.
+
+### 41.1 Shared by both forms
+
+- **Step 1 heading (sign-in and sign-up, one key):** What's your email?
+- **Email line on the password step, sign-in:** Signing in as {email}
+- **Email line on the password step, sign-up:** Signing up with {email}
+  ({email} is exactly what the person typed in the email field on this page, shown in a `<bdi dir="auto">`. It is never translated, never loaded from the server and never stored: the section 17 exception.)
+- **Link-styled button after the email line:** Change email
+  (One key that is both the visible text and the accessible name, so no aria-label is needed. It does what Back does on the password step: back to the email step.)
+- **Progress, screen readers only (in each field's description):** Step {n} of {total}  (existing, 38.1)
+- **Buttons under the field:** Next (existing) on every step but the last; Back (existing) from the second step on. On the last step the one submit button says Sign in / Signing in… or Create account / Creating account… (all existing).
+- The page titles and subtitles stay above the steps (17.1, 17.2). There is no server call before the last step, so no step ever says whether an account exists.
+
+### 41.2 Sign-in steps
+
+1. **What's your email?** Label "Email" (existing). "New here? Create an account" (existing) stays below the form.
+2. **Enter your password** The email line and Change email (41.1), label "Password", "Forgot your password?" (existing; it sits on this step), then Sign in.
+
+- **Errors, all existing:** step 1 "Please enter a valid email address."; after submit, on step 2: "That email or password isn't right. Try again.", "Please verify your email before signing in." with "Resend verification email", "Too many tries. Please wait a few minutes and try again.", "Something went wrong. Please try again."
+- **New error, step 2, when Next or Sign in is tapped with the password empty:** Please enter your password.
+  (Without it an empty password would reach the server and come back as "That email or password isn't right", which is wrong when nothing was typed. It says nothing about accounts.)
+
+### 41.3 Sign-up steps (the owner's order)
+
+1. **What's your email?** (the same key as sign-in) Label "Email" (existing). "Already have an account? Sign in" (existing) stays below the form.
+2. **Choose a password** The email line and Change email (41.1), label "Password", hint "At least 8 characters." (both existing), then Next.
+3. **What should we call you?** Label "Display name" (existing).
+   - **Hint (new):** Anyone visiting the site can see this name.
+     (The step now stands alone, and the name is public: the profile record can be read by anyone, section 15.)
+4. **Which city are you in?** Label "City (optional)" (existing).
+   - **The button says Skip (existing) while the field is empty, and Next once something is typed**, the same as the listing form's optional description step (38.2). Both move on; the field stays optional.
+5. **One last check** "I'm 18 or older." with its helper "You must be at least 18 to use this site.", and the terms line "I agree to the Terms of use and Privacy policy." (all existing), then Create account. ("One last check" and not "Almost there", which the page after submit already says.)
+
+- **Errors, all existing, each on its own step:** "Please enter a valid email address."; "Your password needs at least 8 characters.", "Please choose a stronger password (at least 8 characters)."; "Please add a display name (up to 60 characters)."; "Please keep this under 80 characters."; "You need to be 18 or older to join.", "Please agree to the Terms of use and Privacy policy to continue."; and on the last step "We couldn't create your account. Please check your details and try again.", "Please wait a moment before asking for another email.", "Something went wrong. Please try again."
+- A server error after submit goes back to the earliest step with a field error, in this order (plan A, Moving between steps).
+- **On submit:** the neutral "Almost there. If this address can be used to sign up, you'll get an email from us shortly. Follow the link inside to finish." stays (17.2).
+
+### 41.4 The Me button (phones)
+
+- Me leaves the bottom bar, which keeps three tabs: Home / Lending / Messages (18.2).
+- **The button:** round, at the end of the phone top bar (after the "My queue" button on Home), with our own Me icon and its tap animation. **Accessible name: Me** (existing), the same for signed-in and signed-out visitors: the button sits in the static shell and can't know which. Signed out it goes to sign-in, then back to the Me page, like the Me tab today. Hidden on /login and /signup. No new strings.
+- **The Me page** opens as a pushed page with a back bar and no bottom bar. Its sub-pages keep their back bars (Account settings and My queue go back to Me; Language and Appearance go back to Me when signed in, else Home; sections 32 and 35 already say so).
+- The avatar batch keeps the name "Me" when a member's photo replaces the icon.
+
+### 41.5 The copy of pages kept on the device
+
+- **No new strings.** While a member is signed in, item pages and their own Me, Lending and Queue pages show what this device saw last time, slightly dimmed and inert, until the fresh page arrives. No loading or updating text is shown (owner).
+- On those four pages, the existing "Loading…" and "Loading your queue…" become screen-reader only, with or without a copy (coordinator's call, plan C, "The cold-load fallback"). On screen: blank, then the dimmed copy if there is one, then the fresh page. The keys stay; other pages keep their visible "Loading…".
+- **For the owner (4号 (c)):** on a cold load the copy can only appear once the page's scripts have run, so the area is blank for a moment before it.
+- **Privacy page, a new paragraph** right after the local storage paragraph (section 15; docs/legal-drafts and content/legal, all 12 languages; English first, translations after 4号's check), kept separate so the existing paragraph and its marker stay unchanged:
+
+> While you are signed in, the site also keeps a copy of the item pages you looked at (the last 20, and only listings anyone can see) and of your Me, Lending and Queue pages in your browser's local storage on your device, so it can show that copy, dimmed, while a page loads. The copy holds your own profile (display name, city, the date you joined, bio and stats), what each item showed (title, status, category, condition, fee and damage price, description, and the public area text with the size of its circle), the stage and item title of each of your loans, the title, category and status of each of your listings, the stage of each item you are queued for (waiting, your turn, time's up or claimed) with its title and category, when you last saw each page, a scrambled form of your user ID and of each saved item page's ID (to tell whose copy it is and which item it belongs to), and the web address of each item's first photo. That address is public and contains the lender's and the item's internal IDs. For a listing anyone can see, it is the same address the item page shows to every visitor. The copy doesn't hold other members' names, messages, meeting addresses or coordinates, your location, countdowns, return times, your place in a queue or how many people are waiting. Nothing is kept while you are signed out. On this device, all of it is deleted when you sign out, when you delete your account, and when another member signs in here. If you delete your account, a copy on your other devices is deleted the first time the site is opened there after your sign-in has ended, which can take up to about an hour. A copy is never shown more than 7 days after you last saw that page, and an older copy is deleted the next time you open the site; if you don't open the site again, it stays until your browser clears this site's data. It is not a cookie and is not sent to us. [NEEDS REVIEW: the full note is in section 15 and on the privacy pages.]
+
+  (A plain statement of what the plan says the code does: when, what, where, why, what is never kept, when it goes. No legal wording. Not "deleted after 7 days": an old copy is deleted the next time the site is opened (4号 S3 iii). The photo address is named in the list, as the coordinator decided, with its IDs, so the "doesn't hold" sentence stays true. "Fee and damage price" is the item page's price box. "The stage of each of your loans" is the status Lending shows for a loan in progress. If 1号's allow-lists change, this list changes with them.
+  4号's review of the English (2026-11-06), applied the same day: S1, the photo address is the item page's address only for a listing anyone can see (Lending also keeps the first photo of your own taken-down listings; the address is still public); S2, the list adds your own user ID (the user-switch check; "user ID" as elsewhere on the page) and when you last saw each page (the 7-day rule); M1, deletion on this device versus your other devices after an account deletion. Open: 1号 may still change whether the item copy stores the queue count (4号's M3); the coordinator says if the paragraph must follow.
+  1号's check against lib/last-seen.ts and components/last-seen/ (2026-11-06), applied the same day: the Queue copy keeps each entry's stage (waiting, your turn, time's up, claimed) with the item's title and category, never the place in line; the device keeps no plain user or item IDs, only a scrambled form (a hash) of the user ID (the owner record) and of each saved item page's ID (its storage key), so "your own user ID" became "a scrambled form of your user ID and of each saved item page's ID" ("scrambled", not "one-way" or "encrypted": item IDs are public, so a stored hash can be matched against a known ID); the area keeps whether its circle is the wide one ("Within about 7 km" / "Within about 1.5 km"); after an account deletion, other devices clear their copy once the sign-in there has ended, up to about an hour later (tokens are checked locally until they expire, 3600 s by default). The item copy keeps only the status badge, never the queue count, so M3 needs no change unless 1号 changes it.
+  4号's check of part C against this text (2026-11-06): every clause holds, "up to about an hour" included; one omission, filled the same day: Lending keeps the stage and item title of each of your loans and the title, category and status of each of your listings (the listings' first photo is already in the photo clause). Part C is off the [NEEDS REVIEW] note; the marker itself stays, as on every paragraph of the page. The project's sign-in token lifetime can't be read with the tools at hand, so the text assumes the default, 3600 s, and the note says so (coordinator, 2026-11-06). The 11 translations of this round followed the same day.
+  `updated:` 2026-11-06 for now; at release it becomes the real ship date, like the What's new date (4号's M2).)
+
+### 41.6 What's new
+
+The "Coming soon" group at the top of section 26 (Sign in step by step, and a new Me button), date null until the real ship date.
+
+### 41.7 New keys (for `bun run i18n:extract` and the translators)
+
+What's your email? / Enter your password / Choose a password / What should we call you? / Which city are you in? / One last check / Signing in as {email} / Signing up with {email} / Change email / Please enter your password. / Anyone visiting the site can see this name. / and the five What's new strings in section 26 (the heading and four bullets). 16 keys, no plurals, no context keys.
+
+Translators' notes: {email} stays as it is and is shown as typed. "Change email" is a button: an imperative or the language's usual button form. The headings are questions to the person, in the dictionary's usual register for "you". "Which city are you in?" asks for a city or area, as the field "City (optional)" does. "One last check" is a heading before the two checkboxes, not a warning.
+
+**Not changed:** the access password page, forgot password, check email and reset password (one field each). The actions' checks and error messages. The desktop header and its account menu. Home has no copy on the device.

@@ -14,6 +14,17 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    // The next batch (docs/copy-en.md sections 26 and 41): null ("Coming soon") until the real ship date.
+    date: null,
+    heading: msg("Sign in step by step, and a new Me button"),
+    bullets: [
+      msg("Signing in and signing up now ask one thing per screen. Tap Back or swipe back to change an answer."),
+      msg("On a phone, Me is now a round button in the top bar, and the bottom bar has three tabs."),
+      msg("Switching tabs on a phone now fades from one page to the next."),
+      msg("While you're signed in, item pages and your Me, Lending and Queue pages show what you saw last time, dimmed, while they load. That copy stays on your device and is cleared when you sign out."),
+    ],
+  },
+  {
     // The messages release, shipped 2026-11-06 (docs/copy-en.md section 26).
     date: "2026-11-06",
     heading: msg("Chat with any member"),

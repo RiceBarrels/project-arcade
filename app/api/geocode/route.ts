@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
   if (!fromOwnPage(request)) return fail("invalid", 403);
   try {
     const userId = await getCurrentUserId();
+    if (userId === undefined) return fail("unavailable");
     if (!userId) return fail("signed_out");
     if (!WRITES_ENABLED) return fail("unavailable");
 

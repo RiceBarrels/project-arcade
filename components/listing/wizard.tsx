@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
-import { markStepBack, takeStepBack } from "@/components/mobile/nav-effects";
+import { useStepFlow as useSharedStepFlow, usePhone, usePhoneKnown } from "@/components/steps/use-step-flow";
 
 // The listing form on phones (below md): one question per screen, Next and
 // Back, then an overview with Publish (docs/copy-en.md section 38). From md up
@@ -21,7 +21,8 @@ import { markStepBack, takeStepBack } from "@/components/mobile/nav-effects";
 //   refresh replaces the current entry's state), so leaving after a publish
 //   goes back past all of them at once.
 // - A load that lands on a step entry (a reload) has nothing to show there
-//   yet: it starts over (a listing being edited: on the overview).
+//   yet: it starts over (a listing being edited: on the overview), and one
+//   Back from there leaves the page.
 // - Motion: Next slides the current step out towards the start and the next
 //   one in from the end; Back the other way (mirrored right to left). A short
 //   fade instead under Reduce Motion. A swipe-back or the browser's own Back
@@ -38,61 +39,11 @@ export const REVIEW = STEPS.length - 1;
 /** The questions, counted for "Step {n} of {total}" (the overview isn't one). */
 export const QUESTIONS = REVIEW;
 
-const PHONE = "(width < 48rem)";
-const subscribePhone = (onChange: () => void) => {
-  const mq = window.matchMedia(PHONE);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-};
-
-/** Below md, after hydration (the server renders for both: CSS does the hiding). */
-export function usePhone() {
-  return usePhoneKnown() ?? false;
-}
-
-/** Below md (true), from md up (false), or not known yet (null: the server's page, and hydration). */
-export function usePhoneKnown() {
-  return useSyncExternalStore<boolean | null>(subscribePhone, () => window.matchMedia(PHONE).matches, () => null);
-}
-
-type Entry = {
-  step: number;
-  fromReview: boolean;
-  /** Shown by our own slide (Next, our Back, Done), not at once: the phone bar moves with it only then. */
-  slid?: boolean;
-};
-
-function readEntry(start: number): Entry {
-  const s = window.history.state as Record<string, unknown> | null;
-  const step = typeof s?.[STEP_KEY] === "number" ? (s[STEP_KEY] as number) : start;
-  return { step: Math.max(0, Math.min(REVIEW, step)), fromReview: s?.__paFromReview === true };
-}
-
-/** How many step entries the current one sits above the page's own entry, as its state says (null: not said). */
-const stateDepth = () => {
-  const d = (window.history.state as Record<string, unknown> | null)?.__paStepDepth;
-  return typeof d === "number" && d >= 0 ? d : null;
-};
-
-/** The site's motion (app/globals.css, Motion): a duration in ms, and an easing. */
-function motion(name: string, fallback: number) {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const n = parseFloat(v);
-  if (!Number.isFinite(n)) return fallback;
-  return v.endsWith("ms") ? n : v.endsWith("s") ? n * 1000 : fallback;
-}
-const easing = (name: string, fallback: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-
-/** The page's own address (an old ?step from before is dropped). */
-function pageUrl() {
-  const url = new URL(window.location.href);
-  url.searchParams.delete("step");
-  return url.pathname + url.search + url.hash;
-}
+export { usePhone, usePhoneKnown };
 
 /**
- * The step flow. `start`: where a fresh visit begins (0, or the overview when
- * editing). `motionRef`: the element that slides. `onShown(step)`: after a
+ * The step flow (components/steps/use-step-flow.ts), phones only. `start`: where a fresh visit begins
+ * (0, or the overview when editing). `motionRef`: the element that slides. `onShown(step)`: after a
  * step is on screen (focus, scroll).
  */
 export function useStepFlow({
@@ -105,172 +56,10 @@ export function useStepFlow({
   /** After a step is on screen: "init" for the first one (only when it isn't the first step: an edit's overview). */
   onShown: (step: number, how: "push" | "back" | "jump" | "init") => void;
 }) {
-  const t = useT();
-  const phone = usePhone();
-  const [entry, setEntry] = useState<Entry>({ step: start, fromReview: false });
-  // A step change to animate in once its DOM is there: the direction (1 forward, -1 back) and why.
-  const pending = useRef<{ dir: 1 | -1 | 0; how: "push" | "back" | "jump" | "init" } | null>(start === 0 ? null : { dir: 0, how: "init" });
-  const running = useRef<Animation[]>([]);
-  // A step change on its way (a second Next in its fade would push the same step twice).
-  const changing = useRef(false);
-  const shown = useRef(onShown);
-  useEffect(() => {
-    shown.current = onShown;
-  });
-
-  // Step entries above the page's own (Next may rewrite an entry's state, so it is counted here).
-  const depth = useRef(0);
-
-  // A fresh visit never resumes a step it has no answers for. The entry keeps its depth: the step
-  // entries below it are still there, and leaving after a publish goes back past them too.
-  // Only on arrival: when Next shows this page again (Back to it), its effects run again, but the
-  // form still holds its answers and its step.
-  const arrived = useRef(false);
-  useEffect(() => {
-    if (arrived.current) return;
-    arrived.current = true;
-    depth.current = stateDepth() ?? 0;
-    const state = { ...(window.history.state ?? {}) } as Record<string, unknown>;
-    if (!(STEP_KEY in state) && !new URL(window.location.href).searchParams.has("step")) return;
-    delete state[STEP_KEY];
-    delete state.__paFromReview;
-    window.history.replaceState(state, "", pageUrl());
-  }, []);
-
-  const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const stop = () => {
-    for (const a of running.current) a.cancel();
-    running.current = [];
-  };
-
-  /** Shows `next` with a slide (dir), or at once (dir 0). */
-  const show = useCallback(
-    (next: Entry, dir: 1 | -1 | 0, how: "push" | "back" | "jump") => {
-      stop();
-      changing.current = true;
-      const el = motionRef.current;
-      if (!el || dir === 0) {
-        pending.current = { dir: 0, how };
-        setEntry(next);
-        return;
-      }
-      // Out towards where it goes (the start when moving forward), then the new step in from the other side.
-      const x = (t.dir === "rtl" ? -1 : 1) * dir * 24;
-      const out = el.animate(
-        reduce() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: "none", opacity: 1 }, { transform: `translateX(${-x}px)`, opacity: 0 }],
-        { duration: motion("--motion-duration-fade", 150), easing: "ease-in", fill: "forwards" },
-      );
-      running.current = [out];
-      out.onfinish = () => {
-        pending.current = { dir, how };
-        setEntry({ ...next, slid: true });
-      };
-    },
-    [motionRef, t.dir],
-  );
-
-  // The new step is in the DOM: slide it in (before paint), then hand over.
-  useLayoutEffect(() => {
-    const p = pending.current;
-    if (!p) return;
-    pending.current = null;
-    const el = motionRef.current;
-    const out = running.current;
-    if (el && p.dir !== 0) {
-      const x = (t.dir === "rtl" ? -1 : 1) * p.dir * 24;
-      const enter = el.animate(
-        reduce() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `translateX(${x}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
-        reduce()
-          ? { duration: motion("--motion-duration-fade", 150), easing: "ease-out" }
-          : { duration: motion("--motion-duration-fast", 365), easing: easing("--motion-spring", "cubic-bezier(0.3, 0.55, 0.05, 1)") },
-      );
-      running.current = [enter];
-    }
-    for (const a of out) a.cancel();
-    changing.current = false;
-    shown.current(entry.step, p.how);
-  }, [entry, motionRef, t.dir]);
-
-  // Leaving the flow (published): back to the page's own entry first, in one go and silently,
-  // so the next Back leaves the page instead of stepping through emptied steps.
-  const toBase = useRef<(() => void) | null>(null);
-  const leave = useCallback(
-    () =>
-      new Promise<void>((resolve) => {
-        const n = depth.current;
-        if (n === 0) return resolve();
-        // Resolved by the popstate below, or after a moment if the browser never sends one.
-        let settled = false;
-        const done = () => {
-          if (settled) return;
-          settled = true;
-          toBase.current = null;
-          depth.current = 0;
-          resolve();
-        };
-        toBase.current = done;
-        window.setTimeout(done, 800);
-        window.history.go(-n);
-      }),
-    [],
-  );
-
-  // History moves: ours (marked) slide back; the browser's own are instant.
-  useEffect(() => {
-    function onPop() {
-      if (toBase.current) {
-        const done = toBase.current;
-        takeStepBack();
-        setEntry({ step: start, fromReview: false });
-        done();
-        return;
-      }
-      // A step change still fading out (Next, then Back within its fade): it stops, and history decides
-      // which step shows, so the step shown and the history entry never disagree.
-      if (changing.current) {
-        stop();
-        pending.current = null;
-        changing.current = false;
-      }
-      // An entry that says where it is (a step entry rewritten by Next doesn't; then the page's own is meant).
-      depth.current = stateDepth() ?? 0;
-      const animate = takeStepBack();
-      const next = readEntry(start);
-      setEntry((cur) => {
-        if (cur.step === next.step && cur.fromReview === next.fromReview) return cur;
-        const dir = !animate ? 0 : next.step < cur.step ? -1 : 1;
-        // Deferred: show() animates first, then sets the entry.
-        queueMicrotask(() => show(next, dir, animate ? "back" : "jump"));
-        return cur;
-      });
-    }
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, [start, show]);
-
-  /** A new step, as a history entry of its own (only on phones; md+ shows every step). */
-  const goTo = useCallback(
-    (step: number, opts: { fromReview?: boolean } = {}) => {
-      if (!phone || changing.current) return;
-      const next = { step, fromReview: opts.fromReview === true };
-      depth.current += 1;
-      window.history.pushState({ [STEP_KEY]: step, __paFromReview: next.fromReview, __paStepDepth: depth.current }, "", pageUrl());
-      show(next, step >= entry.step ? 1 : -1, "push");
-    },
-    [phone, entry.step, show],
-  );
-
-  /** Our own Back (and Done): back through the history, slid. */
-  const back = useCallback(() => {
-    if (changing.current) return;
-    markStepBack();
-    window.history.back();
-  }, []);
-
-  /** Where the flow is in its history (step entries above the page's own): it changes with every move, at once. */
-  const position = useCallback(() => depth.current, []);
-
-  return { phone, step: entry.step, fromReview: entry.fromReview, slid: entry.slid === true, goTo, back, leave, position };
+  const flow = useSharedStepFlow({ count: STEPS.length, stateKey: STEP_KEY, start, motionRef, onShown, fadeOut: true, restartOnLeave: true });
+  const { goTo: go } = flow;
+  const goTo = useCallback((step: number, opts: { fromReview?: boolean } = {}) => go(step, { fromLast: opts.fromReview }), [go]);
+  return { phone: flow.phone, step: flow.step, fromReview: flow.fromLast, slid: flow.slid, goTo, back: flow.back, leave: flow.leave, position: flow.position };
 }
 
 /**

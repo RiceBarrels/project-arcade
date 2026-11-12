@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, localePath, type Locale } from "@/i18n/config";
 import { isUuid, WRITES_ENABLED } from "@/lib/domain";
 import { parseCell } from "@/lib/location";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
 import { ITEM_OUT } from "@/components/borrowing/shared";
 import { place, saveLocation, type StoredArea } from "./location";
@@ -95,7 +95,9 @@ const sameLocation = (a: ListingLocation, b: ListingLocation) =>
  */
 export async function createListing(itemId: unknown, input: unknown, photoCount: unknown, locale?: unknown): Promise<CreateResult> {
   if (!WRITES_ENABLED || typeof itemId !== "string" || !isUuid(itemId)) return { ok: false, error: LISTING_ERROR };
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: LISTING_ERROR };
   if (!user) redirect(loginRedirect(toLocale(locale)));
 
   const raw = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
@@ -161,7 +163,9 @@ export async function createListing(itemId: unknown, input: unknown, photoCount:
 /** Attaches the uploaded photo paths and makes the listing visible. */
 export async function finishListing(itemId: unknown, paths: unknown, locale?: unknown): Promise<StepResult> {
   if (!WRITES_ENABLED || typeof itemId !== "string" || !isUuid(itemId)) return { ok: false, error: LISTING_ERROR };
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: LISTING_ERROR };
   if (!user) redirect(loginRedirect(toLocale(locale)));
 
   if (
@@ -207,7 +211,9 @@ export async function finishListing(itemId: unknown, paths: unknown, locale?: un
  */
 export async function discardListing(itemId: unknown, paths: unknown, locale?: unknown): Promise<StepResult> {
   if (!WRITES_ENABLED || typeof itemId !== "string" || !isUuid(itemId)) return { ok: false, error: DISCARD_ERROR };
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: DISCARD_ERROR };
   if (!user) redirect(loginRedirect(toLocale(locale)));
 
   const supabase = await createClient();
@@ -253,7 +259,9 @@ export async function discardListing(itemId: unknown, paths: unknown, locale?: u
 export async function updateListing(itemId: unknown, input: unknown, paths: unknown, status: unknown, locale?: unknown): Promise<CreateResult> {
   if (!WRITES_ENABLED || typeof itemId !== "string" || !isUuid(itemId)) return { ok: false, error: EDIT_ERROR };
   if (status !== undefined && status !== "available" && status !== "hidden") return { ok: false, error: EDIT_ERROR };
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so this action's own error, not sign-in.
+  if (user === undefined) return { ok: false, error: EDIT_ERROR };
   if (!user) redirect(`${localePath("/login", toLocale(locale))}?next=${encodeURIComponent(localePath(`/item/${itemId}/edit`, toLocale(locale)))}`);
 
   const list = Array.isArray(paths) ? paths : [];

@@ -2,7 +2,7 @@
 
 import { blockMember } from "@/components/blocks/actions";
 import { isUuid, WRITES_ENABLED } from "@/lib/domain";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
 import { REPORT_DETAILS_MAX, REPORT_DUPLICATE, REPORT_ERROR, REPORT_RATE, REPORT_REASONS } from "./shared";
 
@@ -25,7 +25,9 @@ export async function sendReport(input: {
   alsoBlock?: unknown;
 }): Promise<ReportResult> {
   if (!WRITES_ENABLED) return { ok: false, error: REPORT_ERROR };
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so the plain error (no trip to sign in).
+  if (user === undefined) return { ok: false, error: REPORT_ERROR };
   if (!user) return { ok: false, error: REPORT_ERROR, signedOut: true };
 
   const reason = REPORT_REASONS.find((r) => r.label === input.reason);

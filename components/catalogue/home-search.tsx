@@ -131,14 +131,15 @@ export function HomeSearch() {
         <CatalogueSearch id={IDS.band} />
       </div>
       {/* The docked copy, over the bar's row (its own background is the bar's). Room is kept at the end for
-          "My queue" folded to its icon. Docked state painted by the effect above. */}
+          two round buttons: "My queue" folded to its icon, and Me (44px each, and the bar's gap before each).
+          Docked state painted by the effect above. */}
       <BarFrame transparent className="fixed inset-x-0 top-0 z-40 md:hidden">
         <div
           ref={dock}
           data-dock=""
           inert
           aria-hidden
-          className="me-14 min-w-0 flex-1 [view-transition-class:bar-item] data-docked:pointer-events-auto"
+          className="me-28 min-w-0 flex-1 [view-transition-class:bar-item] data-docked:pointer-events-auto"
         >
           <CatalogueSearch id={IDS.dock} />
         </div>

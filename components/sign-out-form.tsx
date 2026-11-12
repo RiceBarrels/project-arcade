@@ -3,6 +3,7 @@
 import { useT } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
 import { signOut } from "@/lib/auth/actions";
+import { clearSeen } from "@/lib/last-seen";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -23,6 +24,8 @@ export function SignOutForm({ children, ...props }: Omit<React.ComponentProps<"f
       onSubmit={(e) => {
         // Also keeps React from running the action.
         e.preventDefault();
+        // This device's last-seen copies go with the session (without scripts, CacheOwner clears them on the next page).
+        clearSeen();
         const to = localePath("/login?signed_out=1", t.locale);
         void createClient()
           .auth.signOut()

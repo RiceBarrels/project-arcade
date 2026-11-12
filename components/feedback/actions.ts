@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { WRITES_ENABLED } from "@/lib/domain";
-import { getCurrentUser } from "@/lib/data/session";
+import { getCurrentUserOrUnknown } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
 import { FEEDBACK_ERRORS, FEEDBACK_MAX, FEEDBACK_TYPES, REPLY_MAX, type FeedbackType } from "./shared";
 
@@ -36,7 +36,9 @@ export async function sendFeedback(input: {
 }): Promise<FeedbackResult> {
   if (!WRITES_ENABLED) return { ok: false, error: FEEDBACK_ERRORS.failed };
 
-  const user = await getCurrentUser();
+  const user = await getCurrentUserOrUnknown();
+  // Auth unreachable (undefined): not known to be signed out, so the plain error (no trip to sign in).
+  if (user === undefined) return { ok: false, error: FEEDBACK_ERRORS.failed };
   if (!user) return { ok: false, error: FEEDBACK_ERRORS.failed, signedOut: true };
 
   const type = FEEDBACK_TYPES.includes(input.type as FeedbackType) ? (input.type as FeedbackType) : null;

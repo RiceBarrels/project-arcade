@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BodyHeader, BodyHeaderDescription, BodyHeaderTitle } from "@/components/body-header";
+import { SaveLastSeen } from "@/components/last-seen/core";
+import { QueueLastSeen } from "@/components/last-seen/queue";
+import { queueCopy } from "@/components/last-seen/queue-copy";
 import { TopBar } from "@/components/mobile/top-bar";
 import { QueueList, type QueueRow } from "@/components/queue-list";
 import { localePath } from "@/i18n/config";
@@ -23,9 +26,14 @@ export default async function QueuePage() {
         <BodyHeaderTitle>{t("My queue")}</BodyHeaderTitle>
         <BodyHeaderDescription>{t("Your place in line for each item. First come, first served.")}</BodyHeaderDescription>
       </BodyHeader>
-      <Suspense fallback={<p className="font-bold">{t("Loading your queue…")}</p>}>
-        <MyQueue />
-      </Suspense>
+      {/* While it loads, this device's last-seen copy shows, dimmed (components/last-seen; part C of
+          docs/next-batch-plan.md): on screen the fallback is empty, with the loading line for screen readers. */}
+      <div data-last-seen-scope="">
+        <Suspense fallback={<p className="sr-only">{t("Loading your queue…")}</p>}>
+          <MyQueue />
+        </Suspense>
+        <QueueLastSeen />
+      </div>
     </div>
   );
 }
@@ -49,5 +57,10 @@ async function MyQueue() {
   // Open offers first, then by place in line, expired last.
   const rank = (r: QueueRow) => (r.status === "offered" ? 0 : r.status === "expired" ? 2 : 1);
   rows.sort((a, b) => rank(a) - rank(b) || (a.position ?? 99) - (b.position ?? 99));
-  return <QueueList initial={rows} />;
+  return (
+    <div data-last-seen-fresh="">
+      <SaveLastSeen page="queue" data={queueCopy(rows)} />
+      <QueueList initial={rows} />
+    </div>
+  );
 }

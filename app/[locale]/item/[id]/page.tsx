@@ -1,13 +1,10 @@
 import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Clock, ListOrdered, MapPin, UserRound } from "lucide-react";
-import { BodyHeader, BodyHeaderTitle } from "@/components/body-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CategoryIcon } from "@/components/category-icon";
-import { ItemPhoto } from "@/components/item-photo";
-import { PlaceDataCredit } from "@/components/place-data-credit";
+import { SaveLastSeen } from "@/components/last-seen/core";
+import { ItemLastSeen } from "@/components/last-seen/item";
+import { ItemView, LenderRow, ReturnRow, itemCopy } from "@/components/last-seen/item-view";
 import { ReportButton } from "@/components/report-button";
 import { ExpectedBack, MyRequest, RequestForm } from "@/components/request-form";
 import { HashArrival } from "@/components/hash-arrival";
@@ -16,8 +13,8 @@ import { localePath } from "@/i18n/config";
 import { Link } from "@/i18n/link";
 import { alternates, getT } from "@/i18n/server";
 import { getItem, getProfile, itemReturnTime, profileStatsOrNull } from "@/lib/data/catalogue";
-import { getCurrentUser } from "@/lib/data/session";
-import { CONDITION_LABEL, damageLabel, feeLabel, getCategory, type ItemWithQueue } from "@/lib/domain";
+import { getCurrentUser, getCurrentUserOrUnknown } from "@/lib/data/session";
+import { damageLabel, type ItemWithQueue } from "@/lib/domain";
 import { withReturnTime } from "@/lib/data/me";
 import { createClient } from "@/lib/supabase/server";
 import { TopBar } from "@/components/mobile/top-bar";
@@ -36,166 +33,97 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/item/[id
 // #request (Rejoin in the queue, the phone bar's button) is the request box,
 // whatever state it is in; it takes focus when arrived at (HashArrival, which
 // waits for it to stream in).
+// While it loads, a member's device shows its last-seen copy of this item,
+// dimmed (components/last-seen; part C of docs/next-batch-plan.md): on screen
+// the fallback is empty, with "Loading…" for screen readers.
 export default async function ItemPage({ params }: PageProps<"/[locale]/item/[id]">) {
   const t = await getT();
   return (
     <>
       <HashArrival />
-      <Suspense
-        fallback={
-          <>
-            <TopBar back fallback="/" />
-            <p className="font-bold">{t("Loading…")}</p>
-          </>
-        }
-      >
-        <ItemContent params={params} />
-      </Suspense>
+      <div data-last-seen-scope="">
+        <Suspense
+          fallback={
+            <>
+              <TopBar back fallback="/" />
+              <p className="sr-only">{t("Loading…")}</p>
+            </>
+          }
+        >
+          <ItemContent params={params} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ItemLastSeen />
+        </Suspense>
+      </div>
     </>
   );
 }
-
-// The info blocks under the description: flat rows, an icon then the text (no card around them).
-const INFO_ROW = "flex items-start gap-3";
-const INFO_ICON = "mt-0.5 size-5 shrink-0";
 
 async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]">["params"] }) {
   const { id } = await params;
   const item = await getItem(id);
   if (!item) notFound(); // proxy.ts already 404s unknown ids before rendering
   const [lender, lenderStats, t] = await Promise.all([getProfile(item.owner_id), profileStatsOrNull(item.owner_id), getT()]);
-  const category = getCategory(item.category);
   const inLine = item.queue_length;
   const damage = damageLabel(item, t);
-
-  const priceBox = (
-    <div className="rounded-lg bg-accent p-4 text-accent-foreground sm:p-5">
-      <p className="text-sm font-bold">{t("Damage price")}</p>
-      <p className="text-4xl font-bold sm:text-5xl">{damage}</p>
-      <p className="mt-2 text-sm font-medium">
-        {item.damage_waived
-          ? t("The lender has set no charge if this comes back damaged or lost.")
-          : t("What you'd owe the lender if this comes back damaged or lost. Settled directly between you two.")}{" "}
-        {t("The site doesn't collect or hold any money.")}
-      </p>
-      <p className="mt-4 font-bold">
-        {item.is_free ? t("Free to borrow") : t("Fee: {fee} (paid directly to the lender)", { fee: feeLabel(item, t) })}
-      </p>
-    </div>
-  );
+  const view = itemCopy(item);
 
   return (
-    <div>
+    <div data-last-seen-fresh="">
       <TopBar back fallback="/" />
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-8">
-        <div className="space-y-5">
-          <BodyHeader className="gap-y-3">
-            <div className="flex flex-wrap gap-2">
-              <StatusBadge status={item.status} inLine={inLine} />
-              {category && (
-                <Badge variant="outline">
-                  <CategoryIcon slug={category.slug} /> {t(category.name)}
-                </Badge>
-              )}
-              <Badge variant="outline">{t(CONDITION_LABEL[item.condition])}</Badge>
-            </div>
-            <BodyHeaderTitle dir="auto" className="text-3xl sm:text-4xl ltr:text-left rtl:text-right">
-              {item.title}
-            </BodyHeaderTitle>
-          </BodyHeader>
-          <ItemPhoto
-            item={item}
-            preload
-            sizes="(min-width: 1024px) 640px, 100vw"
-            className="aspect-video rounded-lg sm:aspect-[4/3]"
-            artClassName="p-4 sm:p-8"
-          />
-          {/* On phones the price sits right under the photo, above the description. */}
-          <div className="lg:hidden">{priceBox}</div>
-          {item.description && (
-            <p dir="auto" className="whitespace-pre-line text-lg ltr:text-left rtl:text-right">
-              {item.description}
-            </p>
-          )}
-          {/* The public area only (docs/copy-en.md 37.3); the exact address comes with approval. */}
-          {item.approx ? (
-            <section aria-labelledby="meeting-area-title" className={INFO_ROW}>
-              <MapPin aria-hidden className={INFO_ICON} />
-              <div className="min-w-0 flex-1 space-y-1">
-                <h2 id="meeting-area-title" className="font-bold break-words">
-                  {t.rich("Meeting area: {area}", { area: <bdi>{item.city}</bdi> })}
-                </h2>
-                <p className="text-sm">{item.approx.step === 0.05 ? t("Within about 7 km") : t("Within about 1.5 km")}</p>
-                <p className="text-sm">{t("The lender shares the exact address after approving your request.")}</p>
-                <PlaceDataCredit className="pt-1" />
-              </div>
-            </section>
-          ) : (
-            <p className={`${INFO_ROW} font-medium`}>
-              <MapPin aria-hidden className={INFO_ICON} />
-              {t("Meeting area not set yet")}
-            </p>
-          )}
-
-          {item.status === "on_loan" && (
+      {/* Only an item anyone can see is kept (a hidden one is visible to its owner alone). */}
+      {item.status !== "hidden" && <SaveLastSeen page="item" itemId={item.id} data={view} />}
+      <ItemView
+        t={t}
+        item={view}
+        ids="item"
+        slots={{
+          badge: <StatusBadge status={item.status} inLine={inLine} />,
+          returnNote: (
             <Suspense fallback={null}>
               <ReturnTimeNote itemId={item.id} />
             </Suspense>
-          )}
-
-          <section aria-labelledby="queue-title" className={INFO_ROW}>
-            <ListOrdered aria-hidden className={INFO_ICON} />
-            <div className="min-w-0 flex-1 space-y-1">
-              <h2 id="queue-title" className="font-bold">{t.ctx("item page heading", "Queue")}</h2>
-              <p className="text-sm">
-                {inLine > 0
-                  ? t.plural(inLine, "{count} person in line.", "{count} people in line.")
-                  : item.status === "available"
-                    ? t("Nobody in line. Request it and you're first.")
-                    : t("On loan. Join the queue and you're first when it's back.")}
-                <Suspense fallback={null}>
-                  <MyPlace itemId={item.id} inLine={inLine} />
-                </Suspense>
-              </p>
-              <p className="text-xs">{t("When it's your turn you have 48 hours to respond before it passes to the next person.")}</p>
-            </div>
-          </section>
-
-          {lender && (
-            <section className={INFO_ROW}>
-              <UserRound aria-hidden className={INFO_ICON} />
-              <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold">{t("Lender")}</p>
-                  <Link className="inline-flex items-center font-bold underline underline-offset-4" href={`/profile/${lender.id}`}>
-                    <bdi>{lender.display_name}</bdi>
-                  </Link>
-                  {lenderStats && (
-                    <p className="text-sm">
-                      {t("{returned} returned OK · {damaged} came back damaged", {
-                        returned: lenderStats.loans_completed,
-                        damaged: lenderStats.loans_damaged,
-                      })}
-                    </p>
-                  )}
-                </div>
-                <ReportButton target="user" targetId={lender.id} />
+          ),
+          queueText: (
+            <>
+              {inLine > 0
+                ? t.plural(inLine, "{count} person in line.", "{count} people in line.")
+                : item.status === "available"
+                  ? t("Nobody in line. Request it and you're first.")
+                  : t("On loan. Join the queue and you're first when it's back.")}
+              <Suspense fallback={null}>
+                <MyPlace itemId={item.id} inLine={inLine} />
+              </Suspense>
+            </>
+          ),
+          lender: lender && (
+            <LenderRow>
+              <div>
+                <p className="text-xs font-bold">{t("Lender")}</p>
+                <Link className="inline-flex items-center font-bold underline underline-offset-4" href={`/profile/${lender.id}`}>
+                  <bdi>{lender.display_name}</bdi>
+                </Link>
+                {lenderStats && (
+                  <p className="text-sm">
+                    {t("{returned} returned OK · {damaged} came back damaged", {
+                      returned: lenderStats.loans_completed,
+                      damaged: lenderStats.loans_damaged,
+                    })}
+                  </p>
+                )}
               </div>
-            </section>
-          )}
-          <div className="flex items-center gap-3 text-sm">
-            <span>{t("Something wrong with this listing?")}</span>
-            <ReportButton target="listing" targetId={item.id} />
-          </div>
-        </div>
-
-        <aside className="space-y-4 lg:sticky lg:top-[calc(var(--site-header-h)+1rem)] lg:self-start lg:transition-[top] motion-reduce:transition-none">
-          <div className="hidden lg:block">{priceBox}</div>
-          <Suspense fallback={<div className="h-40 animate-pulse rounded-lg bg-muted" aria-hidden />}>
-            <RequestArea item={item} lenderName={lender?.display_name ?? null} />
-          </Suspense>
-        </aside>
-      </div>
+              <ReportButton target="user" targetId={lender.id} />
+            </LenderRow>
+          ),
+          reportListing: <ReportButton target="listing" targetId={item.id} />,
+          request: (
+            <Suspense fallback={<div className="h-40 animate-pulse rounded-lg bg-muted" aria-hidden />}>
+              <RequestArea item={item} lenderName={lender?.display_name ?? null} />
+            </Suspense>
+          ),
+        }}
+      />
 
       <Suspense fallback={null}>
         <StickyRequestBar item={item} damage={damage} />
@@ -258,12 +186,9 @@ async function ReturnTimeNote({ itemId }: { itemId: string }) {
   const due = await itemReturnTime(itemId).catch(() => null);
   if (!due) return null;
   return (
-    <p className={`${INFO_ROW} font-bold`}>
-      <Clock aria-hidden className={INFO_ICON} />
-      <span>
-        <ExpectedBack dueAt={due.due_at} agreed={due.agreed} />
-      </span>
-    </p>
+    <ReturnRow>
+      <ExpectedBack dueAt={due.due_at} agreed={due.agreed} />
+    </ReturnRow>
   );
 }
 
@@ -275,7 +200,9 @@ async function MyPlace({ itemId, inLine }: { itemId: string; inLine: number }) {
 }
 
 async function RequestArea({ item, lenderName }: { item: ItemWithQueue; lenderName: string | null }) {
-  const [user, t] = await Promise.all([getCurrentUser(), getT()]);
+  const [user, t] = await Promise.all([getCurrentUserOrUnknown(), getT()]);
+  // Who is asking can't be told now (Auth unreachable, or the read failed): no box rather than "Sign in".
+  if (user === undefined) return null;
   const canRequest = item.status === "available" && item.queue_length === 0;
   if (!user) {
     return (
@@ -333,7 +260,8 @@ async function RequestArea({ item, lenderName }: { item: ItemWithQueue; lenderNa
 // content and never covers the footer. -mx-4/-mb-8 cancel <main>'s padding.
 // Hidden once a request is sent ([data-request-sent] on the form's success state).
 async function StickyRequestBar({ item, damage }: { item: ItemWithQueue; damage: string }) {
-  const [user, t] = await Promise.all([getCurrentUser(), getT()]);
+  const [user, t] = await Promise.all([getCurrentUserOrUnknown(), getT()]);
+  if (user === undefined) return null;
   if (user?.id === item.owner_id) return null;
   if (user && ((await myQueuePosition(item.id)) || (await myOpenLoan(item.id, user.id)))) return null;
   const canRequest = item.status === "available" && item.queue_length === 0;

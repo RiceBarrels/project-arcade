@@ -490,6 +490,13 @@ export function BodyHeader({ className, children, ...props }: React.ComponentPro
             </button>
           </BarTitle>
           {slots.length > 0 && row(slots, "bar-tools")}
+          {/* Me's round button (top-bar.tsx) at the bar's end, on pages with the layout's bar (no back bar),
+              unless a sign-in or sign-up form hides it: docked buttons sit before it. In the row, so the
+              title's room (the fit above) counts it. */}
+          <span
+            aria-hidden
+            className="size-11 shrink-0 [:root:has([data-back-bar]:not([style*='display:_none']_*))_&]:hidden [body:has([data-auth-steps]:not([style*='display:_none']_*))_&]:hidden"
+          />
         </BarFrame>
       </header>
     </Ctx.Provider>
