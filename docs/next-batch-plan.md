@@ -3,7 +3,7 @@
 Draft by 1号 (code session), 2026-11-06. This revision folds in the answers, 5号's cache questions, 6号's review and 4号's review.
 Moved into docs/ by the coordinator on 2026-11-06, after the messages release (commit 3e36929). Build started the same day; owner: "发布之后直接开始做下一批".
 Order: after the messages release, before the avatar batch.
-Read for this draft: node_modules/next/dist/docs/01-app/02-guides/view-transitions.md, 03-api-reference/02-components/link.md (transitionTypes), 04-functions/cacheLife.md, 01-directives/use-cache-private.md; and the current code named below.
+Read for this draft: node_modules/next/dist/docs/app/guides/view-transitions.md, app/api-reference/components/link.md (transitionTypes), app/api-reference/functions/cacheLife.md, app/api-reference/directives/use-cache-private.md; and the current code named below.
 
 ## ANSWERS (2026-11-06, relayed by the coordinator; (owner) = the owner's own choice, the rest are the coordinator's calls)
 

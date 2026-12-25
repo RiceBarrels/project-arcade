@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: false,
+    // No upgrade reminders in `next dev` / `next build`, and no upgrade block in AGENTS.md (owner, 2026-12-21);
+    // the release session checks security advisories before every release instead.
+    agentUpgrade: false,
     // Real 404 page for proxy-rejected URLs (unknown locale, unknown item/profile id).
     globalNotFound: true,
   },

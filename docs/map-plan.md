@@ -65,7 +65,7 @@ Fallback if the owner wants "any typed place" later: option B restricted to plac
 What CLCAuto told us (via huarenershouche-4b, second-hand; I did not inspect their code): Leaflet used directly, one wrapper loaded with `next/dynamic` and no SSR; OpenFreeMap vector tiles through `@maplibre/maplibre-gl-leaflet`, lazy; own style JSON for light/dark, self-hosted glyphs; OSM raster fallback with a CSS filter in dark; browser-side geocoding Google then Nominatim; no RTL, no rounding, no map privacy text, no keyboard or text alternative.
 
 ### 4.1 Keep
-- One wrapper component, `next/dynamic` with `ssr: false` inside a Client Component. The Next docs in this repo confirm `ssr: false` works only in Client Components and errors in Server Components (`node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md`, **strong**).
+- One wrapper component, `next/dynamic` with `ssr: false` inside a Client Component. The Next docs in this repo confirm `ssr: false` works only in Client Components and errors in Server Components (`node_modules/next/dist/docs/app/guides/lazy-loading.md`, **strong**).
 - OpenFreeMap tiles, own style JSON for light and dark.
 
 ### 4.2 Change
@@ -254,4 +254,4 @@ All of these need the 11 other locales through the usual i18n process.
 - npm metadata for maplibre-gl 6.15.0, leaflet 1.9.4, @maplibre/maplibre-gl-leaflet 0.1.4; dist files from cdn.jsdelivr.net (sizes measured).
 - mapcn: https://www.mapcn.dev, https://www.mapcn.dev/docs, search excerpts on 21st.dev (weak).
 - LG Muenchen I, 3 O 17493/20 (Google Fonts): reported by https://thehackernews.com/2022/01/german-court-rules-websites-embedding.html and https://www.activemind.legal/guides/ruling-google-fonts/ (secondary sources; medium).
-- Repo: `supabase/01-schema.sql`, `components/list-form.tsx`, `app/[locale]/browse/page.tsx`, `components/ui/`, `node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md`, `docs/dark-mode-research.md`.
+- Repo: `supabase/01-schema.sql`, `components/list-form.tsx`, `app/[locale]/browse/page.tsx`, `components/ui/`, `node_modules/next/dist/docs/app/guides/lazy-loading.md`, `docs/dark-mode-research.md`.
