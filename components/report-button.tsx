@@ -152,7 +152,7 @@ export function ReportDialog({
                   ? t.rich("Report sent, and {name} is blocked.", { name })
                   : blocked === false
                     ? t.rich("Report sent, but we couldn't block {name}. Please try blocking again.", { name })
-                    : t("Report sent. Thanks for helping keep the arcade friendly.")}
+                    : t("Report sent. Thanks for helping keep Lanaut friendly.")}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

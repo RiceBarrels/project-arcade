@@ -1,25 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- project-arcade app icon (original, see docs/svg-sources.md): a shipping
-       carton with a label on its front and a round-trip badge (lent out, comes
-       back). Colours: the theme palette (app/globals.css: primary #ff6b6b,
-       secondary #ffd93d, chart-4 #4d96ff, foreground #333333). Everything
-       stays inside the central 60% so the maskable crop never cuts it. -->
-  <rect width="512" height="512" fill="#ff6b6b"/>
-  <g stroke="#333333" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M162 252 L202 212 L382 212 L382 362 L342 402 L162 402 Z" fill="#333333" stroke="none"/>
-    <rect x="146" y="236" width="180" height="150" fill="#ffd93d"/>
-    <path d="M146 236 L186 196 L366 196 L326 236 Z" fill="#ffd93d"/>
-    <path d="M326 236 L366 196 L366 346 L326 386 Z" fill="#ffd93d"/>
-    <path d="M206 236 L246 196" stroke-width="10"/>
-    <rect x="168" y="282" width="92" height="62" rx="6" fill="#fff" stroke-width="10"/>
-    <path d="M186 302 H242 M186 324 H226" stroke-width="10"/>
-  </g>
-  <g stroke="#333333" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <circle cx="358" cy="170" r="50" fill="#333333" stroke="none" transform="translate(10 10)"/>
-    <circle cx="358" cy="170" r="50" fill="#4d96ff"/>
-    <path d="M330 162 A30 30 0 0 1 384 152" stroke="#fff"/>
-    <path d="M372 140 L386 152 L370 162" stroke="#fff"/>
-    <path d="M386 178 A30 30 0 0 1 332 188" stroke="#fff"/>
-    <path d="M344 200 L330 188 L346 178" stroke="#fff"/>
-  </g>
+  <!-- Lanaut app icon (original, see docs/svg-sources.md): "La" with its ring, the first letters of the
+       Lanaut logo (components/brand/lanaut-logo.tsx), on the logo's leaf-shaped block; transparent around
+       the block. Colours: the light theme (app/globals.css: primary #ff6b6b, secondary #ffd93d); an icon
+       file can't read the site's CSS. Used as the SVG favicon and rendered by scripts/generate-icons.tsx
+       to app/favicon.ico and public/icon-192.png / icon-512.png. -->
+  <path fill="#ff6b6b" d="M122.9 0H259.3C394 0 512 113.2 512 254.9V386.9C512 457.1 448.6 512 389.1 512H252.7C118 512 0 398.8 0 257.1V125.1C0 54.9 63.4 0 122.9 0Z"/>
+  <path fill="#ffd93d" fill-rule="evenodd" transform="matrix(1.2 0 0 1.2 -60.9 -4.1)" d="M197 103.2V326H211.4C211.4 320.3 213.7 269 242 269H257V337.2H192.7C172.5 337.2 152.7 317.1 152.7 297.5V145Q152.7 135.5 161.1 127L184.7 103.2ZM375.5 96.3V171.7H322.9C304.7 171.7 287.1 153.8 287.1 136V132C287.1 113.8 304.9 96.3 323.4 96.3ZM369.3 134H317.8A12.5 12.5 0 0 0 305.2 146.6A12.5 12.5 0 0 0 317.8 159.1H369.3ZM375.5 187.3V337.2H316.7C290.3 337.2 275.7 310.2 275.7 264V261.2C275.7 217.7 289.4 187.3 314.5 187.3ZM320.5 202.3V322.2H340.2Q332.1 309 332.1 278V202.3Z"/>
 </svg>

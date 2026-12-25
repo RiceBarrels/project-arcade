@@ -1,4 +1,4 @@
-# project-arcade — translation glossary
+# Lanaut — translation glossary
 
 - **Date:** 2026-10-20 (updated after the round-2 sync: Send feedback, fee wording; then the i18n audit and the privacy "Analytics and cookies" sync, sections 6 and 7). Japanese (ja) rows added 2026-10-21.
 - **Status:** machine-assisted draft — needs native-speaker review. No term below has been reviewed by a native speaker or approved by the user.
@@ -9,7 +9,7 @@ Each language file ends with its own full term table (all candidates and reasons
 
 ## Ground rules for every language
 
-- Kept in English everywhere: `project-arcade`, the `pre-alpha` badge, `DELETE` (code matches it exactly), placeholders `{amount} {item} {left} {Lender} {Name} {n} {email} {listing / user}`, `[contact email]`, `[Link to privacy policy]`.
+- Kept in English everywhere: `Lanaut` (the site name since 2026-12-25: one word, capital L, no å; it replaces project-arcade), the `pre-alpha` badge, `DELETE` (code matches it exactly), placeholders `{amount} {item} {left} {Lender} {Name} {n} {email} {listing / user}`, `[contact email]`, `[Link to privacy policy]`.
 - `[message removed]`: translated since the messages batch (2026-11-05). The database still stores the English text, but the screen shows the dictionary key "[message removed]" in the reader's language, and the privacy page in each language quotes that same translation (square brackets kept). Before, it stayed in English as a database literal.
 - Damage price is never translated as a deposit, escrow or guarantee (the site holds no money).
 - Lender/borrower avoid banking or money-lending words where the language allows.
@@ -74,7 +74,7 @@ The `pre-alpha` badge stays in English in all ten languages and in ja; "(badge o
 | ru | вещи | объявление / выложить | передача | Возвращено в порядке | Повреждено или утеряно |
 | ja | 道具 | 掲載 / 掲載する | 受け渡し | 問題なく返却 | 破損・紛失 |
 
-| Language | the arcade | Report | Me (bottom bar) | tagline "Repeat" | address form (UI; legal pages: see section 4) |
+| Language | the arcade (retired 2026-12-25) | Report | Me (bottom bar) | tagline "Repeat" | address form (UI; legal pages: see section 4) |
 |---|---|---|---|---|---|
 | zh | 街机厅 | 举报 | 我的 | 再来一局 | 你 |
 | zh-hant | 遊樂場 | 檢舉 | 我的 | 再來一局 | 你 |
@@ -93,7 +93,7 @@ The `pre-alpha` badge stays in English in all ten languages and in ja; "(badge o
 1. **Report vs Send feedback.** RESOLVED (2026-10-20): English now has a separate Send feedback entry (section 19); Report is only for abusive, unsafe or fake listings and users. Every language keeps its Report term, which now fits better. See section 5.
 2. **Register on legal pages.** DECIDED by the user (2026-10-20): sections 8 (/terms) and 15 (privacy) use the formal form in every language; all other pages stay informal. See section 4.
 3. **Gender and inclusive language.** es, fr, pt, ru and ar use the masculine as the generic form for lender/borrower/user; Arabic also has gendered "you". Needs a product decision.
-4. **"the arcade".** Chosen words range from a literal arcade (街机厅, 오락실, o fliperama, صالة الأركيد) to the loanword (es, fr, tl, vi, ru, ja アーケード, which in Japanese also means a covered shopping street) to 遊樂場 (zh-hant; can mean a children's playground). Fallback in every language: project-arcade.
+4. **"the arcade".** Chosen words range from a literal arcade (街机厅, 오락실, o fliperama, صالة الأركيد) to the loanword (es, fr, tl, vi, ru, ja アーケード, which in Japanese also means a covered shopping street) to 遊樂場 (zh-hant; can mean a children's playground). Fallback in every language: project-arcade. Retired on 2026-12-25: the rename to Lanaut removed "the arcade" from the site, and "Join the arcade" became "Join Lanaut". The column above stays as a record.
 5. **Variants.** zh-hant is Taiwan-based (Hong Kong terms listed in its file). fr is international French (Quebec terms listed: courriel, fin de semaine, pourriel, témoins). pt is pt-BR only; pt-PT not done (differences listed: tela/ecrã, celular/telemóvel). es is neutral Latin American. vi lists northern/southern word choices. ar uses أكتوبر for October (Levant/Iraq would use تشرين الأول).
 6. **Digits in Arabic.** Recommended Western digits 0-9 used consistently; the alternative is Eastern Arabic ٠-٩.
 

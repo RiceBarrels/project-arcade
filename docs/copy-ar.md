@@ -1,4 +1,4 @@
-# project-arcade — النصوص العربية (مسودة ترجمة v1)
+# Lanaut — النصوص العربية (مسودة ترجمة v1)
 
 - **Language / اللغة:** Arabic / العربية (ar). Modern Standard Arabic (العربية الفصحى المعاصرة)، وليست لهجة محلية.
 - **Date / التاريخ:** 2026-10-20
@@ -12,10 +12,10 @@
 
 1. **Document direction.** For the `ar` locale, render `<html lang="ar" dir="rtl">` (derive both from the locale in `app/[locale]/layout.tsx`). Let components inherit the direction; do not hard-code `dir` on individual components except where noted below (DELETE, email and password inputs).
 2. **Logical CSS only.** Use `margin-inline-start/end`, `padding-inline-start/end`, `inset-inline-start/end`, `text-align: start/end`, `border-inline-start/end`. In Tailwind v4 that means `ms-*`/`me-*`, `ps-*`/`pe-*`, `start-*`/`end-*`, `text-start`/`text-end`, `rounded-s-*`/`rounded-e-*`, `border-s-*`/`border-e-*` instead of `ml`/`mr`/`pl`/`pr`/`left`/`right`/`text-left`/`text-right`. Prefer `gap-*` over `space-x-*`. Check absolutely positioned elements (badges, close buttons, the "pre-alpha" tag, dropdown and select popovers, toasts) and any `translate-x` animation.
-3. **Mirror directional icons:** arrows, chevrons, back/next buttons ("Back to sign in", "Go back", onboarding Next), breadcrumb separators, progress direction, list-item disclosure chevrons, and the curved return arrow and queue direction in the section 14 illustrations (the line of figures should face and move right-to-left). Use `rtl:-scale-x-100` on the icon or swap `ArrowLeft`/`ArrowRight`. **Do not mirror:** the project-arcade logo/wordmark, media controls, check marks, the clock, the "+" icon, the search magnifier, the shield, and any Latin text or digits inside an illustration ("pre-alpha", "1", "48").
+3. **Mirror directional icons:** arrows, chevrons, back/next buttons ("Back to sign in", "Go back", onboarding Next), breadcrumb separators, progress direction, list-item disclosure chevrons, and the curved return arrow and queue direction in the section 14 illustrations (the line of figures should face and move right-to-left). Use `rtl:-scale-x-100` on the icon or swap `ArrowLeft`/`ArrowRight`. **Do not mirror:** the Lanaut logo/wordmark, media controls, check marks, the clock, the "+" icon, the search magnifier, the shield, and any Latin text or digits inside an illustration ("pre-alpha", "1", "48").
 4. **Hard offset shadows.** The neo-brutalism theme uses shadows like `4px 4px 0` (falling bottom-right). In RTL, consider mirroring to `-4px 4px 0` (bottom-left) so the "light source" follows the reading direction; the same applies to the press/hover offset (`translate-x-[2px]` etc.). This is a design call; if adopted, define the x offset as a CSS variable and flip it under `[dir="rtl"]`.
-5. **Digits.** Recommendation: **Western digits 0-9** for all Arabic UI (amounts, counts, times, dates, the onboarding "1 of 4", the "{n} / 2,000" counter), because the strings already mix with Latin runs (DELETE, project-arcade, emails) and the audience may be mixed. Force it in code with the numbering-system extension, e.g. `new Intl.NumberFormat("ar-u-nu-latn", ...)` or `{ numberingSystem: "latn" }`; locales such as `"ar-EG"` and `"ar-SA"` (and in some runtimes plain `"ar"`) default to Eastern Arabic digits (٠١٢٣). Eastern Arabic digits are the alternative; whichever is chosen must be used consistently everywhere, including dates and Intl.DateTimeFormat. This file uses Western digits.
-6. **Bidi isolation.** Wrap every placeholder value and every Latin run in `<bdi>` (or the Unicode isolates FSI U+2068 ... PDI U+2069): `{amount}`, `{item}`, `{Name}`, `{Lender}`, `{left}`, `{n}`, `project-arcade`, `pre-alpha`, `DELETE`, `[contact email]` and any email address, file names such as `supabase/05-messages-and-deletion.sql`, and `iPhone`/`iPad`. Without isolation, trailing punctuation, currency symbols and slashes jump to the wrong side (e.g. "project-arcade." shows the period at the wrong end, "{n} / 2,000" reorders).
+5. **Digits.** Recommendation: **Western digits 0-9** for all Arabic UI (amounts, counts, times, dates, the onboarding "1 of 4", the "{n} / 2,000" counter), because the strings already mix with Latin runs (DELETE, Lanaut, emails) and the audience may be mixed. Force it in code with the numbering-system extension, e.g. `new Intl.NumberFormat("ar-u-nu-latn", ...)` or `{ numberingSystem: "latn" }`; locales such as `"ar-EG"` and `"ar-SA"` (and in some runtimes plain `"ar"`) default to Eastern Arabic digits (٠١٢٣). Eastern Arabic digits are the alternative; whichever is chosen must be used consistently everywhere, including dates and Intl.DateTimeFormat. This file uses Western digits.
+6. **Bidi isolation.** Wrap every placeholder value and every Latin run in `<bdi>` (or the Unicode isolates FSI U+2068 ... PDI U+2069): `{amount}`, `{item}`, `{Name}`, `{Lender}`, `{left}`, `{n}`, `Lanaut`, `pre-alpha`, `DELETE`, `[contact email]` and any email address, file names such as `supabase/05-messages-and-deletion.sql`, and `iPhone`/`iPad`. Without isolation, trailing punctuation, currency symbols and slashes jump to the wrong side (e.g. "Lanaut." shows the period at the wrong end, "{n} / 2,000" reorders).
 7. **Currency and numbers.** Never concatenate a currency symbol by hand. Use `Intl.NumberFormat("ar-u-nu-latn", { style: "currency", currency: "<code>" })`; the symbol position (often after the number in Arabic locales) and spacing come from the locale, and the output contains bidi marks (U+061C ALM / U+200F RLM) that must not be stripped. The currency code is not stated in copy-en.md (data is hosted in Canada; CAD would be "CA$" / "$ كندي" depending on locale), so this needs a decision.
 8. **Arabic punctuation.** Use ، (U+060C) for comma, ؛ (U+061B) for semicolon, ؟ (U+061F) for question mark, and «» for quotes. Any string assembled in code (joined lists, "A / B" labels, "Deleting...") must use these; use `Intl.ListFormat("ar")` for lists. Colons, periods and the three-dot "..." stay as they are.
 9. **Plurals: 6 CLDR categories.** Arabic has zero, one, two, few (n mod 100 = 3-10, e.g. 3-10, 103-110), many (n mod 100 = 11-99, e.g. 11-99, 111), other (e.g. 100-102, 200, and fractions). Do not hard-code ranges; let `Intl.PluralRules("ar")` pick the category. Example for hours: 0 ساعة / ساعة واحدة / ساعتان / 3 ساعات / 11 ساعة / 100 ساعة. Use `Intl.PluralRules("ar")` / ICU MessageFormat, or `Intl.DurationFormat("ar-u-nu-latn", { style: "long" })`, to build `{left}` and anything with `{n}`. The copy is written so `{left}` is a self-contained noun phrase (number plus unit) and no surrounding word agrees with it.
@@ -34,15 +34,15 @@
 
 ## 1. اسم الموقع والشعار (تم الاعتماد)
 
-**اسم الموقع:** project-arcade (لا يُترجم)
+**اسم الموقع:** Lanaut (لا يُترجم)
 **السطر الصغير تحت الاسم:** alpha (لا يُترجم)
 **الشعار:** استعِر المعدّات. أعِد المعدّات. جولة جديدة.
 
-(استُبعدت الخيارات السابقة Gear Arcade وLend Quest وThe Queue. يُكتب الاسم بحروف صغيرة مع شرطة، كما في النطاق.)
+(تغيير الاسم في 2026-12-25 (owner): Lanaut، كلمة واحدة، بحرف L كبير ومن دون å، ولا يُترجم أبدًا. يظهر في الشعار «Låna ut». يبقى النطاق وعنوان المُرسِل project-arcade.ricebarrel.com.)
 
-**تنبيه alpha (في التذييل أو في شريط صغير):** project-arcade في مرحلة alpha. إنها نسخة مبكرة، لذا قد تتغير الميزات والبيانات أو يُعاد ضبطها.
+**تنبيه alpha (في التذييل أو في شريط صغير):** Lanaut في مرحلة alpha. إنها نسخة مبكرة، لذا قد تتغير الميزات والبيانات أو يُعاد ضبطها.
 **النسخة القصيرة (تلميح الشارة):** نسخة مبكرة. قد تتغير بعض الأمور.
-**النسخة الأطول (صفحة «عن الموقع» أو الزيارة الأولى):** وصلت مبكرًا. project-arcade مشروع مجتمعي في مرحلة alpha، فتوقّع بعض النواقص، وميزات تتغير، وإعادة ضبط بين حين وآخر. أخبرنا بما هو معطّل أو مربك عبر «إرسال ملاحظات» (انظر القسم 19).
+**النسخة الأطول (صفحة «عن الموقع» أو الزيارة الأولى):** وصلت مبكرًا. Lanaut مشروع مجتمعي في مرحلة alpha، فتوقّع بعض النواقص، وميزات تتغير، وإعادة ضبط بين حين وآخر. أخبرنا بما هو معطّل أو مربك عبر «إرسال ملاحظات» (انظر القسم 19).
 
 وصف meta قصير (نحو 150 حرفًا): مكتبة إعارة مجتمعية غير ربحية للمعدّات. تصفّح، وانضمّ إلى قائمة الانتظار، واستعِر من أشخاص قريبين منك، ثم مرّرها لغيرك. بلا إعلانات، بلا رسوم للموقع.
 
@@ -208,7 +208,7 @@
 
 **الأزرار:** إرسال البلاغ / إلغاء
 
-**التأكيد:** أُرسل البلاغ. شكرًا لمساعدتك في إبقاء صالة الأركيد مكانًا ودودًا.
+**التأكيد:** أُرسل البلاغ. شكرًا لمساعدتك في إبقاء Lanaut مكانًا ودودًا.
 
 **تأكيد قبل الإرسال:** إرسال هذا البلاغ؟ سنراجعه، لكن قد لا نتمكن من الرد عليك شخصيًا.
 
@@ -291,19 +291,19 @@
 
 الأسلوب (حُدِّث في 2026-11-01): تحتفظ الرسوم الحالية برسمها كما هو موصوف أدناه. بلا ظلال من أي نوع (لا أشكال مُزاحة مرسومة، ولا ظلال CSS على إطار الرسم). تستخدم دائمًا ألوان المظهر الفاتح، حتى في الوضع الداكن (لإطار الرسم نطاق .theme-light)؛ تأتي الألوان من رموز السمة (theme tokens) في app/globals.css فقط (currentColor أو تعبئة من الرموز). يُسمح بالحدود الخارجية السميكة في رسوم SVG الخاصة بنا. بلا تدرّجات لونية، وبلا توهّج. لا emoji في النصوص أو الواجهة؛ استخدم أيقونات Lucide أو هذه الرسوم SVG بدلًا منها. في الوضع الداكن، تأخذ المساحة التي تحمل الرسم خلفية المظهر الفاتح، فيبدو الرسم كما في الوضع الفاتح؛ ويبقى باقي البطاقة داكنًا.
 
-**القسم الرئيسي في الصفحة الرئيسية:** آلة أركيد ضخمة في المنتصف بشاشة عريضة تعرض شبكة من بطاقات المعدّات (كاميرا، وخيمة، وصندوق أدوات بلا مثقاب، وغيتار). يد تمتد من اليسار تحمل صندوقًا، ويد أخرى من اليمين تأخذ واحدًا. بضع نجوم صغيرة أو شرارات حولها.
+**القسم الرئيسي في الصفحة الرئيسية:** منضدة إعارة عليها خيمة وصندوق أدوات وكاميرا، جاهزة للاستعارة. (حُدِّث في 2026-12-25 ليطابق الرسم في components/illustrations/hero.tsx.)
 
-**الخطوة 1، تصفّح:** عدسة مكبّرة كبيرة فوق شبكة من بطاقات المعدّات، وإحدى البطاقات مميّزة بحدّ سميك.
+**الخطوة 1، تصفّح:** شبكة من بطاقات الكتالوج (خيمة وكرة وصندوق وكوب وغيتار)، وعدسة مكبّرة كبيرة تكبّر لعبة (زر تشغيل). (حُدِّث في 2026-12-25 ليطابق components/illustrations/step-browse.tsx.)
 
-**الخطوة 2، احجز دورك:** ثلاث شخصيات صغيرة تقف في صف خلف غرض واحد على منصة، والشخصية الأولى عليها شارة صغيرة فيها «1».
+**الخطوة 2، احجز دورك:** ثلاث شخصيات صغيرة، تكبر كلٌّ منها عن التي خلفها، تقف في صف نحو صندوق له غطاء. (حُدِّث في 2026-12-25 ليطابق components/illustrations/step-queue.tsx.)
 
-**الخطوة 3، استعِر:** يدان تتناقلان صندوقًا بينهما، وفوقهما ختم بسيط بعلامة صح يطفو للدلالة على الموافقة.
+**الخطوة 3، استعِر:** شخصان متقابلان يتناقلان صندوقًا مغلقًا بشريط لاصق، وفوقهما سهم منحنٍ يبيّن اتجاهه. (حُدِّث في 2026-12-25 ليطابق components/illustrations/step-borrow.tsx.)
 
-**الخطوة 4، أعِد:** صندوق يعود على طول سهم منحنٍ نحو الشخص الأول، وعلى الصندوق علامة صح صغيرة، والشخصية التالية في الصف تلوّح.
+**الخطوة 4، أعِد:** صندوق طرد يحيط به سهم إعادة دائري كبير، مع شارة بعلامة صح. (حُدِّث في 2026-12-25 ليطابق components/illustrations/step-return.tsx.)
 
-**الكتالوج فارغ:** رف فارغ تتدلى منه بطاقة وحيدة على شكل بطاقة سعر، وفي طرف الرف زر «+» صغير مستدير.
+**الكتالوج فارغ:** خزانة فارغة من رفّين، وعدسة مكبّرة تُظهر علامة استفهام. (حُدِّث في 2026-12-25 ليطابق components/illustrations/empty-search.tsx.)
 
-**قائمة الانتظار فارغة:** حزام ناقل فارغ أو ممر انتظار فارغ تدخل إليه آثار أقدام، وعلَم صغير عند بداية الصف.
+**قائمة الانتظار فارغة:** عمودا طابور يصل بينهما حبل متدلٍّ، ولا أحد في الطابور، وسهم يشير إلى الأمام. (حُدِّث في 2026-12-25 ليطابق components/illustrations/empty-queue.tsx.)
 
 ## 15. سياسة الخصوصية (مسودة)
 
@@ -471,7 +471,7 @@
 - **تحذير عند وجود إعارات مفتوحة:** لديك أغراض مُعارة أو قيد التنفيذ. يُرجى إنهاؤها أو إلغاؤها قبل حذف حسابك.
 - **تسمية حقل التأكيد:** اكتب DELETE للتأكيد
 - **الأزرار:** حذف حسابي / الإبقاء على حسابي
-- **نجاح:** حُذف حسابك. شكرًا لأنك كنت جزءًا من صالة الأركيد.
+- **نجاح:** حُذف حسابك. شكرًا لأنك كنت جزءًا من Lanaut.
 - **خطأ:** تعذّر حذف حسابك. يُرجى المحاولة مرة أخرى أو التواصل معنا على [contact email].
 
 (أكّد صاحب الموقع: الأغراض التي عرضتها تُحذف مع حسابك. انظر 17.7 للاطلاع على صياغة النافذة الحالية.)
@@ -501,7 +501,7 @@
 - **خطأ عدم التحقق:** يُرجى التحقق من بريدك الإلكتروني أولًا. إعادة إرسال رسالة التحقق.
 
 **إنشاء حساب**
-- **العنوان:** انضمّ إلى صالة الأركيد
+- **العنوان:** انضمّ إلى Lanaut
 - **العنوان الفرعي:** غير ربحي، بلا إعلانات، بلا رسوم للموقع.
 - **الحقول:** الاسم المعروض / البريد الإلكتروني / كلمة المرور / المدينة أو المنطقة
 - **تلميح كلمة المرور:** 8 أحرف على الأقل.
@@ -536,7 +536,7 @@
 
 ### 17.2 /signup
 
-**العنوان:** انضمّ إلى صالة الأركيد
+**العنوان:** انضمّ إلى Lanaut
 **العنوان الفرعي:** غير ربحي، بلا إعلانات، بلا رسوم للموقع.
 **التسميات:** الاسم المعروض / المدينة (اختياري) / البريد الإلكتروني / كلمة المرور
 **تلميح كلمة المرور:** 8 أحرف على الأقل.
@@ -644,7 +644,7 @@
 - **النص الإرشادي في الحقل:** DELETE
 - **الأزرار:** حذف حسابي / إلغاء
 - **تلميح عدم التطابق:** اكتب DELETE تمامًا كما هو معروض للمتابعة.
-- **نجاح:** حُذف حسابك. شكرًا لأنك كنت جزءًا من صالة الأركيد.
+- **نجاح:** حُذف حسابك. شكرًا لأنك كنت جزءًا من Lanaut.
 - **خطأ:** تعذّر حذف حسابك. يُرجى المحاولة مرة أخرى.
 
 ### 17.8 وضع المعاينة
@@ -697,22 +697,22 @@
 **زر الإنهاء في الشاشة الأخيرة يحل محل «التالي»:** ابدأ التصفح
 
 **الشاشة 1: مرحبًا**
-- **العنوان:** مرحبًا بك في project-arcade
+- **العنوان:** مرحبًا بك في Lanaut
 - **النص:** مكتبة غير ربحية للمعدّات، يديرها الجيران. الموقع نفسه لا يتقاضى شيئًا. إنها في مرحلة alpha، لذا قد تتغير بعض الأمور.
 - **الزر:** التالي
-- **الرسم:** آلة الأركيد من القسم الرئيسي، وفوقها علَم ترحيب صغير، وعلى جانبها ملصق صغير جدًا مكتوب عليه «alpha».
+- **الرسم:** رسم القسم الرئيسي (منضدة الإعارة) كما هو. (حُدِّث في 2026-12-25 ليطابق components/mobile/onboarding.tsx.)
 
 **الشاشة 2: الاستعارة والإعادة**
 - **العنوان:** احجز دورك، استعِر، أعِد
 - **النص:** أضِف ما تريده إلى قائمة انتظارك. عندما يحين دورك، لديك 48 ساعة للرد، ثم استلمه وأعِده.
 - **الزر:** التالي
-- **الرسم:** صف من ثلاث شخصيات صغيرة خلف غرض واحد على منصة، والأولى تحمل ساعة صغيرة تُظهر 48.
+- **الرسم:** ثلاث شخصيات صغيرة في صف خلف غرض واحد على منصة، وفوق الأولى شارة ساعة مستديرة عليها 48. (حُدِّث في 2026-12-25 ليطابق components/illustrations/onboarding.tsx.)
 
 **الشاشة 3: قيمة التعويض**
 - **العنوان:** ما هي قيمة التعويض؟
 - **النص:** هي ما ستدين به للمُعير إذا عاد الغرض تالفًا أو فُقد. تسوّيانها مباشرة بينكما؛ والموقع لا يأخذ المال أبدًا.
 - **الزر:** التالي
-- **الرسم:** صندوق عليه بطاقة سعر صغيرة وشرخ، ويدان تتصافحان فوقه، دون ظهور عملات معدنية أو بطاقات.
+- **الرسم:** صندوق مغلق بشريط لاصق، في واجهته شرخ، وتتدلى منه بطاقة سعر على خيط، دون ظهور عملات معدنية أو بطاقات. (حُدِّث في 2026-12-25 ليطابق components/illustrations/onboarding.tsx.)
 
 **الشاشة 4: السلامة و18+**
 - **العنوان:** سلامتك أولًا
@@ -755,7 +755,7 @@
 **السطر الفرعي للمدخل (صفحة «حسابي»):** وجدت عطلًا أو لديك فكرة؟
 
 **عنوان النافذة:** إرسال ملاحظات
-**المقدمة:** project-arcade في مرحلة alpha، لذا تفيدنا ملاحظاتك كثيرًا. أخبرنا بما هو معطّل أو مربك أو ناقص.
+**المقدمة:** Lanaut في مرحلة alpha، لذا تفيدنا ملاحظاتك كثيرًا. أخبرنا بما هو معطّل أو مربك أو ناقص.
 
 **النوع (اختر واحدًا):** عطل / فكرة / غير ذلك
 **تسمية حقل الرسالة:** ما الذي يدور في ذهنك؟
@@ -862,7 +862,7 @@
 
 **عنوان تبويب المتصفح:** نسخة تجريبية خاصة
 **عنوان الصفحة:** نسخة تجريبية خاصة
-**المقدمة:** project-arcade في مرحلة النسخة التجريبية الخاصة. أدخل كلمة مرور الوصول للمتابعة.
+**المقدمة:** Lanaut في مرحلة النسخة التجريبية الخاصة. أدخل كلمة مرور الوصول للمتابعة.
 
 **النموذج**
 - تسمية الحقل: كلمة مرور الوصول
@@ -890,7 +890,7 @@
 
 **عنوان الصفحة وعنوان h1:** ما الجديد
 **عنوان تبويب المتصفح:** ما الجديد
-**المقدمة (سطر واحد):** project-arcade مشروع غير ربحي، ولا يزال في مرحلة alpha. إليك ما غيّرناه حتى الآن.
+**المقدمة (سطر واحد):** Lanaut مشروع غير ربحي، ولا يزال في مرحلة alpha. إليك ما غيّرناه حتى الآن.
 **الحالة الفارغة (لا بنود):** لا شيء هنا بعد. تفقّد الصفحة مجددًا قريبًا.
 **تسمية رابط التذييل:** ما الجديد
 **التسمية بجانب تاريخ كل مجموعة إصدار:** يُعرض التاريخ منسّقًا بلغة الزائر؛ بلا أي كلمة إضافية.
@@ -899,7 +899,54 @@
 
 ### مجموعات الإصدارات (الأحدث أولًا)
 
-**2026-11-04** (تاريخ مؤقت في content/changelog.ts؛ يُضبط تاريخ النشر الفعلي عند الإصدار)
+**2026-12-25** (تغيير الاسم إلى Lanaut، القسم 43 في docs/copy-en.md؛ وافق عليه الـ owner في 2026-12-25؛ التاريخ مؤقت، ويُغيَّر عند الإصدار إن جاء بعد هذا اليوم)
+- العنوان: اسم جديد: Lanaut
+- أصبح اسم الموقع الآن Lanaut، مع شعار جديد.
+- يبقى عنوان الموقع كما هو، وكذلك حسابك وعروضك وقوائم انتظارك ورسائلك.
+
+**2026-12-25** (المرحلة الثانية من الخريطة: تصدر مع المرحلة الثانية؛ التاريخ مؤقت ويُحدَّد عند الإصدار؛ انظر القسم 42.5 في docs/copy-en.md)
+- العنوان: أماكن لقاء دقيقة
+- بعد تسجيل الدخول، ترى الآن مكان اللقاء الدقيق لكل غرض على الخريطة وفي صفحته. ولا يزال الزوار غير المسجّلين دخولهم يرون منطقة تقريبية فقط.
+- هل تعير شيئًا؟ يرى الأعضاء المسجّلون دخولهم الآن مكان اللقاء الدقيق لعروضك، بما في ذلك التي نشرتها من قبل. أما الأعضاء الذين حظرتهم أو الذين حظروك فلا يرون سوى المنطقة التقريبية.
+- إذا كنت تفضّل عدم إظهار باب بيتك، فعدّل العرض وانقل مكان اللقاء إلى مكان عام، مثل مكتبة أو مدخل حديقة.
+
+**2026-12-25**
+- العنوان: خريطة أكبر
+- تملأ الخريطة الشاشة الآن. وعلى الكمبيوتر، تعرض القائمة بجانبها الأغراض الظاهرة أثناء تحريكك للخريطة.
+- أصبحت ألوان الخريطة الآن متوافقة مع ألوان الموقع، ويظهر المزيد من الشوارع والممرات عند التكبير.
+- أصبح التبديل بين «القائمة» و«الخريطة» يتم الآن بانزلاق، وتبقى الخريطة في موضعها نفسه عند العودة إليها.
+
+**2026-11-12**
+- العنوان: تسجيل الدخول خطوة بخطوة، وزر «حسابي» الجديد
+- يطرح تسجيل الدخول وإنشاء الحساب الآن سؤالًا واحدًا في كل شاشة. انقر «رجوع» أو اسحب للرجوع لتغيير إجابة.
+- على الهاتف، أصبح «حسابي» الآن زرًا دائريًا في الشريط العلوي، ويضم الشريط السفلي ثلاثة تبويبات.
+- عند التبديل بين التبويبات على الهاتف، تتلاشى الصفحة الآن تدريجيًا لتظهر التالية مكانها.
+- ما دمت قد سجّلت الدخول، تعرض صفحات الأغراض وصفحاتك «حسابي» و«الإعارة» و«قائمة انتظاري» ما رأيته في المرة السابقة، بشكل باهت، أثناء تحميلها. تبقى هذه النسخة على جهازك، وتُمسح عند تسجيل خروجك.
+
+**2026-11-06**
+- العنوان: الدردشة مع أي عضو
+- يمكنك الآن مراسلة أي عضو من ملفه الشخصي. تجمعكما دردشة واحدة لكل شيء.
+- تظهر الآن الطلبات، والموافقات، والتسليم، والإعادة في تلك الدردشة على شكل بطاقات تردّ عليها بنقرة.
+- يمكنك حظر عضو من ملفه الشخصي أو من دردشتك، والإبلاغ عن رسالة.
+- تعرض شارة على «الرسائل» عدد الدردشات التي تحتاج إلى انتباهك.
+
+**2026-11-06**
+- العنوان: تصميم أنظف، وإعدادات في أماكن جديدة
+- أصبح للموقع تصميم أنظف، بحدود ومربعات أقل.
+- أصبح اسم «الإعدادات» الآن «إعدادات الحساب». وانتقل «المظهر» إلى صفحة «حسابي»، أو إلى القائمة التي تُفتح من اسمك على الكمبيوتر.
+- تعرض صفحة «اللغة» اسم كل لغة بلغتها نفسها وبلغتك، وتسألك قبل التبديل.
+- على الهاتف، يعيدك زر «رجوع» الآن إلى حيث كنت في الصفحة.
+
+**2026-11-04**
+- العنوان: أماكن اللقاء وخريطة وأغراض بالقرب منك
+- أصبح لكل غرض معروض الآن مكان لقاء. حرّك الخريطة تحت الدبوس، وانقر «استخدم هذا المكان»، ثم أضف رقم المبنى إن كان ذلك يساعد. لا يرى الآخرون سوى منطقة تقريبية إلى أن توافق على طلبهم.
+- تعرض الخريطة الأغراض حسب منطقة تقريبية. إذا سمحت بالوصول إلى موقعك، تُفتح على منطقتك، ويعرض لك صف جديد «بالقرب منك» في الصفحة الرئيسية الأغراض القريبة.
+- أصبحت الصفحة الرئيسية تطلب موقعك عند فتحها. إذا رفضت، يبقى كل شيء آخر يعمل. يبقى موقعك على جهازك.
+- عندما يكون موقعك معروفًا، تُفتح قوائم النتائج مرتبة حسب «الأقرب»، وتعرض كل بطاقة المسافة التقريبية.
+- على الهاتف، أصبح عرض غرض يتم الآن سؤالًا واحدًا في كل مرة، مع مراجعة لكل شيء في النهاية. انقر «رجوع» أو اسحب للرجوع لتغيير إجابة.
+- يمكنك إلغاء طلبك ما دام الغرض لم يُسلَّم إليك بعد.
+
+**2026-11-04**
 - العنوان: صفحة «الإعارة» الجديدة ومواعيد الإعادة
 - أُضيفت صفحة جديدة باسم «الإعارة». تعرض ما هو جاهز للتسليم، وما هو مُعار حاليًا، وعروضك.
 - يمكنك الآن تعديل عرضك بعد نشره، بما في ذلك صوره.
@@ -950,7 +997,7 @@
 
 **2026-10-19 (الإصدار الثاني)**
 - العنوان: اسم جديد
-- أصبح اسم الموقع الآن project-arcade، ويحمل شارة pre-alpha.
+- حصل الموقع على اسم جديد وشارة pre-alpha.
 - يمكن الآن تبادل الرسائل بين المستعير والمُعير.
 - يجب أن تتكون كلمات المرور الآن من 8 أحرف على الأقل.
 - رسوم توضيحية مُعاد رسمها للصفحة الرئيسية وصفحة التصفح.
@@ -1676,7 +1723,7 @@
 | handoff | التسليم | التسليم والاستلام، اللقاء | يغطي لحظة تبادل الغرض. للإرجاع نستخدم «الإعادة». |
 | Returned OK | أُعيد بحالة جيدة | أُعيد سليمًا، تمت الإعادة | واضح لا لبس فيه، وأطول قليلًا من الإنجليزية. |
 | Damaged or lost | تالف أو مفقود | به ضرر أو مفقود | قصير ويطابق الشارة في 17.10. |
-| the arcade (Join the arcade، part of the arcade) | صالة الأركيد | صالة الألعاب، الأركيد، المجتمع، project-arcade | تحافظ على روح اللعب، و«أركيد» كلمة معروفة لدى جمهور الألعاب. «صالة الألعاب» وحدها قد تُفهم على أنها مكان حقيقي. |
+| the arcade (أُلغي في 2026-12-25) | — | — | مع تغيير الاسم إلى Lanaut لم تعد «the arcade» مستخدمة: «Join the arcade» أصبحت «Join Lanaut» («انضمّ إلى Lanaut»)، ولا يُترجم Lanaut. |
 | Report | إبلاغ (الإجراء: «الإبلاغ عن ...») | بلاغ، تبليغ، الإبلاغ عن مشكلة | الكلمة المعتادة في التطبيقات العربية للإبلاغ عن محتوى مسيء أو مخالف. صار «إبلاغ» الآن مخصصًا للعروض والمستخدمين المسيئين أو غير الآمنين أو المزيّفين فقط (القسمان 8 و9)، فالمصطلح يناسبه تمامًا؛ أما الأعطال والأفكار فلها «إرسال ملاحظات» (القسم 19). |
 | Send feedback | إرسال ملاحظات (التسمية والزر وعنوان النافذة) | أرسِل ملاحظاتك، شاركنا رأيك، اقتراحات | مصدر محايد جنسيًا مثل «إرسال البلاغ»، ومختلف بوضوح عن «إبلاغ» حتى لا يُخلط بين الإجراءين. يُستخدم بالصيغة نفسها في الأقسام 1 و8 و9 و15 و19. |
 | feedback | ملاحظات (مع الضمير: «ملاحظاتك»؛ في القسم 15: «الملاحظات») | الآراء، التعليقات، الاقتراحات | تشمل الأعطال والأفكار وغيرها. «تعليقات» قد تُفهم على أنها تعليقات عامة على العروض. تنبيه: «ملاحظات» تُستخدم أيضًا في «ملاحظات الضرر» (damage notes)، والسياق يميّز بينهما. |

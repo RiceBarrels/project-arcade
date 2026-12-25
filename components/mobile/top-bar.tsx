@@ -2,12 +2,13 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ListOrdered } from "lucide-react";
+import { LanautLogo } from "@/components/brand/lanaut-logo";
 import { Button } from "@/components/ui/button";
 import { canGoBackInApp, clearNavDirection, markStepBack, setNavDirection, visibleBackBar } from "@/components/mobile/nav-effects";
 import { MeIcon } from "@/components/mobile/tab-icons";
 import { useRouter, useT } from "@/i18n/client";
 import { Link } from "@/i18n/link";
-import { SITE_NAME, SITE_STAGE } from "@/lib/site";
+import { SITE_STAGE } from "@/lib/site";
 
 /**
  * The phone top bar (hidden from md up), one bar for every page, like an
@@ -16,7 +17,7 @@ import { SITE_NAME, SITE_STAGE } from "@/lib/site";
  * softly); the same height and background on every page, so in page transitions only what is inside it moves (globals.css,
  * Page transitions): the bar itself never moves or changes size.
  *
- * - Without `back` (the layout renders it): the site name at the start, and
+ * - Without `back` (the layout renders it): the logo at the start, and
  *   at the end the round Me button (MeButton below), after the green "My
  *   queue" pill on the home page only (it renders [data-home-top]; folded to
  *   its icon while Home's search is docked here,
@@ -24,7 +25,7 @@ import { SITE_NAME, SITE_STAGE } from "@/lib/site";
  *   area, which runs under it (globals.css, Phone layout: the room it keeps
  *   at its top is the bar's height).
  * - With `back` (a page renders it, for pages opened from a tab: item,
- *   settings...): a round back button in the site name's place, and the
+ *   settings...): a round back button in the logo's place, and the
  *   page's `title` if it has no BodyHeader (a BodyHeader docks its own title
  *   here when it scrolls under the bar, components/body-header.tsx). Fixed,
  *   with a same-height spacer in the flow; while it is on the page the layout
@@ -61,16 +62,17 @@ export function TopBar({
         <BarFrame>
           {/* Makes way (rises and fades) when a BodyHeader title docks in its place (globals.css, Motion). */}
           <Link href="/" data-bar-logo="" className="flex items-center self-stretch [view-transition-name:bar-logo]">
-            <span className="flex flex-col items-start leading-none">
-              <bdi className="text-lg font-bold whitespace-nowrap">{SITE_NAME}</bdi>
-              <span className="mt-1 text-xs text-foreground">{SITE_STAGE}</span>
+            {/* The logo (32px high, inside the bar's 56px row) with the stage label beside it. */}
+            <span className="flex items-end gap-1.5 leading-none">
+              <LanautLogo className="h-8 w-auto" />
+              <span className="text-xs text-foreground">{SITE_STAGE}</span>
             </span>
           </Link>
-          {/* The end: one box, so the free space stays in one place (between the site name and it). */}
+          {/* The end: one box, so the free space stays in one place (between the logo and it). */}
           <div className="ms-auto flex min-w-0 items-center gap-3">
             {/* Home only: "My queue" as a green pill (the theme's accent), its icon at the start. It folds to
                 the icon while Home's search is docked in the bar (globals.css, Home search docking), and when
-                its label has no room beside the site name and Me (useQueueFit); its name stays the visible
+                its label has no room beside the logo and Me (useQueueFit); its name stays the visible
                 label either way. Before that is measured (the server's page) it may shrink, its label ending
                 with an ellipsis, but never below its 44px circle. */}
             {queueLabel && (
@@ -157,7 +159,7 @@ function MeButton() {
 
 /**
  * "My queue" shows only its icon when the bar has no room for its label
- * beside the site name and Me (a long label at 320px: ja, vi, ru, zh-Hant), as when
+ * beside the logo and Me (a long label at 320px: ja, vi, ru, zh-Hant), as when
  * Home's search is docked (globals.css, Home search docking): measured here,
  * data-queue-fold. Already in its state on the frame the pill first shows
  * (data-queue-ready switches its motion on two frames later).
@@ -201,7 +203,7 @@ function useQueueFit(label?: string) {
       pill.toggleAttribute("data-queue-fold", logo.getBoundingClientRect().width + full > room);
     };
     check();
-    // The row (screen width), the site name (its font arriving), the pill (hidden -> shown) and Me.
+    // The row (screen width), the logo and its stage label (the label's font arriving), the pill (hidden -> shown) and Me.
     const resize = new ResizeObserver(check);
     for (const el of [row, logo, pill, me]) if (el) resize.observe(el);
     return () => {

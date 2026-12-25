@@ -10,7 +10,7 @@ const SAFETY = [
   msg("The other person can't see your email address. Keep chat on the site."),
   msg("Don't share passwords, payment details, or ID numbers in messages."),
   msg("Meet somewhere public if you can."),
-  msg("Nobody from project-arcade will ask for your password or a payment here. The site takes no payments."),
+  msg("Nobody from Lanaut will ask for your password or a payment here. The site takes no payments."),
 ];
 
 /**

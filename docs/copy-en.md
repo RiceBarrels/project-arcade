@@ -1,4 +1,4 @@
-# project-arcade — English copy (v1 draft)
+# Lanaut — English copy (v1 draft)
 
 Voice: game-style, friendly, direct. No hype, no promises the site can't keep (the site handles no payments and no disputes in v1).
 
@@ -6,15 +6,15 @@ Button length (from 4号's button review, 2026-11-02): keep button labels to abo
 
 ## 1. Site name and tagline (DECIDED)
 
-**Site name:** project-arcade
+**Site name:** Lanaut
 **Small line under the name:** alpha
 **Tagline:** Borrow gear. Return gear. Repeat.
 
-(Earlier options Gear Arcade, Lend Quest and The Queue are dropped. The name is written lowercase with a hyphen, as in the domain.)
+(Renamed on 2026-12-25 (owner): Lanaut, one word, capital L, no å; never translated. The logo's wordmark reads "Låna ut". The domain and the sender address stay project-arcade.ricebarrel.com. See section 43.)
 
-**Alpha notice (footer or small banner):** project-arcade is in alpha. It's an early version, so features and data may change or be reset.
+**Alpha notice (footer or small banner):** Lanaut is in alpha. It's an early version, so features and data may change or be reset.
 **Short form (badge tooltip):** Early version. Things may change.
-**Longer form (about page or first visit):** You're early. project-arcade is an alpha community project, so expect rough edges, changing features, and the odd reset. Tell us what's broken or confusing with Send feedback (see section 19).
+**Longer form (about page or first visit):** You're early. Lanaut is an alpha community project, so expect rough edges, changing features, and the odd reset. Tell us what's broken or confusing with Send feedback (see section 19).
 
 Short meta description (~150 chars): A non-profit community lending library for gear. Browse, queue up, borrow from people nearby, and pass it on. No ads, no site fees.
 
@@ -177,7 +177,7 @@ Nothing. The damage price is only owed if the lender marks the item as damaged o
 
 **Buttons:** Send report / Cancel
 
-**Confirmation:** Report sent. Thanks for helping keep the arcade friendly.
+**Confirmation:** Report sent. Thanks for helping keep Lanaut friendly.
 
 **Confirm prompt before sending:** Send this report? We'll review it, but we may not be able to reply to you personally.
 
@@ -261,19 +261,19 @@ Shown to the lender when the borrower hands the item back.
 
 Style (updated 2026-11-01): the existing illustrations keep their drawing as described below. No shadows of any kind (no drawn offset shapes, no CSS shadows on the illustration frame). They always use the light-theme colours, also in dark mode (the illustration frame has a .theme-light scope); colours come only from the theme tokens in app/globals.css (currentColor or token fills). Thick outlines are allowed in our own SVGs. In dark mode, the area that holds an illustration gets the light-theme background, so the illustration looks the same as in light mode; the rest of the card stays dark. No gradients, no glow. No emoji in copy or UI; use Lucide icons or these SVG illustrations instead.
 
-**Homepage hero:** A chunky arcade cabinet in the centre with a wide screen showing a grid of gear tiles (a camera, a tent, a drill-free toolbox, a guitar). A hand reaches out from the left holding a box, and another hand from the right takes one. A few small stars or sparks around it.
+**Homepage hero:** A lending counter with a tent, a toolbox and a camera sitting on top, ready to borrow. (Updated 2026-12-25 to match the drawing in components/illustrations/hero.tsx.)
 
-**Step 1, Browse:** A big magnifying glass over a tile grid of gear cards, one card highlighted with a thick outline.
+**Step 1, Browse:** A grid of catalogue cards (a tent, a ball, a box, a mug and a guitar), with a big magnifying glass zooming in on a game (a play button). (Updated 2026-12-25 to match components/illustrations/step-browse.tsx.)
 
-**Step 2, Queue it:** Three little figures standing in a line behind a single item on a pedestal, the first figure with a small "1" badge.
+**Step 2, Queue it:** Three figures, growing in size, stand in a line toward a box with a lid. (Updated 2026-12-25 to match components/illustrations/step-queue.tsx.)
 
-**Step 3, Borrow:** Two hands passing a box between them, with a simple check mark stamp floating above to show approval.
+**Step 3, Borrow:** Two people stand face to face and pass a taped box between them, with a curved arrow above showing which way it goes. (Updated 2026-12-25 to match components/illustrations/step-borrow.tsx.)
 
-**Step 4, Return:** A box coming back along a curved arrow towards the first person, with a small check mark on the box, and the next figure in line waving.
+**Step 4, Return:** A parcel box ringed by a big circular return arrow, with a check mark badge. (Updated 2026-12-25 to match components/illustrations/step-return.tsx.)
 
-**Empty catalogue:** An empty shelf with a single lonely price-tag-style label hanging, and a small round "+" button at the end of the shelf.
+**Empty catalogue:** An empty cabinet with two bare shelves, and a magnifying glass showing a question mark. (Updated 2026-12-25 to match components/illustrations/empty-search.tsx.)
 
-**Empty queue:** An empty conveyor belt or queue lane with footprints leading in, and a small flag at the start of the line.
+**Empty queue:** Two queue posts joined by a drooping rope, with nobody in line, and an arrow pointing onward. (Updated 2026-12-25 to match components/illustrations/empty-queue.tsx.)
 
 ## 15. Privacy policy (DRAFT)
 
@@ -446,7 +446,7 @@ No emoji; use Lucide icons.
 - **Warning if open loans exist:** You have items on loan or in progress. Please finish or cancel them before deleting your account.
 - **Confirm field label:** Type DELETE to confirm
 - **Buttons:** Delete my account / Keep my account
-- **Success:** Your account has been deleted. Thanks for being part of the arcade.
+- **Success:** Your account has been deleted. Thanks for being part of Lanaut.
 - **Error:** Couldn't delete your account. Please try again or contact us at [contact email].
 
 (Confirmed by the owner: items you listed are deleted along with your account. See 17.7 for the current dialog wording.)
@@ -476,7 +476,7 @@ No emoji; use Lucide icons.
 - **Unverified error:** Please verify your email first. Resend verification email.
 
 **Sign up**
-- **Title:** Join the arcade
+- **Title:** Join Lanaut
 - **Subtitle:** Non-profit, no ads, no site fees.
 - **Fields:** Display name / Email / Password / City or area
 - **Password hint:** At least 8 characters.
@@ -517,7 +517,7 @@ Exception (owner, 2026-11-06, next batch; section 41): on the password step of s
 
 **Next batch (section 41.3):** the form becomes one question per screen at every width, in the owner's order: email, password, display name, city, then the 18+ and terms checks. The strings below stay; the step headings, the email line, "Change email" and the display name hint are new there.
 
-**Title:** Join the arcade
+**Title:** Join Lanaut
 **Subtitle:** Non-profit, no ads, no site fees.
 **Labels:** Display name / City (optional) / Email / Password
 **Password hint:** At least 8 characters.
@@ -628,7 +628,7 @@ Exception (owner, 2026-11-06, next batch; section 41): on the password step of s
 - **Input placeholder:** DELETE
 - **Buttons:** Delete my account / Cancel
 - **Mismatch hint:** Type DELETE exactly as shown to continue.
-- **Success:** Your account has been deleted. Thanks for being part of the arcade.
+- **Success:** Your account has been deleted. Thanks for being part of Lanaut.
 - **Error:** Couldn't delete your account. Please try again.
 
 ### 17.8 Preview mode
@@ -681,22 +681,22 @@ No emoji. Illustrations follow the style in section 14.
 **Last screen finish button replaces Next:** Start browsing
 
 **Screen 1: Welcome**
-- **Title:** Welcome to project-arcade
+- **Title:** Welcome to Lanaut
 - **Text:** A non-profit library for gear, run by neighbours. The site itself charges nothing. It's in alpha, so things may change.
 - **Button:** Next
-- **Illustration:** The arcade cabinet from the hero, with a small welcome flag on top and a tiny "alpha" tag on its side.
+- **Illustration:** The homepage hero (the lending counter), reused as is. (Updated 2026-12-25 to match components/mobile/onboarding.tsx.)
 
 **Screen 2: Borrow and return**
 - **Title:** Queue up, borrow, return
 - **Text:** Add what you want to your queue. When it's your turn you have 48 hours to respond, then pick it up and bring it back.
 - **Button:** Next
-- **Illustration:** A line of three little figures behind one item on a pedestal, the first holding a small clock showing 48.
+- **Illustration:** Three little figures in line for one item on a pedestal, with a round clock badge showing 48 above the first in line. (Updated 2026-12-25 to match components/illustrations/onboarding.tsx.)
 
 **Screen 3: Damage price**
 - **Title:** What's a damage price?
 - **Text:** It's what you'd owe the lender if an item comes back damaged or lost. You settle it directly with them; the site never takes money.
 - **Button:** Next
-- **Illustration:** A box with a small price tag and a crack, and two hands shaking over it, with no coins or card shown.
+- **Illustration:** A taped box with a crack down its front and a price tag on a string, with no coins or card shown. (Updated 2026-12-25 to match components/illustrations/onboarding.tsx.)
 
 **Screen 4: Safety and 18+**
 - **Title:** Stay safe
@@ -741,7 +741,7 @@ Separate from Report. Report is only for abuse of items and users (section 9). S
 **Entry subline (Me page):** Found a bug or have an idea?
 
 **Dialog title:** Send feedback
-**Intro:** project-arcade is in alpha, so your notes really help. Tell us what's broken, confusing, or missing.
+**Intro:** Lanaut is in alpha, so your notes really help. Tell us what's broken, confusing, or missing.
 
 **Type (select one):** Bug / Idea / Other
 **Message label:** What's on your mind?
@@ -768,17 +768,17 @@ Separate from Report. Report is only for abuse of items and users (section 9). S
 
 Voice: same as the site. Non-profit, friendly, direct. No emoji. Anything legal-sounding is marked **needs review**. Placeholders: [invite link], [site link], [date]. Contact email for Discord only: colinwilsonfan@gmail.com (the owner's personal address, an owner decision for the Discord rules only). The site's terms and privacy pages and the site's error texts use the placeholder [contact email], which is NOT filled yet: a dedicated project address will be created first and the personal address must not go on public site pages.
 
-Fee rule used throughout: the site charges nothing and takes no payments. Lenders may choose to charge a small fee; people settle it directly, outside the site. This is never a promise or a service of project-arcade.
+Fee rule used throughout: the site charges nothing and takes no payments. Lenders may choose to charge a small fee; people settle it directly, outside the site. This is never a promise or a service of Lanaut.
 
 ### 20.1 Server description and welcome
 
-**Server description (short):** The community for project-arcade, a free-to-use, non-profit library for lending and borrowing gear. Questions, ideas, and help welcome.
-**Server description (one line, for listings):** Chat, help and news for project-arcade, a non-profit community gear library. Alpha.
+**Server description (short):** The community for Lanaut, a free-to-use, non-profit library for lending and borrowing gear. Questions, ideas, and help welcome.
+**Server description (one line, for listings):** Chat, help and news for Lanaut, a non-profit community gear library. Alpha.
 
 **Welcome message (posted in #welcome, or sent on join):**
-Welcome to the project-arcade Discord.
+Welcome to the Lanaut Discord.
 
-project-arcade is a non-profit community library for gear. You browse, queue up, borrow from people nearby, return it, and pass it on. It's in alpha, so things will change.
+Lanaut is a non-profit community library for gear. You browse, queue up, borrow from people nearby, return it, and pass it on. It's in alpha, so things will change.
 
 This server is for people 18 and older, like the site. By staying, you confirm you're 18 or older.
 
@@ -806,8 +806,8 @@ The lending itself happens on the site, not here: [site link]
 7. **No high-risk gear.** For now the site doesn't allow power tools, vehicles (including e-bikes and e-scooters), climbing gear or medical equipment, so please don't offer, ask for or arrange them here either. And please don't give safety advice on this gear.
 8. **No scams or impersonation.** Staff will never ask for your password or payment. Report anything suspicious.
 9. **No ads or self-promotion.** No referral links, no spam, no repeated messages.
-10. **No fundraising and no paid perks.** We don't take donations in this server, including for project-arcade itself. No donation drives, no paid roles, and no selling anything here.
-11. **Keep it relevant.** Talk about project-arcade, lending, borrowing and gear, and use the right channel. Keep off-topic chat to #off-topic. Please post in English for now, so our small team of volunteers can follow along. Thank you!
+10. **No fundraising and no paid perks.** We don't take donations in this server, including for Lanaut itself. No donation drives, no paid roles, and no selling anything here.
+11. **Keep it relevant.** Talk about Lanaut, lending, borrowing and gear, and use the right channel. Keep off-topic chat to #off-topic. Please post in English for now, so our small team of volunteers can follow along. Thank you!
 12. **Follow moderators.** If a moderator asks you to stop, please stop. Disagree? Message a moderator or open a private thread in #contact-mods, not the whole channel.
 
 **Reporting.** See something that breaks these rules? Open a private thread in #contact-mods, or message a moderator. A moderator will look at it. We may not be able to share what we decide.
@@ -823,7 +823,7 @@ The lending itself happens on the site, not here: [site link]
 
 ### 20.3 New member guide
 
-**Title:** How project-arcade works
+**Title:** How Lanaut works
 
 **Borrowing**
 1. Browse the catalogue on the site: [site link]
@@ -840,7 +840,7 @@ The lending itself happens on the site, not here: [site link]
 **Good to know**
 - This Discord is 18+, the same as the site. You must be 18 or older to be here.
 - Borrowing and returning happen on the site, not in Discord.
-- Please don't ask for or send money in Discord, and don't transfer money to anyone here. The site charges nothing and takes no payments. Some lenders may ask for a small fee for their item. Any fee is agreed and paid directly between the two people, not through the site. It's their arrangement, not a service of project-arcade.
+- Please don't ask for or send money in Discord, and don't transfer money to anyone here. The site charges nothing and takes no payments. Some lenders may ask for a small fee for their item. Any fee is agreed and paid directly between the two people, not through the site. It's their arrangement, not a service of Lanaut.
 - Damage price: what a borrower owes the lender if an item comes back damaged or lost. It's settled directly between the two of them. The site doesn't collect or enforce it.
 - The site never shows anyone's email address. Please don't share yours in public channels.
 - Don't want DMs from members? Turn off direct messages for this server in its privacy settings.
@@ -849,23 +849,23 @@ The lending itself happens on the site, not here: [site link]
 ### 20.4 Announcement templates
 
 **Weekly update**
-**Title:** project-arcade weekly update ([date])
+**Title:** Lanaut weekly update ([date])
 **When to post:** weekly, at [day and time] Eastern Time (ET), with UTC added. Example: "Posted Fridays at 12:00 ET (16:00 or 17:00 UTC depending on daylight saving time)."
 - **What's new:** [one to three lines]
 - **Fixed:** [one to three lines]
 - **Coming next:** [one to three lines]
 - **Help wanted:** [optional: volunteers, testing, feedback]
-- **Reminder:** project-arcade is in alpha. Features and data may change. Send feedback on the site.
+- **Reminder:** Lanaut is in alpha. Features and data may change. Send feedback on the site.
 
 **Maintenance notice**
 **Title:** Planned maintenance: [date and time with time zone]
-We'll be doing maintenance on project-arcade on [date] from [start] to [end] ([time zone]). The site may be unavailable or slow during this time. Nothing you need to do. We'll post here when it's finished. Thanks for your patience.
+We'll be doing maintenance on Lanaut on [date] from [start] to [end] ([time zone]). The site may be unavailable or slow during this time. Nothing you need to do. We'll post here when it's finished. Thanks for your patience.
 
 **Maintenance finished**
-Maintenance is finished and project-arcade is back. If something still looks wrong, tell us with Send feedback on the site.
+Maintenance is finished and Lanaut is back. If something still looks wrong, tell us with Send feedback on the site.
 
 **New feature**
-**Title:** New on project-arcade: [feature name]
+**Title:** New on Lanaut: [feature name]
 - **What it does:** [one or two lines]
 - **How to use it:** [one or two lines, with link]
 - **Good to know:** [limits, alpha caveat]
@@ -873,9 +873,9 @@ Maintenance is finished and project-arcade is back. If something still looks wro
 
 ### 20.5 Volunteer recruitment post
 
-**Title:** Help run project-arcade
+**Title:** Help run Lanaut
 
-project-arcade is a non-profit community gear library, and it's run by volunteers. We're looking for a few people to join us.
+Lanaut is a non-profit community gear library, and it's run by volunteers. We're looking for a few people to join us.
 
 **Roles**
 - **Moderators:** keep Discord friendly, welcome new members and handle reports.
@@ -903,13 +903,13 @@ Hi [name], a quick heads-up. Your message in [channel] breaks our rule about [ru
 Hi [name], thanks for reporting this. We've received it and a moderator will take a look. We might not be able to share what we decide, but we take every report seriously. If it's an emergency, please contact your local emergency services. [mod name]
 
 **Ban notice** (needs review before use, including the appeal window)
-Hi [name], your access to the project-arcade Discord has been ended because of [rule or reason]. This decision is about the Discord server only. Your site account is handled separately. If you think this was a mistake, you can email colinwilsonfan@gmail.com within 30 days of the ban, and a different moderator or the owner will review it. [mod name]
+Hi [name], your access to the Lanaut Discord has been ended because of [rule or reason]. This decision is about the Discord server only. Your site account is handled separately. If you think this was a mistake, you can email colinwilsonfan@gmail.com within 30 days of the ban, and a different moderator or the owner will review it. [mod name]
 
 **Scam warning (public post)**
-Heads-up, everyone: someone is [short description, e.g. sending private messages asking for payment]. project-arcade staff will never ask for your password, payment or personal details. The site takes no payments. If you receive a message like this, don't reply or click links. Report it to a moderator.
+Heads-up, everyone: someone is [short description, e.g. sending private messages asking for payment]. Lanaut staff will never ask for your password, payment or personal details. The site takes no payments. If you receive a message like this, don't reply or click links. Report it to a moderator.
 
 **Scam warning (private message)**
-Hi [name], the message you received from [user] looks like a scam. Please don't send money or share personal details. The project-arcade site takes no payments, and staff never ask for passwords or payment. You can block them. A moderator is looking into it.
+Hi [name], the message you received from [user] looks like a scam. Please don't send money or share personal details. The Lanaut site takes no payments, and staff never ask for passwords or payment. You can block them. A moderator is looking into it.
 
 **Under-18 removal note** (needs review)
 Hi [name], this server is for people 18 and older, like the site, so we've removed you from it. This isn't a ban, and you're welcome back once you turn 18. Thanks for understanding. [mod name]
@@ -932,7 +932,7 @@ Hi [name], we're sorry you're going through this, and we're glad you said someth
 
 - The site charges no fees and takes no payments.
 - Lenders may choose to charge a small fee. The two people settle it directly, outside the site.
-- Never write this as a project-arcade guarantee, service, or protection. We don't collect, hold, arrange, verify or enforce any payment, including damage price.
+- Never write this as a Lanaut guarantee, service, or protection. We don't collect, hold, arrange, verify or enforce any payment, including damage price.
 - Don't ask for payments, deposits or tips in Discord, and don't send payment links.
 - In every template, "no fees" means the site itself charges no fees.
 
@@ -1013,7 +1013,7 @@ Shown to anyone without the access cookie while the private beta password is on.
 
 **Browser tab title:** Private beta
 **Page heading:** Private beta
-**Intro:** project-arcade is in private beta. Enter the access password to continue.
+**Intro:** Lanaut is in private beta. Enter the access password to continue.
 
 **Form**
 - Field label: Access password
@@ -1041,13 +1041,18 @@ A public page listing what changed on the site, newest first. One sentence per e
 
 **Page title and h1:** What's new
 **Browser tab title:** What's new
-**Intro (one line):** project-arcade is a non-profit and still in alpha. Here is what we've changed so far.
+**Intro (one line):** Lanaut is a non-profit and still in alpha. Here is what we've changed so far.
 **Empty state (no entries):** Nothing to show yet. Check back soon.
 **Footer link label:** What's new
 **Label for the date next to each release group:** use the visitor's formatted date; no extra word.
 **Label for the not-yet-released group:** Coming soon
 
 ### Release groups (newest first)
+
+**2026-12-25** (the rename to Lanaut, section 43; approved by the owner 2026-12-25. The date is a placeholder, the same as in content/changelog.ts: if the release comes after that day, 3号 changes it at release, here and there)
+- Heading: A new name: Lanaut
+- The site is now called Lanaut, with a new logo.
+- The web address stays the same, and so do your account, listings, queues and messages.
 
 **2026-12-25** (map batch phase 2, sections 42.5 and 42.6; approved by the owner 2026-12-24; also the notice to existing lenders. The date is a placeholder, like the privacy page's `updated`: 3号 sets the real ship date at release, here and in content/changelog.ts)
 - Heading: Exact meeting spots
@@ -1137,7 +1142,7 @@ A public page listing what changed on the site, newest first. One sentence per e
 
 **2026-10-19 (second release)**
 - Heading: A new name
-- The site is now called project-arcade and carries a pre-alpha tag.
+- The site got a new name and a pre-alpha tag.
 - Messages between a borrower and a lender can now be sent.
 - Passwords now need at least 8 characters.
 - Redrawn home page and browse illustrations.
@@ -1403,7 +1408,7 @@ Listed from the builder's key list (80 new keys; 73 were not in this file, 7 alr
 **Site-wide (alpha wording)**
 - {site} is a non-profit and still in alpha. Here is what we've changed so far.
 - {site} is in alpha, so your notes really help. Tell us what's broken, confusing, or missing.
-(The stage word in the code is now "alpha"; this file already says alpha in sections 1, 18, 19 and 20. Section 26's intro and one changelog line were updated to match; the older changelog line "carries a pre-alpha tag" describes the 2026-10-19 release and stays as history.)
+(The stage word in the code is now "alpha"; this file already says alpha in sections 1, 18, 19 and 20. Section 26's intro and one changelog line were updated to match; the older changelog line about the pre-alpha tag describes the 2026-10-19 release and stays as history; on 2026-12-25 it was reworded to "The site got a new name and a pre-alpha tag." for the rename, section 43.)
 
 ### 29.2 First read: points to settle (nothing changed in the code)
 - "Take down" / "Taken down" is the word used for hiding a listing. Keep it everywhere (do not mix with "hide" or "unlist"); the action "Relist" is its opposite.
@@ -2107,7 +2112,7 @@ Rules for this section:
   - The other person can't see your email address. Keep chat on the site.
   - Don't share passwords, payment details, or ID numbers in messages.
   - Meet somewhere public if you can.
-- **New safety line, after those three:** Nobody from project-arcade will ask for your password or a payment here. The site takes no payments.
+- **New safety line, after those three:** Nobody from Lanaut will ask for your password or a payment here. The site takes no payments.
   (Matches the staff line in the Discord scam warning, section 20.6.)
 - **Day dividers:** Today / Yesterday  (other days: a date formatted by the code)
 - **Time on the first row of a group, when it was yesterday:** Yesterday {time}  (today: the time alone; older: a date and time formatted by the code; 6号's components/messages/time.tsx)
@@ -2226,7 +2231,7 @@ Rules for this section:
 - **Report sent, but the block failed:** Report sent, but we couldn't block {name}. Please try blocking again.
 - **The same message reported again while your first report is open (existing, reused; also for a person):** You've already reported this. Thanks, we'll take a look.
   (Section 29.1's note "one open report per person and target" changes with supabase/26: one open report per message, and one per person for reports without a message.)
-- **Unchanged (existing):** Report sent. Thanks for helping keep the arcade friendly. / Couldn't send your report. Please try again. / You've sent a lot of reports today. Please try again tomorrow.
+- **Unchanged (existing):** Report sent. Thanks for helping keep Lanaut friendly. / Couldn't send your report. Please try again. / You've sent a lot of reports today. Please try again tomorrow.
 
 ### 39.8 Request card
 
@@ -2978,3 +2983,43 @@ New:
 2. **The 11 translated privacy pages** (content/legal/<code>/privacy.md and docs/legal-drafts/<code>/privacy.md, lines 37, 46 to 48, 54, 55, 60, 61, 97, 125 and 129 in each; docs/copy-<code>.md section 15): the same promises in every language. Done with 42.5 on 2026-12-21.
 3. **Blocking** (settled by the owner on 2026-12-20: a block either way hides the spot; supabase/31 checks it). The block dialog (section 39: "...that loan is cancelled and your meeting address stops showing.") is about the written address and stays true; no change.
 4. **No change needed, still true:** the item page's "The lender shares the exact address after approving your request." and the request form's "Meeting area: {area}. You get the exact address when {lender} approves." (the written address); the item page caption "The pin is the exact meeting spot. Only signed-in members see it." (42.2); "About {distance} away (rough area)" (worked out from the public areas); terms (content/legal/en/terms.md has no location promises); docs/map-plan.md (a superseded, dated plan) and the review notes in section 39 (dated records). There are no FAQ, help or how-it-works pages (content/ holds only the legal pages and the changelog).
+
+## 43. Rename to Lanaut (owner, 2026-12-25)
+
+Source: the owner on 2026-12-25, through the coordinator: "正式改名为lanaut" (rename the site to Lanaut, for real) and "将所有的arcade用语删掉" (remove all arcade wording). This replaces the cancellation of 2026-12-24. The owner's option answers:
+- The name is Lanaut: one word, capital L, no å. The logo keeps its "Låna ut" letterforms, but the site's text always says Lanaut. The name is not translated in any of the 12 languages.
+- Unchanged: the domain project-arcade.ricebarrel.com, the sender address no-reply@project-arcade.ricebarrel.com, the repo, the cookie names, and the Vercel and Supabase project names.
+- It ships as its own release, after phase 2 of the map batch.
+
+### 43.1 Changed strings
+
+Each one is a dictionary key: the old key is retired and the new one is translated in the 11 dictionaries.
+
+- **Sign-up page title** (16d, 17.2; app/[locale]/signup/page.tsx): "Join the arcade" becomes "Join Lanaut". Approved by the owner 2026-12-25.
+- **Report sent** (9, 39.7; components/report-button.tsx): "Report sent. Thanks for helping keep the arcade friendly." becomes "Report sent. Thanks for helping keep Lanaut friendly." Approved by the owner 2026-12-25.
+- **Safety line at the top of a new conversation** (39.2; components/messages/conversation-start.tsx): "Nobody from project-arcade will ask for your password or a payment here. The site takes no payments." becomes "Nobody from Lanaut will ask for your password or a payment here. The site takes no payments." Only the name changes.
+- **What's new, 2026-10-19, "A new name"** (section 26; content/changelog.ts): "The site is now called project-arcade and carries a pre-alpha tag." becomes "The site got a new name and a pre-alpha tag." The heading stays. Approved by the owner 2026-12-25 (43.3 (b)).
+- **What's new, new group** (section 26; content/changelog.ts): heading "A new name: Lanaut", with "The site is now called Lanaut, with a new logo." and "The web address stays the same, and so do your account, listings, queues and messages." Approved by the owner 2026-12-25 (43.3 (a)).
+- The five strings that use {site} (18.1, 19, 25, 26 and the non-profit line) change through SITE_NAME in lib/site.ts (1号). Their keys stay. In Korean, two values put 는 straight after {site}, which only fits a name read with a final vowel. They are reworded so that only 에서 follows {site} (docs/copy-ko.md has the same wording).
+- Not in the code, changed in this file only: the account-deleted line (16b, 17.7), "Thanks for being part of the arcade." becomes "Thanks for being part of Lanaut."; the alpha notices (section 1); the Discord copy (section 20; the live Discord server is 8号's); and the illustration briefs in sections 14 and 18.1, which described an arcade cabinet while the drawings show a lending counter (components/illustrations/hero.tsx, reused on onboarding screen 1). The briefs now describe the drawings; no drawing changes. The same day, the Step 3 (Borrow) brief and onboarding screen 3's brief, which still showed two hands, were matched to components/illustrations/step-borrow.tsx and onboarding.tsx (no drawing has hands), and then every other brief there (Steps 1, 2 and 4, Empty catalogue, Empty queue, onboarding screen 2) to its drawing.
+
+### 43.2 Unchanged on purpose
+
+- project-arcade.ricebarrel.com and no-reply@project-arcade.ricebarrel.com, wherever they appear (the privacy page, 16c, 17.3).
+- Internal names: session names such as 1号 (project-arcade-46), and backup paths.
+- In the translations: translator notes that mention the arcade only to explain a tone choice (the tagline's "Repeat", the queue verb).
+- The privacy pages and the terms: they never name the site, only the sender address.
+
+### 43.3 What's new (APPROVED by the owner 2026-12-25)
+
+**(a) New group** (dated 2026-12-25, as in content/changelog.ts; 3号 changes the date at release if the release comes later; in section 26)
+- Heading: A new name: Lanaut
+- The site is now called Lanaut, with a new logo.
+- The web address stays the same, and so do your account, listings, queues and messages.
+
+**(b) The 2026-10-19 group "A new name"**: the heading stays, and its first bullet, "The site is now called project-arcade and carries a pre-alpha tag.", becomes "The site got a new name and a pre-alpha tag." (section 26; section 29's note on this line updated to match).
+
+### 43.4 Translations
+
+Lanaut stays as is in all 12 languages. The new keys' translations, the What's new ones included, went to 1号 as a file on 2026-12-25 (machine-assisted, not reviewed by a native speaker). docs/copy-<code>.md carry the same text. Choices: zh and zh-hant 加入 Lanaut; ja Lanautに参加; ko Lanaut에 가입하기, with Korean sentences built so that no particle depends on how the name is read; pt uses the masculine article (o Lanaut, do Lanaut); ru leaves the name undeclined. The brand rule in docs/i18n.md (Style) names Lanaut since the same day.
+- Also on 2026-12-25 (coordinator, documents only): section 26 of the 11 copy docs got the groups it was missing, from the 2026-11-04 first group (Meeting places, a map and items near you) up to phase 2's Exact meeting spots, in the order and with the dates of this file. The wording is the dictionaries' word for word (8f07d05; phase 2's bullets from 1号's frozen dictionaries of 2026-12-21 and its heading from the phase 2 text v2), nothing newly translated; phase 2's group is marked as shipping with phase 2. Every brief in sections 14 and 18.1 now matches its drawing, in all 12 languages. And the header of the 2026-11-04 Lending group in the 11 copy docs lost its old note "placeholder date, set at release": that group shipped on 2026-11-04, as this file and content/changelog.ts say.

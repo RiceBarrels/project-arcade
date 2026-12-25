@@ -1,4 +1,4 @@
-# project-arcade — nội dung tiếng Việt (bản dịch nháp v1)
+# Lanaut — nội dung tiếng Việt (bản dịch nháp v1)
 
 - **Language / Ngôn ngữ:** Vietnamese / Tiếng Việt (vi)
 - **Date / Ngày:** 2026-10-20
@@ -14,15 +14,15 @@ Giọng văn: kiểu game, thân thiện, thẳng thắn. Không phóng đại, 
 
 ## 1. Tên trang và khẩu hiệu (ĐÃ QUYẾT ĐỊNH)
 
-**Tên trang:** project-arcade (không dịch)
+**Tên trang:** Lanaut (không dịch)
 **Dòng nhỏ dưới tên:** alpha (không dịch)
 **Khẩu hiệu:** Mượn đồ. Trả đồ. Chơi lại.
 
-(Các phương án cũ Gear Arcade, Lend Quest và The Queue đã bị bỏ. Tên viết chữ thường, có gạch nối, giống tên miền.)
+(Đổi tên ngày 2026-12-25 (owner): Lanaut, một từ, chữ L viết hoa, không có å; không bao giờ dịch. Logo ghi “Låna ut”. Tên miền và địa chỉ gửi thư vẫn là project-arcade.ricebarrel.com.)
 
-**Thông báo alpha (chân trang hoặc banner nhỏ):** project-arcade đang ở giai đoạn alpha. Đây là phiên bản thử nghiệm sớm, nên tính năng và dữ liệu có thể thay đổi hoặc bị đặt lại.
+**Thông báo alpha (chân trang hoặc banner nhỏ):** Lanaut đang ở giai đoạn alpha. Đây là phiên bản thử nghiệm sớm, nên tính năng và dữ liệu có thể thay đổi hoặc bị đặt lại.
 **Bản ngắn (chú thích của huy hiệu):** Phiên bản thử nghiệm sớm. Mọi thứ có thể thay đổi.
-**Bản dài (trang giới thiệu hoặc lần ghé đầu tiên):** Bạn đến sớm đấy. project-arcade là một dự án cộng đồng đang ở giai đoạn alpha, nên sẽ còn chỗ chưa mượt, tính năng thay đổi và thỉnh thoảng bị đặt lại. Thấy chỗ nào bị lỗi hoặc khó hiểu, hãy cho chúng tôi biết qua Gửi góp ý (xem mục 19).
+**Bản dài (trang giới thiệu hoặc lần ghé đầu tiên):** Bạn đến sớm đấy. Lanaut là một dự án cộng đồng đang ở giai đoạn alpha, nên sẽ còn chỗ chưa mượt, tính năng thay đổi và thỉnh thoảng bị đặt lại. Thấy chỗ nào bị lỗi hoặc khó hiểu, hãy cho chúng tôi biết qua Gửi góp ý (xem mục 19).
 
 Mô tả meta ngắn (khoảng 150 ký tự): Thư viện cộng đồng phi lợi nhuận để mượn đồ dùng. Khám phá, xếp hàng, mượn từ người ở gần rồi chuyền tay tiếp. Không quảng cáo, trang không thu phí.
 
@@ -188,7 +188,7 @@ Thì không có gì cả. Giá đền bù chỉ phải trả khi người cho m�
 
 **Nút:** Gửi báo cáo / Hủy
 
-**Xác nhận:** Đã gửi báo cáo. Cảm ơn bạn đã giúp hội arcade luôn thân thiện.
+**Xác nhận:** Đã gửi báo cáo. Cảm ơn bạn đã giúp Lanaut luôn thân thiện.
 
 **Hỏi lại trước khi gửi:** Gửi báo cáo này? Chúng tôi sẽ xem xét, nhưng có thể không trả lời riêng cho bạn được.
 
@@ -271,19 +271,19 @@ Hiển thị cho người cho mượn khi người mượn trả lại đồ.
 
 Phong cách (cập nhật ngày 2026-11-01): các hình minh họa hiện có giữ nguyên nét vẽ như mô tả dưới đây. Không dùng bất kỳ loại bóng đổ nào (không vẽ hình lệch làm bóng, không dùng bóng CSS trên khung hình minh họa). Hình minh họa luôn dùng màu của giao diện sáng, kể cả ở chế độ tối (khung hình minh họa có phạm vi .theme-light); màu chỉ lấy từ các token giao diện trong app/globals.css (currentColor hoặc màu tô bằng token). Được dùng đường viền dày trong các SVG của chính chúng ta. Không dùng màu chuyển sắc, không dùng hiệu ứng phát sáng. Không dùng emoji trong nội dung hay giao diện; dùng biểu tượng Lucide hoặc các hình minh họa SVG dưới đây. Ở chế độ tối, vùng chứa hình minh họa dùng nền của giao diện sáng, nên hình minh họa trông giống như ở chế độ sáng; phần còn lại của thẻ vẫn tối.
 
-**Phần mở đầu trang chủ:** Một chiếc máy arcade (máy game thùng) to bè ở chính giữa, màn hình rộng hiển thị một lưới ô đồ dùng (một máy ảnh, một chiếc lều, một hộp dụng cụ không có máy khoan, một cây đàn guitar). Một bàn tay vươn ra từ bên trái cầm một chiếc hộp, một bàn tay khác từ bên phải đón lấy một chiếc. Vài ngôi sao nhỏ hoặc tia lửa xung quanh.
+**Phần mở đầu trang chủ:** Một quầy cho mượn, bên trên có một chiếc lều, một hộp dụng cụ và một máy ảnh, sẵn sàng để mượn. (Cập nhật ngày 2026-12-25 cho khớp với hình vẽ trong components/illustrations/hero.tsx.)
 
-**Bước 1, Khám phá:** Một chiếc kính lúp lớn đặt trên lưới thẻ đồ dùng, một thẻ được làm nổi bật bằng viền dày.
+**Bước 1, Khám phá:** Một lưới thẻ danh mục (lều, quả bóng, hộp, cốc và đàn guitar), với một chiếc kính lúp lớn phóng to một trò chơi (nút phát). (Cập nhật ngày 2026-12-25 cho khớp với components/illustrations/step-browse.tsx.)
 
-**Bước 2, Xếp hàng:** Ba hình người nhỏ đứng thành hàng sau một món đồ đặt trên bệ, người đầu tiên có huy hiệu nhỏ số “1”.
+**Bước 2, Xếp hàng:** Ba hình người, từ nhỏ đến lớn, xếp hàng hướng về một chiếc hộp có nắp. (Cập nhật ngày 2026-12-25 cho khớp với components/illustrations/step-queue.tsx.)
 
-**Bước 3, Mượn:** Hai bàn tay chuyền một chiếc hộp cho nhau, phía trên lơ lửng một con dấu hình dấu tích đơn giản thể hiện đã được duyệt.
+**Bước 3, Mượn:** Hai người đứng đối diện nhau, chuyền một chiếc hộp dán băng keo, phía trên có mũi tên cong chỉ hướng chuyền. (Cập nhật ngày 2026-12-25 cho khớp với components/illustrations/step-borrow.tsx.)
 
-**Bước 4, Trả:** Một chiếc hộp quay về theo một mũi tên cong hướng về người đầu tiên, trên hộp có dấu tích nhỏ, và người tiếp theo trong hàng đang vẫy tay.
+**Bước 4, Trả:** Một hộp bưu kiện được bao quanh bởi một mũi tên trả lại hình tròn lớn, kèm huy hiệu dấu tích. (Cập nhật ngày 2026-12-25 cho khớp với components/illustrations/step-return.tsx.)
 
-**Kho đồ trống:** Một chiếc kệ trống với một nhãn kiểu thẻ giá lẻ loi treo lủng lẳng, và một nút tròn nhỏ có dấu “+” ở cuối kệ.
+**Kho đồ trống:** Một chiếc tủ trống có hai ngăn kệ, và một chiếc kính lúp hiện dấu chấm hỏi. (Cập nhật ngày 2026-12-25 cho khớp với components/illustrations/empty-search.tsx.)
 
-**Hàng chờ trống:** Một băng chuyền trống hoặc một làn xếp hàng trống với dấu chân dẫn vào, và một lá cờ nhỏ ở đầu hàng.
+**Hàng chờ trống:** Hai cột xếp hàng nối với nhau bằng một sợi dây võng xuống, không có ai xếp hàng, và một mũi tên chỉ về phía trước. (Cập nhật ngày 2026-12-25 cho khớp với components/illustrations/empty-queue.tsx.)
 
 ## 15. Chính sách quyền riêng tư (BẢN NHÁP)
 
@@ -451,7 +451,7 @@ Không dùng emoji; dùng biểu tượng Lucide.
 - **Cảnh báo nếu còn lượt mượn đang mở:** Bạn có món đồ đang được mượn hoặc đang trong quá trình xử lý. Vui lòng hoàn tất hoặc hủy chúng trước khi xóa tài khoản.
 - **Nhãn ô xác nhận:** Gõ DELETE để xác nhận
 - **Nút:** Xóa tài khoản của tôi / Giữ tài khoản của tôi
-- **Thành công:** Tài khoản của bạn đã được xóa. Cảm ơn bạn đã là một phần của hội arcade.
+- **Thành công:** Tài khoản của bạn đã được xóa. Cảm ơn bạn đã là một phần của Lanaut.
 - **Lỗi:** Không xóa được tài khoản của bạn. Vui lòng thử lại hoặc liên hệ chúng tôi qua [contact email].
 
 (Chủ trang đã xác nhận: các món đồ bạn đã đăng sẽ bị xóa cùng tài khoản. Xem 17.7 để biết câu chữ hiện tại của hộp thoại.)
@@ -481,7 +481,7 @@ Không dùng emoji; dùng biểu tượng Lucide.
 - **Lỗi chưa xác minh:** Vui lòng xác minh email trước. Gửi lại email xác minh.
 
 **Đăng ký**
-- **Tiêu đề:** Gia nhập hội arcade
+- **Tiêu đề:** Gia nhập Lanaut
 - **Phụ đề:** Phi lợi nhuận, không quảng cáo, trang không thu phí.
 - **Ô:** Tên hiển thị / Email / Mật khẩu / Thành phố hoặc khu vực
 - **Gợi ý mật khẩu:** Ít nhất 8 ký tự.
@@ -516,7 +516,7 @@ Quy tắc: trang không bao giờ hiển thị địa chỉ email của bất k�
 
 ### 17.2 /signup
 
-**Tiêu đề:** Gia nhập hội arcade
+**Tiêu đề:** Gia nhập Lanaut
 **Phụ đề:** Phi lợi nhuận, không quảng cáo, trang không thu phí.
 **Nhãn:** Tên hiển thị / Thành phố (không bắt buộc) / Email / Mật khẩu
 **Gợi ý mật khẩu:** Ít nhất 8 ký tự.
@@ -624,7 +624,7 @@ Quy tắc: trang không bao giờ hiển thị địa chỉ email của bất k�
 - **Chữ gợi ý ô nhập:** DELETE
 - **Nút:** Xóa tài khoản của tôi / Hủy
 - **Gợi ý khi gõ không khớp:** Gõ DELETE đúng y như hiển thị để tiếp tục.
-- **Thành công:** Tài khoản của bạn đã được xóa. Cảm ơn bạn đã là một phần của hội arcade.
+- **Thành công:** Tài khoản của bạn đã được xóa. Cảm ơn bạn đã là một phần của Lanaut.
 - **Lỗi:** Không xóa được tài khoản của bạn. Vui lòng thử lại.
 
 ### 17.8 Chế độ xem trước
@@ -677,22 +677,22 @@ Không dùng emoji. Hình minh họa theo phong cách ở mục 14.
 **Nút hoàn tất ở màn hình cuối, thay cho Tiếp:** Bắt đầu khám phá
 
 **Màn hình 1: Chào mừng**
-- **Tiêu đề:** Chào mừng tới project-arcade
+- **Tiêu đề:** Chào mừng tới Lanaut
 - **Nội dung:** Một thư viện đồ dùng phi lợi nhuận, do hàng xóm cùng vận hành. Bản thân trang không thu phí gì cả. Trang đang ở giai đoạn alpha, nên mọi thứ có thể thay đổi.
 - **Nút:** Tiếp
-- **Hình minh họa:** Chiếc máy arcade ở phần mở đầu trang chủ, trên nóc cắm một lá cờ chào mừng nhỏ, bên hông dán một nhãn “alpha” nhỏ xíu.
+- **Hình minh họa:** Dùng lại nguyên hình phần mở đầu trang chủ (quầy cho mượn). (Cập nhật ngày 2026-12-25 cho khớp với components/mobile/onboarding.tsx.)
 
 **Màn hình 2: Mượn và trả**
 - **Tiêu đề:** Xếp hàng, mượn, trả
 - **Nội dung:** Thêm món bạn muốn vào hàng chờ. Khi tới lượt, bạn có 48 giờ để phản hồi, sau đó tới lấy đồ và mang trả lại.
 - **Nút:** Tiếp
-- **Hình minh họa:** Ba hình người nhỏ xếp hàng sau một món đồ đặt trên bệ, người đầu tiên cầm một chiếc đồng hồ nhỏ hiện số 48.
+- **Hình minh họa:** Ba hình người nhỏ xếp hàng chờ một món đồ đặt trên bệ, phía trên người đứng đầu có huy hiệu đồng hồ tròn ghi số 48. (Cập nhật ngày 2026-12-25 cho khớp với components/illustrations/onboarding.tsx.)
 
 **Màn hình 3: Giá đền bù**
 - **Tiêu đề:** Giá đền bù là gì?
 - **Nội dung:** Đó là số tiền bạn sẽ phải trả cho người cho mượn nếu món đồ bị trả về hư hỏng hoặc bị mất. Bạn tự giải quyết trực tiếp với họ; trang này không bao giờ nhận tiền.
 - **Nút:** Tiếp
-- **Hình minh họa:** Một chiếc hộp có thẻ giá nhỏ và một vết nứt, phía trên là hai bàn tay bắt nhau, không có đồng xu hay thẻ ngân hàng nào.
+- **Hình minh họa:** Một chiếc hộp dán băng keo, mặt trước có vết nứt và một thẻ giá treo trên sợi dây, không có đồng xu hay thẻ ngân hàng. (Cập nhật ngày 2026-12-25 cho khớp với components/illustrations/onboarding.tsx.)
 
 **Màn hình 4: An toàn và 18+**
 - **Tiêu đề:** Giữ an toàn
@@ -735,7 +735,7 @@ Tách riêng với Báo cáo. Báo cáo chỉ dùng cho hành vi lạm dụng li
 **Dòng phụ (trang Tôi):** Bạn gặp lỗi hoặc có ý tưởng?
 
 **Tiêu đề hộp thoại:** Gửi góp ý
-**Giới thiệu:** project-arcade đang ở giai đoạn alpha, nên góp ý của bạn thật sự rất có ích. Hãy cho chúng tôi biết chỗ nào bị lỗi, khó hiểu hoặc còn thiếu.
+**Giới thiệu:** Lanaut đang ở giai đoạn alpha, nên góp ý của bạn thật sự rất có ích. Hãy cho chúng tôi biết chỗ nào bị lỗi, khó hiểu hoặc còn thiếu.
 
 **Loại (chọn một):** Lỗi / Ý tưởng / Khác
 **Nhãn ô nội dung:** Bạn muốn chia sẻ điều gì?
@@ -837,7 +837,7 @@ Hiển thị cho bất kỳ ai chưa có cookie truy cập trong thời gian m�
 
 **Tiêu đề trên thẻ trình duyệt:** Beta kín
 **Tiêu đề trang:** Beta kín
-**Phần giới thiệu:** project-arcade đang trong giai đoạn beta kín. Hãy nhập mật khẩu truy cập để tiếp tục.
+**Phần giới thiệu:** Lanaut đang trong giai đoạn beta kín. Hãy nhập mật khẩu truy cập để tiếp tục.
 
 **Biểu mẫu**
 - Nhãn của ô: Mật khẩu truy cập
@@ -865,7 +865,7 @@ Một trang công khai liệt kê những gì đã thay đổi trên trang, mớ
 
 **Tiêu đề trang và h1:** Có gì mới
 **Tiêu đề trên thẻ trình duyệt:** Có gì mới
-**Phần giới thiệu (một dòng):** project-arcade là dự án phi lợi nhuận và vẫn đang ở giai đoạn alpha. Dưới đây là những gì chúng tôi đã thay đổi cho đến nay.
+**Phần giới thiệu (một dòng):** Lanaut là dự án phi lợi nhuận và vẫn đang ở giai đoạn alpha. Dưới đây là những gì chúng tôi đã thay đổi cho đến nay.
 **Khi chưa có mục nào:** Chưa có gì để hiển thị. Hãy quay lại sau nhé.
 **Nhãn liên kết ở chân trang:** Có gì mới
 **Nhãn cho ngày bên cạnh mỗi nhóm phát hành:** dùng ngày đã được định dạng theo ngôn ngữ của người xem; không thêm chữ nào.
@@ -873,7 +873,54 @@ Một trang công khai liệt kê những gì đã thay đổi trên trang, mớ
 
 ### Các nhóm phát hành (mới nhất ở trên cùng)
 
-**2026-11-04** (ngày tạm trong content/changelog.ts; đặt ngày triển khai thật khi phát hành)
+**2026-12-25** (đổi tên thành Lanaut, mục 43 của docs/copy-en.md; owner đã duyệt ngày 2026-12-25; ngày là tạm: nếu phát hành sau ngày này thì sẽ đổi khi phát hành)
+- Tiêu đề: Tên mới: Lanaut
+- Trang giờ mang tên Lanaut, kèm một logo mới.
+- Địa chỉ trang vẫn giữ nguyên, tài khoản, tin đăng, hàng chờ và tin nhắn của bạn cũng vậy.
+
+**2026-12-25** (giai đoạn 2 của bản đồ: phát hành cùng giai đoạn 2; ngày là tạm, sẽ đặt khi phát hành; xem mục 42.5 của docs/copy-en.md)
+- Tiêu đề: Nơi gặp mặt chính xác
+- Khi đăng nhập, giờ bạn thấy nơi gặp mặt chính xác của từng món đồ trên bản đồ và trên trang của món đó. Khách chưa đăng nhập vẫn chỉ thấy khu vực ước chừng.
+- Bạn đang cho mượn đồ? Giờ thành viên đã đăng nhập thấy nơi gặp mặt chính xác của các tin đăng của bạn, kể cả những tin bạn đã đăng trước đây. Thành viên bạn đã chặn, hoặc đã chặn bạn, chỉ thấy khu vực ước chừng.
+- Nếu bạn không muốn để lộ cửa nhà mình, hãy chỉnh sửa tin đăng và chuyển nơi gặp mặt đến một nơi công cộng, như thư viện hoặc cổng công viên.
+
+**2026-12-25**
+- Tiêu đề: Bản đồ lớn hơn
+- Bản đồ giờ phủ kín màn hình. Trên máy tính, danh sách bên cạnh hiện các món đồ trong khung nhìn khi bạn di chuyển bản đồ.
+- Màu bản đồ giờ theo màu của trang, và nhiều đường phố, lối đi hơn hiện ra khi bạn phóng to.
+- Giờ chuyển giữa "Danh sách" và "Bản đồ" sẽ có hiệu ứng trượt, và bản đồ vẫn ở đúng chỗ cũ khi bạn quay lại.
+
+**2026-11-12**
+- Tiêu đề: Đăng nhập từng bước, và nút Tôi mới
+- Giờ khi đăng nhập và đăng ký, mỗi màn hình chỉ hỏi một điều. Chạm "Quay lại" hoặc vuốt để quay lại khi muốn sửa câu trả lời.
+- Trên điện thoại, mục Tôi giờ là một nút tròn trên thanh trên cùng, và thanh dưới cùng có ba thẻ.
+- Trên điện thoại, khi chuyển thẻ, trang giờ sẽ mờ dần sang trang tiếp theo.
+- Khi bạn đã đăng nhập, các trang món đồ cùng các trang Tôi, Cho mượn và Hàng chờ của tôi sẽ hiện mờ những gì bạn thấy lần trước trong lúc đang tải. Bản sao đó chỉ ở trên thiết bị của bạn và được xóa khi bạn đăng xuất.
+
+**2026-11-06**
+- Tiêu đề: Chat với bất kỳ thành viên nào
+- Giờ bạn có thể nhắn tin cho bất kỳ thành viên nào từ hồ sơ của họ. Bạn và họ dùng chung một đoạn chat cho mọi việc.
+- Yêu cầu, duyệt, giao nhận và trả đồ giờ hiện trong đoạn chat đó thành các thẻ mà bạn trả lời bằng một lần chạm.
+- Bạn có thể chặn một thành viên từ hồ sơ của họ hoặc từ đoạn chat với họ, và báo cáo một tin nhắn.
+- Một huy hiệu trên mục Tin nhắn cho biết có bao nhiêu đoạn chat cần bạn chú ý.
+
+**2026-11-06**
+- Tiêu đề: Vẻ ngoài gọn gàng hơn, và cài đặt ở chỗ mới
+- Trang trông gọn gàng hơn, ít đường viền và khung hơn.
+- Trang Cài đặt giờ đổi tên thành Cài đặt tài khoản. Mục Giao diện đã chuyển sang trang Tôi, hoặc menu mở từ tên của bạn trên máy tính.
+- Trang Ngôn ngữ hiện tên mỗi ngôn ngữ bằng chính ngôn ngữ đó và bằng ngôn ngữ của bạn, và hỏi bạn trước khi chuyển.
+- Trên điện thoại, nút "Quay lại" giờ đưa bạn về đúng chỗ bạn đã dừng trên trang.
+
+**2026-11-04**
+- Tiêu đề: Nơi gặp mặt, bản đồ và đồ gần bạn
+- Giờ mỗi món đăng đều có nơi gặp mặt. Kéo bản đồ cho ghim nằm đúng chỗ, chạm "Dùng vị trí này", rồi thêm số nhà nếu cần. Người khác chỉ thấy khu vực ước chừng cho đến khi bạn duyệt yêu cầu của họ.
+- Bản đồ hiển thị đồ theo khu vực ước chừng. Nếu bạn cho phép vị trí, bản đồ sẽ mở ở khu vực của bạn, và trang chủ có thêm hàng "Gần bạn" với các món đồ ở gần.
+- Giờ trang chủ sẽ hỏi vị trí của bạn khi mở ra. Nếu bạn từ chối, mọi thứ khác vẫn dùng được. Vị trí của bạn chỉ ở trên thiết bị của bạn.
+- Khi đã biết vị trí của bạn, danh sách kết quả sẽ mở theo thứ tự "Gần nhất", và mỗi thẻ cho biết món đồ cách bạn khoảng bao xa.
+- Trên điện thoại, đăng đồ giờ đi từng câu hỏi một, cuối cùng có bước kiểm tra lại tất cả. Chạm "Quay lại" hoặc vuốt để quay lại khi muốn sửa câu trả lời.
+- Bạn có thể hủy yêu cầu của mình cho đến khi nhận đồ.
+
+**2026-11-04**
 - Tiêu đề: Trang Cho mượn mới và hạn trả
 - Có một trang Cho mượn mới. Trang này hiện những món sẵn sàng giao nhận, những món đang cho mượn và các tin đăng của bạn.
 - Giờ bạn có thể chỉnh sửa tin đăng sau khi đã đăng, kể cả ảnh.
@@ -922,7 +969,7 @@ Một trang công khai liệt kê những gì đã thay đổi trên trang, mớ
 
 **2026-10-19 (lần phát hành thứ hai)**
 - Tiêu đề: Tên mới
-- Trang giờ mang tên project-arcade và có nhãn pre-alpha.
+- Trang đã có tên mới và nhãn pre-alpha.
 - Giờ đây người mượn và người cho mượn đã có thể gửi tin nhắn cho nhau.
 - Mật khẩu giờ cần có ít nhất 8 ký tự.
 - Hình minh họa ở trang chủ và trang Khám phá được vẽ lại.
@@ -1076,7 +1123,7 @@ Số lượng dấu đánh dấu sẽ thay đổi khi mục này được sao ch
 
 Được liệt kê từ danh sách khóa (key) của người lập trình (80 khóa mới; 73 khóa chưa có trong file này, 7 khóa đã có). Các chuỗi được chép đúng như trong code, để từ điển và file này khớp nhau. Các chuỗi này CHƯA được rà soát nội dung: các ghi chú bên dưới là lần đọc đầu tiên của tôi, và mọi điểm tôi nêu ra vẫn giữ nguyên trong code cho đến khi tôi có ý kiến khác. Chỗ nào một chuỗi nhắc lại một quy tắc trong SQL thì có ghi tên tệp. Không có câu chữ pháp lý nào được tự đặt ra ở đây.
 
-(Ghi chú của người dịch: trong bản tiếng Việt, mỗi chuỗi ở 29.1 được chép nguyên văn từ i18n/messages/vi.json, với project-arcade thay cho {site}; chuỗi có số nhiều dùng dạng other.)
+(Ghi chú của người dịch: trong bản tiếng Việt, mỗi chuỗi ở 29.1 được chép nguyên văn từ i18n/messages/vi.json, với Lanaut thay cho {site}; chuỗi có số nhiều dùng dạng other.)
 
 ### 29.1 Các chuỗi theo nhóm chức năng
 
@@ -1610,7 +1657,7 @@ Các từ dưới đây là cách dùng tạm thời trong bản dịch này và
 | handoff | giao nhận | trao đồ, bàn giao, gặp trao đồ | “Giao nhận” bao cả lúc đưa và lúc nhận. “Bàn giao” trang trọng hơn. |
 | Returned OK | Trả lại nguyên vẹn | Đã trả, còn tốt; Trả đồ ổn | Rõ nghĩa, không mơ hồ. Dài hơn tiếng Anh. |
 | Damaged or lost | Hư hỏng hoặc mất | Hư hoặc mất, Hỏng hoặc thất lạc, Bị hư hỏng hoặc bị mất | “Hư” là từ miền Nam, “hỏng” là từ miền Bắc; ghép “hư hỏng” thì cả hai miền đều dùng được. “Mất” phổ thông; “thất lạc” trang trọng hơn. |
-| the arcade (Join the arcade, Thanks for being part of the arcade) | hội arcade | khu arcade, cộng đồng project-arcade, tiệm game, project-arcade | “Gia nhập hội” gợi “gia nhập bang hội” trong game, vẫn giữ chữ arcade. “Arcade” là từ mượn mà người chơi game biết (máy game thùng); người không chơi game có thể chưa quen, nên phương án dự phòng là “cộng đồng project-arcade”. “Tiệm game” mang sắc thái miền Nam và dễ hiểu nhầm là quán thật. |
+| the arcade (bỏ ngày 2026-12-25) | — | — | Sau khi đổi tên thành Lanaut, không dùng “the arcade” nữa: “Join the arcade” nay là “Join Lanaut” (Gia nhập Lanaut), và Lanaut không dịch. |
 | Report | Báo cáo | Báo vi phạm, Tố cáo | “Báo cáo” là từ các ứng dụng phổ biến ở Việt Nam hay dùng cho việc báo nội dung hoặc tài khoản vi phạm, nên vẫn hợp khi nút Báo cáo nay chỉ dùng cho lạm dụng, nội dung không an toàn hoặc giả mạo. “Báo vi phạm” rõ hơn nhưng dài hơn. “Tố cáo” quá nặng. Không còn dùng “Phản hồi” làm phương án vì dễ lẫn với Gửi góp ý. |
 | Send feedback / feedback | Gửi góp ý / góp ý | Gửi phản hồi, Phản hồi, Ý kiến đóng góp, Báo lỗi | “Góp ý” bao cả báo lỗi lẫn ý tưởng, nhẹ nhàng và khác hẳn “Báo cáo”, nên người dùng không lẫn hai nút. “Phản hồi” cũng phổ biến nhưng còn có nghĩa là trả lời (dễ lẫn với “phản hồi trong 48 giờ” ở mục 10). “Báo lỗi” chỉ bao được loại Lỗi. Dùng thống nhất ở mục 1, 8, 9, 15 và 19. Ba loại góp ý: Lỗi / Ý tưởng / Khác. |
 | Me (thanh dưới cùng) | Tôi | Cá nhân, Tài khoản, Của tôi | “Tôi” là nhãn quen thuộc ở các ứng dụng mua sắm tại Việt Nam và ngắn nhất. Lưu ý: ô đánh dấu ở 6b, 11, 12 cũng dùng “Tôi” ở ngôi thứ nhất, không gây nhầm lẫn. |

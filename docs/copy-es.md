@@ -1,4 +1,4 @@
-# project-arcade — textos en español (borrador de traducción v1)
+# Lanaut — textos en español (borrador de traducción v1)
 
 - **Language / Idioma:** Spanish / Español (es)
 - **Date / Fecha:** 2026-10-20
@@ -13,15 +13,15 @@ Tono: estilo de juego, amigable, directo. Sin exagerar y sin prometer lo que el 
 
 ## 1. Nombre del sitio y lema (DECIDIDO)
 
-**Nombre del sitio:** project-arcade (no se traduce)
+**Nombre del sitio:** Lanaut (no se traduce)
 **Línea pequeña bajo el nombre:** alpha (no se traduce)
 **Lema:** Pide equipo prestado. Devuélvelo. Otra partida.
 
-(Se descartaron las opciones anteriores Gear Arcade, Lend Quest y The Queue. El nombre se escribe en minúsculas y con guion, como en el dominio.)
+(Cambio de nombre del 2026-12-25 (owner): Lanaut, una sola palabra, con L mayúscula y sin å; no se traduce nunca. El logotipo dice «Låna ut». El dominio y la dirección del remitente siguen siendo project-arcade.ricebarrel.com.)
 
-**Aviso de alpha (pie de página o banner pequeño):** project-arcade está en alpha. Es una versión temprana, así que las funciones y los datos pueden cambiar o reiniciarse.
+**Aviso de alpha (pie de página o banner pequeño):** Lanaut está en alpha. Es una versión temprana, así que las funciones y los datos pueden cambiar o reiniciarse.
 **Versión corta (texto emergente de la insignia):** Versión temprana. Las cosas pueden cambiar.
-**Versión larga (página «Acerca de» o primera visita):** Llegaste temprano. project-arcade es un proyecto comunitario en alpha, así que espera detalles sin pulir, funciones que cambian y algún que otro reinicio. Cuéntanos qué no funciona o qué no se entiende con Enviar comentarios (ver la sección 19).
+**Versión larga (página «Acerca de» o primera visita):** Llegaste temprano. Lanaut es un proyecto comunitario en alpha, así que espera detalles sin pulir, funciones que cambian y algún que otro reinicio. Cuéntanos qué no funciona o qué no se entiende con Enviar comentarios (ver la sección 19).
 
 Meta descripción corta (~150 caracteres): Una biblioteca comunitaria sin fines de lucro para prestar equipo. Explora, haz fila, pide prestado a gente cercana y pásalo. Sin anuncios, sin comisiones del sitio.
 
@@ -187,7 +187,7 @@ Nada. El precio por daños solo se debe si el prestador marca el artículo como 
 
 **Botones:** Enviar reporte / Cancelar
 
-**Confirmación:** Reporte enviado. Gracias por ayudar a que el arcade siga siendo un lugar amable.
+**Confirmación:** Reporte enviado. Gracias por ayudar a que Lanaut siga siendo un lugar amable.
 
 **Confirmación antes de enviar:** ¿Enviar este reporte? Lo revisaremos, pero puede que no podamos responderte personalmente.
 
@@ -270,19 +270,19 @@ Se muestra al prestador cuando el prestatario devuelve el artículo.
 
 Estilo (actualizado el 2026-11-01): las ilustraciones existentes conservan el dibujo que se describe abajo. Sin sombras de ningún tipo (ni formas desplazadas dibujadas ni sombras CSS en el marco de la ilustración). Siempre usan los colores del tema claro, también en modo oscuro (el marco de la ilustración tiene un ámbito .theme-light); los colores salen únicamente de los tokens del tema en app/globals.css (currentColor o rellenos con tokens). En nuestros propios SVG se permiten contornos gruesos. Sin degradados y sin brillos. Sin emoji en los textos ni en la interfaz; usa íconos de Lucide o estas ilustraciones SVG. En modo oscuro, el área que contiene una ilustración usa el fondo del tema claro, así que la ilustración se ve igual que en modo claro; el resto de la tarjeta sigue oscuro.
 
-**Sección principal de la portada:** Una máquina de arcade robusta en el centro, con una pantalla ancha que muestra una cuadrícula de mosaicos de equipo (una cámara, una tienda de campaña, una caja de herramientas sin taladro, una guitarra). Una mano sale por la izquierda sosteniendo una caja y otra mano por la derecha toma una. Algunas estrellitas o chispas alrededor.
+**Sección principal de la portada:** Un mostrador de préstamo con una tienda de campaña, una caja de herramientas y una cámara encima, listos para prestarse. (Actualizado el 2026-12-25 para que coincida con el dibujo de components/illustrations/hero.tsx.)
 
-**Paso 1, Explora:** Una lupa grande sobre una cuadrícula de tarjetas de equipo, con una tarjeta resaltada con un contorno grueso.
+**Paso 1, Explora:** Una cuadrícula de tarjetas del catálogo (una tienda de campaña, una pelota, una caja, una taza y una guitarra), con una lupa grande que amplía un juego (un botón de reproducir). (Actualizado el 2026-12-25 para que coincida con components/illustrations/step-browse.tsx.)
 
-**Paso 2, Haz fila:** Tres figuritas en fila detrás de un solo artículo sobre un pedestal; la primera figura lleva una pequeña insignia con un «1».
+**Paso 2, Haz fila:** Tres figuritas, de menor a mayor, hacen fila hacia una caja con tapa. (Actualizado el 2026-12-25 para que coincida con components/illustrations/step-queue.tsx.)
 
-**Paso 3, Pide prestado:** Dos manos pasándose una caja, con un sello simple de marca de verificación flotando arriba para indicar la aprobación.
+**Paso 3, Pide prestado:** Dos personas, cara a cara, se pasan una caja con cinta, con una flecha curva encima que indica hacia dónde va. (Actualizado el 2026-12-25 para que coincida con components/illustrations/step-borrow.tsx.)
 
-**Paso 4, Devuelve:** Una caja que regresa por una flecha curva hacia la primera persona, con una pequeña marca de verificación en la caja, y la siguiente figura de la fila saludando con la mano.
+**Paso 4, Devuelve:** Una caja de paquete rodeada por una gran flecha circular de devolución, con una insignia con una marca de verificación. (Actualizado el 2026-12-25 para que coincida con components/illustrations/step-return.tsx.)
 
-**Catálogo vacío:** Un estante vacío con una sola etiqueta solitaria, tipo etiqueta de precio, colgando, y un pequeño botón redondo «+» al final del estante.
+**Catálogo vacío:** Un mueble vacío de dos estantes y una lupa que muestra un signo de interrogación. (Actualizado el 2026-12-25 para que coincida con components/illustrations/empty-search.tsx.)
 
-**Fila vacía:** Una cinta transportadora vacía o un carril de fila vacío con huellas que entran, y una banderita al inicio de la fila.
+**Fila vacía:** Dos postes de fila unidos por una cuerda que cuelga, sin nadie en la fila, y una flecha que apunta hacia adelante. (Actualizado el 2026-12-25 para que coincida con components/illustrations/empty-queue.tsx.)
 
 ## 15. Política de privacidad (BORRADOR)
 
@@ -450,7 +450,7 @@ Sin emoji; usa íconos de Lucide.
 - **Advertencia si hay préstamos abiertos:** Tienes artículos prestados o en curso. Termínalos o cancélalos antes de eliminar tu cuenta.
 - **Etiqueta del campo de confirmación:** Escribe DELETE para confirmar
 - **Botones:** Eliminar mi cuenta / Conservar mi cuenta
-- **Éxito:** Tu cuenta se eliminó. Gracias por haber sido parte del arcade.
+- **Éxito:** Tu cuenta se eliminó. Gracias por haber sido parte de Lanaut.
 - **Error:** No se pudo eliminar tu cuenta. Inténtalo de nuevo o escríbenos a [contact email].
 
 (Confirmado por el responsable del sitio: los artículos que publicaste se eliminan junto con tu cuenta. Ver 17.7 para el texto actual del diálogo.)
@@ -480,7 +480,7 @@ Sin emoji; usa íconos de Lucide.
 - **Error de cuenta sin verificar:** Primero verifica tu correo. Reenviar correo de verificación.
 
 **Registrarse**
-- **Título:** Únete al arcade
+- **Título:** Únete a Lanaut
 - **Subtítulo:** Sin fines de lucro, sin anuncios, sin comisiones del sitio.
 - **Campos:** Nombre visible / Correo electrónico / Contraseña / Ciudad o zona
 - **Indicación de contraseña:** Al menos 8 caracteres.
@@ -515,7 +515,7 @@ Regla: el sitio nunca muestra la dirección de correo de ningún usuario, ni siq
 
 ### 17.2 /signup
 
-**Título:** Únete al arcade
+**Título:** Únete a Lanaut
 **Subtítulo:** Sin fines de lucro, sin anuncios, sin comisiones del sitio.
 **Etiquetas:** Nombre visible / Ciudad (opcional) / Correo electrónico / Contraseña
 **Indicación de contraseña:** Al menos 8 caracteres.
@@ -623,7 +623,7 @@ Regla: el sitio nunca muestra la dirección de correo de ningún usuario, ni siq
 - **Texto de ejemplo del campo:** DELETE
 - **Botones:** Eliminar mi cuenta / Cancelar
 - **Indicación si no coincide:** Escribe DELETE exactamente como se muestra para continuar.
-- **Éxito:** Tu cuenta se eliminó. Gracias por haber sido parte del arcade.
+- **Éxito:** Tu cuenta se eliminó. Gracias por haber sido parte de Lanaut.
 - **Error:** No se pudo eliminar tu cuenta. Inténtalo de nuevo.
 
 ### 17.8 Modo de vista previa
@@ -676,22 +676,22 @@ Sin emoji. Las ilustraciones siguen el estilo de la sección 14.
 **En la última pantalla, el botón final reemplaza a «Siguiente»:** Empezar a explorar
 
 **Pantalla 1: Bienvenida**
-- **Título:** Te damos la bienvenida a project-arcade
+- **Título:** Te damos la bienvenida a Lanaut
 - **Texto:** Una biblioteca de equipo sin fines de lucro, gestionada por vecinos. El sitio en sí no cobra nada. Está en alpha, así que las cosas pueden cambiar.
 - **Botón:** Siguiente
-- **Ilustración:** La máquina de arcade de la portada, con una banderita de bienvenida arriba y una etiqueta pequeñita de «alpha» a un costado.
+- **Ilustración:** La ilustración principal de la portada (el mostrador de préstamo), reutilizada tal cual. (Actualizado el 2026-12-25 para que coincida con components/mobile/onboarding.tsx.)
 
 **Pantalla 2: Pedir prestado y devolver**
 - **Título:** Haz fila, pide prestado, devuelve
 - **Texto:** Agrega lo que quieres a tu fila. Cuando sea tu turno, tienes 48 horas para responder; luego lo recoges y lo devuelves.
 - **Botón:** Siguiente
-- **Ilustración:** Una fila de tres figuritas detrás de un artículo sobre un pedestal; la primera sostiene un relojito que marca 48.
+- **Ilustración:** Tres figuritas en fila por un solo artículo sobre un pedestal, con una insignia redonda de reloj que muestra 48 encima de la primera de la fila. (Actualizado el 2026-12-25 para que coincida con components/illustrations/onboarding.tsx.)
 
 **Pantalla 3: Precio por daños**
 - **Título:** ¿Qué es el precio por daños?
 - **Texto:** Es lo que le deberías al prestador si un artículo vuelve dañado o se pierde. Lo arreglas directamente con esa persona; el sitio nunca recibe dinero.
 - **Botón:** Siguiente
-- **Ilustración:** Una caja con una pequeña etiqueta de precio y una grieta, y dos manos estrechándose sobre ella, sin monedas ni tarjetas a la vista.
+- **Ilustración:** Una caja con cinta, con una grieta en el frente y una etiqueta de precio colgada de un cordel, sin monedas ni tarjetas. (Actualizado el 2026-12-25 para que coincida con components/illustrations/onboarding.tsx.)
 
 **Pantalla 4: Seguridad y 18+**
 - **Título:** Cuídate
@@ -734,7 +734,7 @@ Separado de Reportar. Reportar es solo para abusos relacionados con artículos y
 **Línea secundaria (página «Perfil»):** ¿Encontraste un error o tienes una idea?
 
 **Título del cuadro de diálogo:** Enviar comentarios
-**Introducción:** project-arcade está en alpha, así que tus comentarios ayudan muchísimo. Cuéntanos qué no funciona, qué no se entiende o qué falta.
+**Introducción:** Lanaut está en alpha, así que tus comentarios ayudan muchísimo. Cuéntanos qué no funciona, qué no se entiende o qué falta.
 
 **Tipo (elige uno):** Error / Idea / Otro
 **Etiqueta del mensaje:** ¿Qué tienes en mente?
@@ -838,7 +838,7 @@ Se muestra a cualquier persona que no tenga la cookie de acceso mientras la cont
 
 **Título de la pestaña del navegador:** Beta privada
 **Título de la página:** Beta privada
-**Introducción:** project-arcade está en beta privada. Ingresa la contraseña de acceso para continuar.
+**Introducción:** Lanaut está en beta privada. Ingresa la contraseña de acceso para continuar.
 
 **Formulario**
 - Etiqueta del campo: Contraseña de acceso
@@ -866,7 +866,7 @@ Una página pública con lo que cambió en el sitio, de lo más reciente a lo m�
 
 **Título de la página y h1:** Novedades
 **Título de la pestaña del navegador:** Novedades
-**Introducción (una línea):** project-arcade es un proyecto sin fines de lucro y todavía está en alpha. Esto es lo que hemos cambiado hasta ahora.
+**Introducción (una línea):** Lanaut es un proyecto sin fines de lucro y todavía está en alpha. Esto es lo que hemos cambiado hasta ahora.
 **Estado vacío (sin entradas):** Todavía no hay nada que mostrar. Vuelve pronto.
 **Etiqueta del enlace en el pie de página:** Novedades
 **Etiqueta de la fecha junto a cada grupo de cambios:** se usa la fecha con el formato del idioma de quien visita; sin ninguna palabra extra.
@@ -874,7 +874,54 @@ Una página pública con lo que cambió en el sitio, de lo más reciente a lo m�
 
 ### Grupos de cambios (de lo más reciente a lo más antiguo)
 
-**2026-11-04** (fecha provisional en content/changelog.ts; poner la fecha real de publicación al lanzar)
+**2026-12-25** (cambio de nombre a Lanaut, sección 43 de docs/copy-en.md; aprobado por el owner el 2026-12-25; la fecha es provisional: si se publica después de ese día, se cambia al publicar)
+- Encabezado: Un nombre nuevo: Lanaut
+- Ahora el sitio se llama Lanaut y tiene un logotipo nuevo.
+- La dirección web sigue siendo la misma, y también tu cuenta, tus publicaciones, tus filas y tus mensajes.
+
+**2026-12-25** (segunda fase del mapa: sale con la segunda fase; la fecha es provisional y se fija al publicar; ver la sección 42.5 de docs/copy-en.md)
+- Encabezado: Lugares de encuentro exactos
+- Con la sesión iniciada, ahora ves el lugar de encuentro exacto de cada artículo en el mapa y en su página. Quienes no han iniciado sesión siguen viendo solo una zona aproximada.
+- ¿Prestas algo? Los miembros con sesión iniciada ahora ven el lugar de encuentro exacto de tus publicaciones, incluidas las que publicaste antes. Los miembros que bloqueaste, o que te bloquearon, ven solo la zona aproximada.
+- Si prefieres no mostrar tu puerta, edita la publicación y mueve su lugar de encuentro a un sitio público, como una biblioteca o la entrada de un parque.
+
+**2026-12-25**
+- Encabezado: Un mapa más grande
+- El mapa ahora ocupa toda la pantalla. En una computadora, la lista de al lado muestra los artículos a la vista a medida que mueves el mapa.
+- Los colores del mapa ahora siguen los del sitio, y se ven más calles y caminos cuando acercas el mapa.
+- Ahora, al cambiar entre «Lista» y «Mapa», la vista se desliza, y el mapa sigue donde lo dejaste cuando vuelves a él.
+
+**2026-11-12**
+- Encabezado: Inicio de sesión paso a paso y un nuevo botón «Perfil»
+- El inicio de sesión y el registro ahora te piden una cosa por pantalla. Toca «Volver» o desliza hacia atrás para cambiar una respuesta.
+- En el teléfono, «Perfil» ahora es un botón redondo en la barra superior, y la barra inferior tiene tres pestañas.
+- En el teléfono, al cambiar de pestaña, ahora se pasa de una página a la siguiente con un fundido.
+- Con la sesión iniciada, las páginas de los artículos y tus páginas «Perfil», «Prestar» y «Mi fila» muestran lo que viste la última vez, atenuado, mientras cargan. Esa copia se queda en tu dispositivo y se borra cuando cierras sesión.
+
+**2026-11-06**
+- Encabezado: Chatea con cualquier miembro
+- Ahora puedes enviarle un mensaje a cualquier miembro desde su perfil. Los dos comparten un solo chat para todo.
+- Las solicitudes, aprobaciones, entregas y devoluciones ahora aparecen en ese chat como tarjetas que respondes con un toque.
+- Puedes bloquear a un miembro desde su perfil o desde tu chat, y reportar un mensaje.
+- Un indicador en «Mensajes» muestra cuántos chats necesitan tu atención.
+
+**2026-11-06**
+- Encabezado: Un aspecto más limpio y la configuración en nuevos lugares
+- El sitio tiene un aspecto más limpio, con menos bordes y recuadros.
+- «Configuración» ahora se llama «Configuración de la cuenta». «Apariencia» pasó a la página «Perfil» o, en la computadora, al menú bajo tu nombre.
+- La página «Idioma» muestra el nombre de cada idioma en ese mismo idioma y en el tuyo, y te pregunta antes de cambiar.
+- En el teléfono, «Volver» ahora te lleva a donde estabas en la página.
+
+**2026-11-04**
+- Encabezado: Lugares de encuentro, un mapa y artículos cerca de ti
+- Ahora cada publicación tiene un lugar de encuentro. Mueve el mapa bajo el pin, toca «Usar este punto» y agrega el número si ayuda. Los demás solo ven una zona aproximada hasta que apruebes su solicitud.
+- El mapa muestra los artículos por zona aproximada. Si permites la ubicación, se abre en tu zona, y una nueva fila «Cerca de ti» en la página de inicio te muestra artículos cercanos.
+- La página de inicio ahora te pide tu ubicación al abrirse. Si dices que no, todo lo demás sigue funcionando. Tu ubicación se queda en tu dispositivo.
+- Cuando se conoce tu ubicación, las listas de resultados se abren ordenadas por «Más cercanos», y cada tarjeta muestra a qué distancia aproximada está.
+- En el teléfono, publicar un artículo ahora va de una pregunta en una, con un repaso de todo al final. Toca «Volver» o desliza hacia atrás para cambiar una respuesta.
+- Puedes cancelar tu propia solicitud hasta que te entreguen el artículo.
+
+**2026-11-04**
 - Encabezado: Nueva página «Prestar» y fechas de devolución
 - Hay una nueva página «Prestar». Muestra lo que está listo para entregar, lo que tienes prestado y tus publicaciones.
 - Ahora puedes editar una publicación después de publicarla, incluidas sus fotos.
@@ -923,7 +970,7 @@ Una página pública con lo que cambió en el sitio, de lo más reciente a lo m�
 
 **2026-10-19 (segundo lanzamiento)**
 - Encabezado: Un nombre nuevo
-- Ahora el sitio se llama project-arcade y lleva una etiqueta de pre-alpha.
+- El sitio recibió un nombre nuevo y una etiqueta de pre-alpha.
 - Ahora se pueden enviar mensajes entre un prestatario y un prestador.
 - Ahora las contraseñas necesitan al menos 8 caracteres.
 - Ilustraciones redibujadas en la página de inicio y en la página Explorar.
@@ -1625,7 +1672,7 @@ Estos términos son provisionales y necesitan la confirmación del usuario. Una 
 | handoff | entrega | intercambio, encuentro, recogida | «Entrega» cubre recoger y devolver. Para el acto de devolver se usa «devolución». |
 | Returned OK | Devuelto en buen estado | Devuelto bien, Todo bien, Devuelto sin daños | Claro y sin ambigüedad; algo más largo que el inglés. |
 | Damaged or lost | Dañado o perdido | Con daños o perdido, Dañado o extraviado | Masculino porque concuerda con «artículo». |
-| the arcade (Join the arcade, Thanks for being part of the arcade) | el arcade | la comunidad, el salón de juegos, project-arcade, las maquinitas | «Arcade» es una palabra conocida en Latinoamérica y mantiene el tono de juego. «Las maquinitas» es muy coloquial y regional. |
+| the arcade (retirado el 2026-12-25) | — | — | Con el cambio de nombre a Lanaut, ya no se usa «the arcade»: «Join the arcade» ahora es «Join Lanaut» (Únete a Lanaut), y Lanaut no se traduce. |
 | Report | Reportar | Denunciar, Avisar, Informar un problema | «Reportar» es común en apps en Latinoamérica y menos fuerte que «denunciar». Sigue encajando ahora que Reportar es solo para publicaciones o usuarios abusivos, inseguros o falsos; los errores y las ideas van a «Enviar comentarios» (sección 19). |
 | Send feedback | Enviar comentarios | Enviar sugerencias, Danos tu opinión, Contáctanos | Claro, neutro en toda Latinoamérica y muy distinto de «Reportar». Se usa igual en las secciones 1, 8, 9, 15 y 19 (etiqueta, título del diálogo y botón). |
 | feedback (sustantivo) | comentarios | opinión, sugerencias, retroalimentación | Plural, como es habitual en apps («tus comentarios se enviaron»). «Retroalimentación» es largo y suena técnico; «sugerencias» no cubre los errores. |

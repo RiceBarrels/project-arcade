@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SignupPage() {
   const t = await getT();
   return (
-    <AuthShell title={t("Join the arcade")} intro={t("Non-profit, no ads, no site fees.")}>
+    <AuthShell title={t("Join Lanaut")} intro={t("Non-profit, no ads, no site fees.")}>
       <SignupForm />
     </AuthShell>
   );

@@ -14,6 +14,16 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    // The rename to Lanaut (docs/copy-en.md sections 26 and 43; owner-approved 2026-12-25): dated today; 3号 sets
+    // the real ship date at release. The web address stays (second bullet).
+    date: "2026-12-25",
+    heading: msg("A new name: Lanaut"),
+    bullets: [
+      msg("The site is now called Lanaut, with a new logo."),
+      msg("The web address stays the same, and so do your account, listings, queues and messages."),
+    ],
+  },
+  {
     // The map batch, phase 2 (exact meeting spots, with supabase/31; docs/copy-en.md sections 26 and 42.6; heading
     // owner-approved 2026-12-24, bullets 2026-12-21): dated today; 3号 moves it to the real ship date at release.
     // Also the notice to existing lenders (second bullet).
@@ -149,7 +159,7 @@ export const CHANGELOG: readonly Release[] = [
     date: "2026-10-19",
     heading: msg("A new name"),
     bullets: [
-      msg("The site is now called project-arcade and carries a pre-alpha tag."),
+      msg("The site got a new name and a pre-alpha tag."),
       msg("Messages between a borrower and a lender can now be sent."),
       msg("Passwords now need at least 8 characters."),
       msg("Redrawn home page and browse illustrations."),

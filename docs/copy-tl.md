@@ -1,4 +1,4 @@
-# project-arcade — Mga teksto sa Filipino (v1 draft na salin)
+# Lanaut — Mga teksto sa Filipino (v1 draft na salin)
 
 - **Language / Wika:** Tagalog / Filipino (tl)
 - **Date / Petsa:** 2026-10-20
@@ -13,15 +13,15 @@ Tono: parang laro, palakaibigan, diretso. Walang pagmamalabis at walang pangakon
 
 ## 1. Pangalan ng site at tagline (NAPAGPASYAHAN NA)
 
-**Pangalan ng site:** project-arcade (hindi isinasalin)
+**Pangalan ng site:** Lanaut (hindi isinasalin)
 **Maliit na linya sa ilalim ng pangalan:** alpha (hindi isinasalin)
 **Tagline:** Manghiram ng gamit. Ibalik ang gamit. Isa pang round.
 
-(Hindi na gagamitin ang mga naunang opsyon na Gear Arcade, Lend Quest at The Queue. Isinusulat ang pangalan nang naka-lowercase at may gitling, gaya ng sa domain.)
+(Pinalitan ang pangalan noong 2026-12-25 (owner): Lanaut, isang salita, malaking L, walang å; hindi kailanman isinasalin. "Låna ut" ang nakasulat sa logo. Nananatiling project-arcade.ricebarrel.com ang domain at ang address ng nagpapadala.)
 
-**Abiso tungkol sa alpha (footer o maliit na banner):** Nasa alpha pa ang project-arcade. Maagang bersyon pa lang ito, kaya puwedeng magbago o ma-reset ang mga feature at data.
+**Abiso tungkol sa alpha (footer o maliit na banner):** Nasa alpha pa ang Lanaut. Maagang bersyon pa lang ito, kaya puwedeng magbago o ma-reset ang mga feature at data.
 **Maikling bersyon (tooltip ng badge):** Maagang bersyon. Puwede pang magbago.
-**Mas mahabang bersyon (about page o unang bisita):** Maaga ka. Ang project-arcade ay isang community project na nasa alpha pa, kaya asahan ang ilang gaspang, mga feature na nagbabago, at paminsan-minsang reset. Sabihin sa amin kung ano ang sira o nakakalito gamit ang "Magpadala ng feedback" (tingnan ang seksyon 19).
+**Mas mahabang bersyon (about page o unang bisita):** Maaga ka. Ang Lanaut ay isang community project na nasa alpha pa, kaya asahan ang ilang gaspang, mga feature na nagbabago, at paminsan-minsang reset. Sabihin sa amin kung ano ang sira o nakakalito gamit ang "Magpadala ng feedback" (tingnan ang seksyon 19).
 
 Maikling meta description (~150 character; mas mahaba nang kaunti ang Filipino): Non-profit na pahiraman ng gamit para sa komunidad. Mag-browse, pumila, manghiram sa mga kapitbahay, at ipasa sa iba. Walang ads, walang singil ang site.
 
@@ -187,7 +187,7 @@ Wala. May babayarang bayad-pinsala lang kung mamarkahan ng nagpapahiram na sira 
 
 **Mga button:** Ipadala ang report / Kanselahin
 
-**Kumpirmasyon:** Naipadala na ang report. Salamat sa pagtulong na panatilihing magiliw ang arcade.
+**Kumpirmasyon:** Naipadala na ang report. Salamat sa pagtulong na panatilihing magiliw ang Lanaut.
 
 **Kumpirmasyon bago ipadala:** Ipadala ang report na ito? Susuriin namin ito, pero baka hindi ka namin masagot nang personal.
 
@@ -270,19 +270,19 @@ Ipinapakita sa nagpapahiram kapag ibinalik ng nanghihiram ang item.
 
 Estilo (binago noong 2026-11-01): pinananatili ng kasalukuyang mga ilustrasyon ang pagkakaguhit na inilalarawan sa ibaba. Walang anumang uri ng anino (walang iginuhit na nakausog na hugis, walang CSS shadow sa frame ng ilustrasyon). Lagi silang gumagamit ng mga kulay ng maliwanag na tema, pati sa dark mode (may .theme-light na scope ang frame ng ilustrasyon); sa mga theme token lang sa app/globals.css nanggagaling ang mga kulay (currentColor o fill na token). Puwede ang makapal na outline sa sarili nating mga SVG. Walang gradient, walang glow. Walang emoji sa copy o sa UI; gumamit ng mga icon ng Lucide o ng mga SVG na ilustrasyong ito. Sa dark mode, ang bahaging may ilustrasyon ay may background ng light theme, kaya pareho ang hitsura ng ilustrasyon sa light mode; nananatiling madilim ang natitirang bahagi ng card.
 
-**Hero ng homepage:** Isang malaking arcade cabinet sa gitna, may malapad na screen na nagpapakita ng grid ng mga tile ng gamit (isang camera, isang tent, isang toolbox na walang drill, isang gitara). May kamay na umaabot mula sa kaliwa na may hawak na kahon, at may isa pang kamay mula sa kanan na kumukuha ng isa. Ilang maliliit na bituin o kislap sa paligid nito.
+**Hero ng homepage:** Isang counter ng pahiraman na may tent, toolbox at camera sa ibabaw, handang hiramin. (In-update noong 2026-12-25 para tumugma sa drawing sa components/illustrations/hero.tsx.)
 
-**Hakbang 1, Mag-browse:** Isang malaking magnifying glass sa ibabaw ng grid ng mga card ng gamit, na may isang card na naka-highlight gamit ang makapal na outline.
+**Hakbang 1, Mag-browse:** Isang grid ng mga card ng katalogo (tent, bola, kahon, mug at gitara), at isang malaking magnifying glass na nakatutok sa isang laro (isang play button). (In-update noong 2026-12-25 para tumugma sa components/illustrations/step-browse.tsx.)
 
-**Hakbang 2, Pumila:** Tatlong maliliit na pigura na nakapila sa likod ng iisang item na nasa pedestal; may maliit na badge na "1" ang unang pigura.
+**Hakbang 2, Pumila:** Tatlong pigura, palaki nang palaki, na nakapila papunta sa isang kahong may takip. (In-update noong 2026-12-25 para tumugma sa components/illustrations/step-queue.tsx.)
 
-**Hakbang 3, Manghiram:** Dalawang kamay na nagpapasahan ng kahon, at may simpleng tatak na check mark na lumulutang sa itaas para ipakitang aprubado ito.
+**Hakbang 3, Manghiram:** Dalawang taong magkaharap ang nag-aabutan ng kahong may tape, at may pakurbang arrow sa itaas na nagpapakita kung saan ito papunta. (In-update noong 2026-12-25 para tumugma sa components/illustrations/step-borrow.tsx.)
 
-**Hakbang 4, Ibalik:** Isang kahon na bumabalik sa unang tao sa isang pakurbang arrow, may maliit na check mark sa kahon, at kumakaway ang susunod na pigura sa pila.
+**Hakbang 4, Ibalik:** Isang kahon ng padala na napapaligiran ng malaking pabilog na arrow ng pagbabalik, may badge na check mark. (In-update noong 2026-12-25 para tumugma sa components/illustrations/step-return.tsx.)
 
-**Walang laman ang katalogo:** Isang bakanteng istante na may iisang malungkot na label na parang price tag na nakasabit, at isang maliit na bilog na button na "+" sa dulo ng istante.
+**Walang laman ang katalogo:** Isang bakanteng kabinet na may dalawang istante, at isang magnifying glass na may tandang pananong. (In-update noong 2026-12-25 para tumugma sa components/illustrations/empty-search.tsx.)
 
-**Walang laman ang pila:** Isang bakanteng conveyor belt o daanan ng pila na may mga bakas ng paa papasok, at isang maliit na bandila sa simula ng pila.
+**Walang laman ang pila:** Dalawang poste ng pila na pinagdurugtong ng nakalaylay na lubid, walang nakapila, at isang arrow na nakaturo pasulong. (In-update noong 2026-12-25 para tumugma sa components/illustrations/empty-queue.tsx.)
 
 ## 15. Patakaran sa Privacy (BORADOR)
 
@@ -450,7 +450,7 @@ Walang emoji; gumamit ng mga icon ng Lucide.
 - **Babala kung may bukas na hiraman:** May mga item kang nakapahiram o may hiramang kasalukuyang nagaganap. Pakitapos o pakikansela muna ang mga ito bago burahin ang account mo.
 - **Label ng confirm field:** I-type ang DELETE para kumpirmahin
 - **Mga button:** Burahin ang account ko / Panatilihin ang account ko
-- **Tagumpay:** Nabura na ang account mo. Salamat sa pagiging bahagi ng arcade.
+- **Tagumpay:** Nabura na ang account mo. Salamat sa pagiging bahagi ng Lanaut.
 - **Error:** Hindi nabura ang account mo. Pakisubukan ulit o makipag-ugnayan sa amin sa [contact email].
 
 (Kinumpirma ng may-ari: binubura kasama ng account mo ang mga item na na-list mo. Tingnan ang 17.7 para sa kasalukuyang pananalita ng dialog.)
@@ -480,7 +480,7 @@ Walang emoji; gumamit ng mga icon ng Lucide.
 - **Error kapag hindi verified:** Paki-verify muna ang email mo. Ipadala ulit ang verification email.
 
 **Mag-sign up**
-- **Pamagat:** Sumali sa arcade
+- **Pamagat:** Sumali sa Lanaut
 - **Subtitle:** Non-profit, walang ads, walang singil ang site.
 - **Mga field:** Display name / Email / Password / Lungsod o lugar
 - **Hint sa password:** Hindi bababa sa 8 character.
@@ -515,7 +515,7 @@ Patakaran: hindi kailanman ipinapakita ng site ang email address ng sinumang use
 
 ### 17.2 /signup
 
-**Pamagat:** Sumali sa arcade
+**Pamagat:** Sumali sa Lanaut
 **Subtitle:** Non-profit, walang ads, walang singil ang site.
 **Mga label:** Display name / Lungsod (opsyonal) / Email / Password
 **Hint sa password:** Hindi bababa sa 8 character.
@@ -623,7 +623,7 @@ Patakaran: hindi kailanman ipinapakita ng site ang email address ng sinumang use
 - **Placeholder ng input:** DELETE
 - **Mga button:** Burahin ang account ko / Kanselahin
 - **Hint kapag hindi tugma:** I-type ang DELETE nang eksakto gaya ng nakikita para makapagpatuloy.
-- **Tagumpay:** Nabura na ang account mo. Salamat sa pagiging bahagi ng arcade.
+- **Tagumpay:** Nabura na ang account mo. Salamat sa pagiging bahagi ng Lanaut.
 - **Error:** Hindi nabura ang account mo. Pakisubukan ulit.
 
 ### 17.8 Preview mode
@@ -676,22 +676,22 @@ Walang emoji. Sumusunod ang mga ilustrasyon sa estilo ng seksyon 14.
 **Sa huling screen, pinapalitan ng finish button ang "Susunod":** Simulang mag-browse
 
 **Screen 1: Maligayang pagdating**
-- **Pamagat:** Maligayang pagdating sa project-arcade
+- **Pamagat:** Maligayang pagdating sa Lanaut
 - **Teksto:** Isang non-profit na pahiraman ng gamit, pinapatakbo ng magkakapitbahay. Walang sinisingil ang site mismo. Nasa alpha pa ito, kaya puwedeng magbago ang mga bagay.
 - **Button:** Susunod
-- **Ilustrasyon:** Ang arcade cabinet mula sa hero, may maliit na bandila ng pagbati sa ibabaw at maliit na tag na "alpha" sa gilid nito.
+- **Ilustrasyon:** Ang hero ng homepage (ang counter ng pahiraman), ginamit ulit nang walang binago. (In-update noong 2026-12-25 para tumugma sa components/mobile/onboarding.tsx.)
 
 **Screen 2: Manghiram at magbalik**
 - **Pamagat:** Pumila, manghiram, ibalik
 - **Teksto:** Idagdag sa pila mo ang gusto mo. Kapag ikaw na, may 48 oras ka para sumagot; pagkatapos, kunin mo ito at ibalik.
 - **Button:** Susunod
-- **Ilustrasyon:** Isang pila ng tatlong maliliit na pigura sa likod ng isang item na nasa pedestal; may hawak ang una na maliit na orasan na nagpapakita ng 48.
+- **Ilustrasyon:** Tatlong maliliit na pigura na nakapila para sa isang item sa ibabaw ng pedestal, at may bilog na badge na orasan na may 48 sa itaas ng nauuna sa pila. (In-update noong 2026-12-25 para tumugma sa components/illustrations/onboarding.tsx.)
 
 **Screen 3: Bayad-pinsala**
 - **Pamagat:** Ano ang bayad-pinsala?
 - **Teksto:** Ito ang babayaran mo sa nagpapahiram kung bumalik ang isang item nang sira o kung nawala ito. Kayo ang direktang mag-aayos nito; hindi kailanman tumatanggap ng pera ang site.
 - **Button:** Susunod
-- **Ilustrasyon:** Isang kahon na may maliit na price tag at lamat, at dalawang kamay na nagkakamay sa ibabaw nito, walang barya o card na makikita.
+- **Ilustrasyon:** Isang kahong may tape, may lamat sa harap at may price tag na nakasabit sa tali, walang barya o card. (In-update noong 2026-12-25 para tumugma sa components/illustrations/onboarding.tsx.)
 
 **Screen 4: Kaligtasan at 18+**
 - **Pamagat:** Mag-ingat
@@ -734,7 +734,7 @@ Hiwalay sa I-report. Para lang sa pang-aabuso sa mga item at user ang I-report (
 **Subline ng entry (page na Ako):** May nakita kang bug o may ideya ka?
 
 **Pamagat ng dialog:** Magpadala ng feedback
-**Intro:** Nasa alpha pa ang project-arcade, kaya malaking tulong ang mga puna mo. Sabihin sa amin kung ano ang sira, nakakalito, o kulang.
+**Intro:** Nasa alpha pa ang Lanaut, kaya malaking tulong ang mga puna mo. Sabihin sa amin kung ano ang sira, nakakalito, o kulang.
 
 **Uri (pumili ng isa):** Bug / Ideya / Iba pa
 **Label ng mensahe:** Ano ang nasa isip mo?
@@ -841,7 +841,7 @@ Ipinapakita sa sinumang walang access cookie habang naka-on ang password ng prib
 
 **Pamagat sa tab ng browser:** Pribadong beta
 **Heading ng page:** Pribadong beta
-**Intro:** Nasa pribadong beta pa ang project-arcade. Ilagay ang access password para magpatuloy.
+**Intro:** Nasa pribadong beta pa ang Lanaut. Ilagay ang access password para magpatuloy.
 
 **Form**
 - Label ng field: Access password
@@ -869,7 +869,7 @@ Isang pampublikong page na naglilista ng mga binago sa site, pinakabago muna. Is
 
 **Pamagat ng page at h1:** Ano ang bago
 **Pamagat sa tab ng browser:** Ano ang bago
-**Intro (isang linya):** Non-profit ang project-arcade at nasa alpha pa ito. Narito ang mga binago namin hanggang ngayon.
+**Intro (isang linya):** Non-profit ang Lanaut at nasa alpha pa ito. Narito ang mga binago namin hanggang ngayon.
 **Kapag walang laman (walang entry):** Wala pang maipapakita. Bumalik ka ulit sa susunod.
 **Label ng link sa footer:** Ano ang bago
 **Label para sa petsa sa tabi ng bawat grupo ng release:** gamitin ang petsang naka-format para sa bisita; walang dagdag na salita.
@@ -877,7 +877,54 @@ Isang pampublikong page na naglilista ng mga binago sa site, pinakabago muna. Is
 
 ### Mga grupo ng release (pinakabago muna)
 
-**2026-11-04** (pansamantalang petsa sa content/changelog.ts; itakda ang totoong petsa ng paglabas sa release)
+**2026-12-25** (pagpapalit ng pangalan sa Lanaut, seksyon 43 ng docs/copy-en.md; inaprubahan ng owner noong 2026-12-25; pansamantala ang petsa: kung lalabas ito pagkalipas ng araw na iyon, papalitan ito sa paglabas)
+- Heading: Bagong pangalan: Lanaut
+- Lanaut na ang tawag sa site, at may bago na itong logo.
+- Pareho pa rin ang web address, pati ang account mo, mga listing, pila at mensahe mo.
+
+**2026-12-25** (phase 2 ng mapa: lalabas kasama ng phase 2; pansamantala ang petsa at itatakda sa paglabas; tingnan ang seksyon 42.5 ng docs/copy-en.md)
+- Heading: Eksaktong lugar ng pagkikita
+- Kapag naka-sign in, nakikita mo na ang eksaktong lugar ng pagkikita ng bawat item sa mapa at sa page nito. Tinatayang lugar pa rin lang ang nakikita ng mga bisitang hindi naka-sign in.
+- Nagpapahiram ka ba? Nakikita na ng mga miyembrong naka-sign in ang eksaktong lugar ng pagkikita ng mga listing mo, pati ang mga dati mong inilista. Tinatayang lugar lang ang nakikita ng mga miyembrong na-block mo, o nag-block sa iyo.
+- Kung ayaw mong ipakita ang pinto mo, i-edit ang listing at ilipat ang lugar ng pagkikita sa pampublikong lugar, tulad ng library o pasukan ng parke.
+
+**2026-12-25**
+- Heading: Mas malaking mapa
+- Pinupuno na ng mapa ang buong screen. Sa computer, ipinapakita ng listahan sa tabi nito ang mga item na nakikita habang ginagalaw mo ang mapa.
+- Sumusunod na ang mga kulay ng mapa sa kulay ng site, at mas maraming kalye at daanan ang lumalabas kapag nag-zoom in ka.
+- Dumudulas na ang paglipat sa pagitan ng "Listahan" at "Mapa", at nananatili ang mapa sa dati nitong puwesto kapag bumalik ka rito.
+
+**2026-11-12**
+- Heading: Pag-sign in nang hakbang-hakbang, at bagong button na "Ako"
+- Isang tanong na lang bawat screen ngayon sa pag-sign in at pag-sign up. I-tap ang "Bumalik" o mag-swipe pabalik para baguhin ang isang sagot.
+- Sa phone, bilog na button na ngayon sa top bar ang "Ako", at may tatlong tab ang bottom bar.
+- Sa phone, kapag nagpalit ka ng tab, unti-unti na ngayong naglalaho ang isang page habang lumilitaw ang susunod.
+- Habang naka-sign in ka, ipinapakita ng mga page ng item at ng mga page mong Ako, Pagpapahiram at "Ang pila ko" ang nakita mo noong huling beses, nang medyo malamlam, habang naglo-load ang mga ito. Nananatili ang kopyang iyon sa device mo at binubura ito kapag nag-sign out ka.
+
+**2026-11-06**
+- Heading: Makipag-chat sa kahit sinong miyembro
+- Puwede ka nang magmensahe sa kahit sinong miyembro mula sa profile niya. Iisang chat lang ang gamit ninyong dalawa para sa lahat.
+- Lumalabas na ngayon sa chat na iyon ang mga request, pag-apruba, abutan at pagbabalik, bilang mga card na sinasagot mo sa isang tap.
+- Puwede mong i-block ang isang miyembro mula sa profile niya o sa chat ninyo, at i-report ang isang mensahe.
+- Ipinapakita ng badge sa Mga Mensahe kung ilang chat ang kailangan ng pansin mo.
+
+**2026-11-06**
+- Heading: Mas malinis na disenyo, at mga setting sa bagong lugar
+- Mas malinis na ang disenyo ng site, at mas kaunti na ang mga border at kahon.
+- Ang Settings ay tinatawag na ngayong Settings ng account. Inilipat ang Hitsura sa page na Ako, o sa menu sa ilalim ng pangalan mo kapag nasa computer ka.
+- Ipinapakita ng page na Wika ang pangalan ng bawat wika sa sarili nitong wika at sa wika mo, at nagtatanong muna ito bago lumipat.
+- Sa phone, ibinabalik ka na ngayon ng "Bumalik" sa bahagi ng page kung nasaan ka kanina.
+
+**2026-11-04**
+- Heading: Mga lugar ng pagkikita, mapa at mga item na malapit sa iyo
+- May lugar ng pagkikita na ang bawat listing. Igalaw ang mapa sa ilalim ng pin, i-tap ang "Gamitin ang puwestong ito", saka idagdag ang numero ng bahay kung makakatulong. Tinatayang lugar lang ang makikita ng iba hanggang aprubahan mo ang request nila.
+- Ipinapakita ng mapa ang mga item ayon sa tinatayang lugar. Kung papayagan mo ang lokasyon, magbubukas ito sa lugar mo, at may bagong hanay na "Malapit sa iyo" sa home page na nagpapakita ng mga item na malapit.
+- Nagtatanong na ang home page ng lokasyon mo pagbukas nito. Kung tatanggi ka, gagana pa rin ang lahat ng iba. Nananatili sa device mo ang lokasyon mo.
+- Kapag alam na ang lokasyon mo, nakaayos ayon sa "Pinakamalapit" ang mga listahan ng resulta, at ipinapakita ng bawat card kung mga gaano kalayo ito.
+- Sa phone, isang tanong na lang bawat screen kapag nag-list ng item, at masusuri mo ang lahat sa dulo. I-tap ang "Bumalik" o mag-swipe pabalik para baguhin ang isang sagot.
+- Puwede mong kanselahin ang sarili mong request hangga't hindi pa naiaabot sa iyo ang item.
+
+**2026-11-04**
 - Heading: Bagong page na Pagpapahiram at mga oras ng pagbalik
 - May bagong page na Pagpapahiram. Ipinapakita nito kung ano ang handa nang iabot, kung ano ang nakapahiram ngayon, at ang mga listing mo.
 - Puwede mo nang i-edit ang isang listing pagkatapos mo itong i-publish, pati ang mga litrato nito.
@@ -926,7 +973,7 @@ Isang pampublikong page na naglilista ng mga binago sa site, pinakabago muna. Is
 
 **2026-10-19 (ikalawang release)**
 - Heading: Bagong pangalan
-- Tinatawag na ngayong project-arcade ang site, at may tag na itong pre-alpha.
+- Nagkaroon ng bagong pangalan ang site, at ng tag na pre-alpha.
 - Puwede nang magpadala ng mga mensahe sa pagitan ng nanghihiram at nagpapahiram.
 - Kailangan na ngayong may hindi bababa sa 8 character ang mga password.
 - Muling iginuhit ang mga ilustrasyon sa home page at sa page na Mag-browse.
@@ -1621,7 +1668,7 @@ Pansamantala ang mga terminong ito at kailangang kumpirmahin ng user. Kapag naku
 | handoff | abutan | meetup, pag-aabot, turnover | "Abutan" ang mismong pag-abot ng gamit, saklaw ang pagkuha at pagbabalik. Ang "meetup" ay karaniwan sa buy-and-sell pero tumutukoy sa pagkikita, hindi sa pag-abot. Kaugnay: "naiabot" para sa "handed off". |
 | Returned OK | Naibalik nang maayos | Maayos na naibalik, OK ang balik | Malinaw; mas mahaba kaysa sa English. |
 | Damaged or lost | Nasira o nawala | Sira o nawala, May pinsala o nawala | Parehong pandiwang naganap na, magkatugma ang anyo. |
-| the arcade (Join the arcade, Thanks for being part of the arcade) | arcade ("Sumali sa arcade", "bahagi ng arcade") | komunidad, project-arcade, "tambayan" | Kilala ng mga Pilipino ang "arcade" (hal. mga arcade sa mall), kaya buhay pa rin ang tono ng laro. |
+| the arcade (inalis noong 2026-12-25) | — | — | Mula nang maging Lanaut ang pangalan, hindi na ginagamit ang "the arcade": "Join Lanaut" (Sumali sa Lanaut) na ang dating "Join the arcade", at hindi isinasalin ang Lanaut. |
 | Report | I-report (button), report (pangngalan) | Isumbong, Iulat, Mag-flag | "I-report" ang gamit ng mga pangunahing app sa Pilipinas. Ang "isumbong" ay parang bata; ang "iulat" ay pormal. Para na lang sa mapang-abuso, hindi ligtas, o pekeng listing at user ang I-report ngayon, at bagay pa rin dito ang "I-report"; may hiwalay nang "Magpadala ng feedback" para sa mga bug at ideya (seksyon 19). |
 | Send feedback / feedback | Magpadala ng feedback (label ng entry, pamagat ng dialog, button), feedback (pangngalan, hal. "Naipadala na ang feedback mo") | Magbigay ng puna, Ipadala ang feedback, Mag-feedback, Puna | Karaniwang loanword sa mga app sa Pilipinas ang "feedback", at malinaw na iba ito sa "I-report", kaya hindi mapagkakamalang para sa pang-aabuso. Sumusunod sa anyong "Mag-..." ng ibang label (Mag-browse, Mag-list). Ang "puna" ay ginamit lang sa prosa ("mga puna mo") at hindi bilang label, dahil puwede itong mangahulugang pintas. Ang uri ng feedback: Bug / Ideya / Iba pa. |
 | Me (bottom bar) | Ako | Profile, Akin, Account ko | Maikli at direktang salin, kasya sa tab. Ang "Profile" ay karaniwan din; pero may "Profile at account" na sa subline ng Settings sa 18.3. |

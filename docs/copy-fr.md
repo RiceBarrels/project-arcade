@@ -1,4 +1,4 @@
-# project-arcade — textes en français (brouillon de traduction v1)
+# Lanaut — textes en français (brouillon de traduction v1)
 
 - **Language / Langue :** French / français (fr)
 - **Date :** 2026-10-20
@@ -13,15 +13,15 @@ Ton : style jeu vidéo, amical, direct. Pas d'exagération, pas de promesses qu
 
 ## 1. Nom du site et slogan (DÉCIDÉ)
 
-**Nom du site :** project-arcade (non traduit)
+**Nom du site :** Lanaut (non traduit)
 **Petite ligne sous le nom :** alpha (non traduit)
 **Slogan :** Emprunte du matériel. Rends-le. Rejoue.
 
-(Les anciennes options Gear Arcade, Lend Quest et The Queue sont abandonnées. Le nom s'écrit en minuscules avec un trait d'union, comme le nom de domaine.)
+(Changement de nom du 2026-12-25 (owner) : Lanaut, en un seul mot, avec un L majuscule et sans å ; il ne se traduit jamais. Le logo indique « Låna ut ». Le nom de domaine et l'adresse d'expédition restent project-arcade.ricebarrel.com.)
 
-**Avis alpha (pied de page ou petite bannière) :** project-arcade est en alpha. C'est une version préliminaire : les fonctionnalités et les données peuvent changer ou être réinitialisées.
+**Avis alpha (pied de page ou petite bannière) :** Lanaut est en alpha. C'est une version préliminaire : les fonctionnalités et les données peuvent changer ou être réinitialisées.
 **Version courte (infobulle du badge) :** Version préliminaire. Ça peut changer.
-**Version longue (page À propos ou première visite) :** Tu arrives tôt. project-arcade est un projet communautaire en alpha : attends-toi à quelques imperfections, à des fonctionnalités qui changent et à une réinitialisation de temps en temps. Dis-nous ce qui ne marche pas ou ce qui n'est pas clair avec « Envoyer des commentaires » (voir la section 19).
+**Version longue (page À propos ou première visite) :** Tu arrives tôt. Lanaut est un projet communautaire en alpha : attends-toi à quelques imperfections, à des fonctionnalités qui changent et à une réinitialisation de temps en temps. Dis-nous ce qui ne marche pas ou ce qui n'est pas clair avec « Envoyer des commentaires » (voir la section 19).
 
 Méta-description courte (environ 150 caractères) : Bibliothèque de prêt de matériel, communautaire et sans but lucratif. Parcours, rejoins la file, emprunte près de chez toi, fais circuler. Sans pub, sans frais de plateforme.
 
@@ -187,7 +187,7 @@ Rien de spécial. Le montant de dédommagement n'est dû que si le prêteur marq
 
 **Boutons :** Envoyer le signalement / Annuler
 
-**Confirmation :** Signalement envoyé. Merci d'aider à garder l'arcade conviviale.
+**Confirmation :** Signalement envoyé. Merci d'aider à garder Lanaut convivial.
 
 **Confirmation avant l'envoi :** Envoyer ce signalement ? Nous allons l'examiner, mais nous ne pourrons peut-être pas te répondre personnellement.
 
@@ -270,19 +270,19 @@ Affiché au prêteur quand l'emprunteur lui rend l'objet.
 
 Style (mis à jour le 2026-11-01) : les illustrations existantes gardent leur dessin tel qu'il est décrit ci-dessous. Aucune ombre, de quelque sorte que ce soit (ni formes décalées dessinées, ni ombres CSS sur le cadre de l'illustration). Elles utilisent toujours les couleurs du thème clair, y compris en mode sombre (le cadre de l'illustration porte une portée .theme-light) ; les couleurs viennent uniquement des jetons du thème dans app/globals.css (currentColor ou remplissages par jetons). Les contours épais sont autorisés dans nos propres SVG. Pas de dégradés, pas de lueur. Pas d'emoji dans les textes ni dans l'interface ; utiliser les icônes Lucide ou ces illustrations SVG. En mode sombre, la zone qui contient une illustration prend le fond du thème clair, pour que l'illustration ait le même aspect qu'en mode clair ; le reste de la carte reste sombre.
 
-**Bandeau d'accueil :** Une borne d'arcade massive au centre, avec un large écran affichant une grille de tuiles de matériel (un appareil photo, une tente, une boîte à outils sans perceuse, une guitare). Une main sort de la gauche en tenant une boîte, et une autre main, venue de la droite, en prend une. Quelques petites étoiles ou étincelles autour.
+**Bandeau d'accueil :** Un comptoir de prêt avec une tente, une boîte à outils et un appareil photo posés dessus, prêts à être empruntés. (Mis à jour le 2026-12-25 pour correspondre au dessin de components/illustrations/hero.tsx.)
 
-**Étape 1, Parcourir :** Une grande loupe au-dessus d'une grille de cartes de matériel, une carte mise en évidence par un contour épais.
+**Étape 1, Parcourir :** Une grille de cartes du catalogue (une tente, un ballon, une boîte, une tasse et une guitare), avec une grande loupe qui zoome sur un jeu (un bouton lecture). (Mis à jour le 2026-12-25 pour correspondre à components/illustrations/step-browse.tsx.)
 
-**Étape 2, Rejoindre la file :** Trois petits personnages alignés derrière un seul objet posé sur un socle, le premier avec un petit badge « 1 ».
+**Étape 2, Rejoindre la file :** Trois personnages, de plus en plus grands, font la queue vers une boîte à couvercle. (Mis à jour le 2026-12-25 pour correspondre à components/illustrations/step-queue.tsx.)
 
-**Étape 3, Emprunter :** Deux mains qui se passent une boîte, avec un simple tampon en forme de coche flottant au-dessus pour indiquer l'approbation.
+**Étape 3, Emprunter :** Deux personnes face à face se passent une boîte scotchée, avec une flèche courbe au-dessus qui montre dans quel sens elle va. (Mis à jour le 2026-12-25 pour correspondre à components/illustrations/step-borrow.tsx.)
 
-**Étape 4, Rendre :** Une boîte qui revient le long d'une flèche courbe vers la première personne, avec une petite coche sur la boîte, et le personnage suivant dans la file qui fait signe de la main.
+**Étape 4, Rendre :** Un colis entouré d'une grande flèche circulaire de retour, avec un badge en forme de coche. (Mis à jour le 2026-12-25 pour correspondre à components/illustrations/step-return.tsx.)
 
-**Catalogue vide :** Une étagère vide où pend une seule étiquette solitaire en forme d'étiquette de prix, et un petit bouton rond « + » au bout de l'étagère.
+**Catalogue vide :** Un meuble vide à deux étagères et une loupe qui montre un point d'interrogation. (Mis à jour le 2026-12-25 pour correspondre à components/illustrations/empty-search.tsx.)
 
-**File vide :** Un tapis roulant ou un couloir de file d'attente vide, avec des traces de pas qui y mènent et un petit drapeau au début de la file.
+**File vide :** Deux poteaux de file reliés par une corde qui pend, personne dans la file, et une flèche qui indique la suite. (Mis à jour le 2026-12-25 pour correspondre à components/illustrations/empty-queue.tsx.)
 
 ## 15. Politique de confidentialité (BROUILLON)
 
@@ -450,7 +450,7 @@ Pas d'emoji ; utiliser les icônes Lucide.
 - **Avertissement s'il y a des prêts en cours :** Tu as des objets en prêt ou en cours de traitement. Termine-les ou annule-les avant de supprimer ton compte.
 - **Libellé du champ de confirmation :** Saisis DELETE pour confirmer
 - **Boutons :** Supprimer mon compte / Garder mon compte
-- **Succès :** Ton compte a été supprimé. Merci d'avoir fait partie de l'arcade.
+- **Succès :** Ton compte a été supprimé. Merci d'avoir fait partie de Lanaut.
 - **Erreur :** Impossible de supprimer ton compte. Réessaie ou contacte-nous à [contact email].
 
 (Confirmé par le responsable du site : les objets que tu as proposés sont supprimés avec ton compte. Voir 17.7 pour la formulation actuelle de la boîte de dialogue.)
@@ -480,7 +480,7 @@ Pas d'emoji ; utiliser les icônes Lucide.
 - **Erreur de compte non vérifié :** Vérifie d'abord ton adresse e-mail. Renvoyer l'e-mail de vérification.
 
 **Inscription**
-- **Titre :** Rejoins l'arcade
+- **Titre :** Rejoins Lanaut
 - **Sous-titre :** Sans but lucratif, sans pub, sans frais de plateforme.
 - **Champs :** Nom affiché / E-mail / Mot de passe / Ville ou secteur
 - **Indication pour le mot de passe :** Au moins 8 caractères.
@@ -515,7 +515,7 @@ Règle : le site n'affiche jamais l'adresse e-mail d'un utilisateur, y compris 
 
 ### 17.2 /signup
 
-**Titre :** Rejoins l'arcade
+**Titre :** Rejoins Lanaut
 **Sous-titre :** Sans but lucratif, sans pub, sans frais de plateforme.
 **Libellés :** Nom affiché / Ville (facultatif) / E-mail / Mot de passe
 **Indication pour le mot de passe :** Au moins 8 caractères.
@@ -623,7 +623,7 @@ Règle : le site n'affiche jamais l'adresse e-mail d'un utilisateur, y compris 
 - **Texte indicatif du champ :** DELETE
 - **Boutons :** Supprimer mon compte / Annuler
 - **Indication en cas de saisie différente :** Saisis DELETE exactement comme indiqué pour continuer.
-- **Succès :** Ton compte a été supprimé. Merci d'avoir fait partie de l'arcade.
+- **Succès :** Ton compte a été supprimé. Merci d'avoir fait partie de Lanaut.
 - **Erreur :** Impossible de supprimer ton compte. Réessaie.
 
 ### 17.8 Mode aperçu
@@ -676,22 +676,22 @@ Pas d'emoji. Les illustrations suivent le style de la section 14.
 **Bouton de fin du dernier écran, à la place de Suivant :** Commencer à explorer
 
 **Écran 1 : Bienvenue**
-- **Titre :** Bienvenue sur project-arcade
+- **Titre :** Bienvenue sur Lanaut
 - **Texte :** Une bibliothèque de matériel sans but lucratif, gérée par des voisins. Le site lui-même ne facture rien. Il est en alpha, donc certaines choses peuvent changer.
 - **Bouton :** Suivant
-- **Illustration :** La borne d'arcade du bandeau d'accueil, avec un petit drapeau de bienvenue sur le dessus et une minuscule étiquette « alpha » sur le côté.
+- **Illustration :** Le bandeau d'accueil (le comptoir de prêt), repris tel quel. (Mis à jour le 2026-12-25 pour correspondre à components/mobile/onboarding.tsx.)
 
 **Écran 2 : Emprunter et rendre**
 - **Titre :** Rejoins la file, emprunte, rends
 - **Texte :** Ajoute ce que tu veux à ta file. Quand c'est ton tour, tu as 48 heures pour répondre ; ensuite, tu récupères l'objet et tu le rapportes.
 - **Bouton :** Suivant
-- **Illustration :** Trois petits personnages en file derrière un objet posé sur un socle ; le premier tient une petite horloge qui affiche 48.
+- **Illustration :** Trois petits personnages en file pour un seul objet sur un socle, avec un badge rond en forme d'horloge marqué 48 au-dessus du premier de la file. (Mis à jour le 2026-12-25 pour correspondre à components/illustrations/onboarding.tsx.)
 
 **Écran 3 : Montant de dédommagement**
 - **Titre :** C'est quoi, un montant de dédommagement ?
 - **Texte :** C'est ce que tu devrais au prêteur si un objet revient endommagé ou est perdu. Vous le réglez directement entre vous ; le site ne touche jamais d'argent.
 - **Bouton :** Suivant
-- **Illustration :** Une boîte avec une petite étiquette de prix et une fissure, et deux mains qui se serrent au-dessus, sans pièces de monnaie ni carte bancaire.
+- **Illustration :** Une boîte scotchée avec une fissure sur le devant et une étiquette de prix au bout d'une ficelle, sans pièces ni carte. (Mis à jour le 2026-12-25 pour correspondre à components/illustrations/onboarding.tsx.)
 
 **Écran 4 : Sécurité et 18 ans et plus**
 - **Titre :** Reste en sécurité
@@ -734,7 +734,7 @@ Distinct de Signaler. Signaler sert uniquement aux abus concernant les objets et
 **Ligne sous l'entrée (page Moi) :** Tu as trouvé un bug ou tu as une idée ?
 
 **Titre de la boîte de dialogue :** Envoyer des commentaires
-**Intro :** project-arcade est en alpha, alors tes remarques nous aident vraiment. Dis-nous ce qui ne marche pas, ce qui n'est pas clair ou ce qui manque.
+**Intro :** Lanaut est en alpha, alors tes remarques nous aident vraiment. Dis-nous ce qui ne marche pas, ce qui n'est pas clair ou ce qui manque.
 
 **Type (un seul choix) :** Bug / Idée / Autre
 **Libellé du message :** Qu'as-tu en tête ?
@@ -838,7 +838,7 @@ Affichée à toute personne qui n'a pas le cookie d'accès, tant que le mot de p
 
 **Titre de l'onglet du navigateur :** Bêta privée
 **Titre de la page :** Bêta privée
-**Introduction :** project-arcade est en bêta privée. Saisis le mot de passe d'accès pour continuer.
+**Introduction :** Lanaut est en bêta privée. Saisis le mot de passe d'accès pour continuer.
 
 **Formulaire**
 - Libellé du champ : Mot de passe d'accès
@@ -866,7 +866,7 @@ Une page publique qui liste ce qui a changé sur le site, du plus récent au plu
 
 **Titre de la page et h1 :** Nouveautés
 **Titre de l'onglet du navigateur :** Nouveautés
-**Introduction (une ligne) :** project-arcade est un projet sans but lucratif, encore en alpha. Voici ce que nous avons changé jusqu'à présent.
+**Introduction (une ligne) :** Lanaut est un projet sans but lucratif, encore en alpha. Voici ce que nous avons changé jusqu'à présent.
 **État vide (aucune entrée) :** Rien à afficher pour l'instant. Reviens bientôt.
 **Libellé du lien dans le pied de page :** Nouveautés
 **Libellé de la date à côté de chaque groupe de versions :** utiliser la date formatée pour le visiteur ; aucun mot en plus.
@@ -874,7 +874,54 @@ Une page publique qui liste ce qui a changé sur le site, du plus récent au plu
 
 ### Groupes de versions (du plus récent au plus ancien)
 
-**2026-11-04** (date provisoire dans content/changelog.ts ; indiquer la vraie date de mise en ligne au moment de la publication)
+**2026-12-25** (changement de nom en Lanaut, section 43 de docs/copy-en.md ; approuvé par l'owner le 2026-12-25 ; la date est provisoire : si la publication a lieu après ce jour, elle est changée à la publication)
+- Titre : Un nouveau nom : Lanaut
+- Le site s'appelle maintenant Lanaut et a un nouveau logo.
+- L'adresse du site ne change pas, pas plus que ton compte, tes annonces, tes files et tes messages.
+
+**2026-12-25** (deuxième phase de la carte : publiée avec la deuxième phase ; date provisoire, fixée à la publication ; voir la section 42.5 de docs/copy-en.md)
+- Titre : Lieux de rendez-vous exacts
+- En te connectant, tu vois maintenant le lieu de rendez-vous exact de chaque objet sur la carte et sur sa page. Les visiteurs non connectés ne voient toujours qu'un secteur approximatif.
+- Tu prêtes quelque chose ? Les membres connectés voient maintenant le lieu de rendez-vous exact de tes annonces, y compris les anciennes. Les membres que tu as bloqués, ou qui te bloquent, ne voient que le secteur approximatif.
+- Si tu préfères ne pas montrer ta porte, modifie l'annonce et déplace son lieu de rendez-vous vers un endroit public, comme une bibliothèque ou l'entrée d'un parc.
+
+**2026-12-25**
+- Titre : Une carte plus grande
+- La carte remplit maintenant l'écran. Sur un ordinateur, la liste à côté montre les objets visibles à mesure que tu déplaces la carte.
+- Les couleurs de la carte suivent maintenant celles du site, et plus de rues et de chemins s'affichent quand tu zoomes.
+- Le passage entre « Liste » et « Carte » se fait maintenant en glissant, et la carte reste où tu l'avais laissée quand tu y reviens.
+
+**2026-11-12**
+- Titre : Connexion étape par étape, et un nouveau bouton « Moi »
+- La connexion et l'inscription posent maintenant une seule question par écran. Touche « Retour » ou balaie pour revenir en arrière et changer une réponse.
+- Sur téléphone, « Moi » est maintenant un bouton rond dans la barre supérieure, et la barre inférieure a trois onglets.
+- Sur téléphone, changer d'onglet fait maintenant passer d'une page à l'autre en fondu.
+- Tant que ta session est ouverte, les pages des objets et tes pages Moi, Mes prêts et Ma file affichent, légèrement estompé, ce que tu as vu la dernière fois pendant qu'elles se chargent. Cette copie reste sur ton appareil et est effacée quand tu te déconnectes.
+
+**2026-11-06**
+- Titre : Discute avec n'importe quel membre
+- Tu peux maintenant écrire à n'importe quel membre depuis son profil. Vous partagez tous les deux une seule discussion pour tout.
+- Les demandes, les approbations, les remises et les retours apparaissent maintenant dans cette discussion sous forme de fiches auxquelles tu réponds d'un toucher.
+- Tu peux bloquer un membre depuis son profil ou ta discussion, et signaler un message.
+- Une pastille sur Messages indique combien de discussions demandent ton attention.
+
+**2026-11-06**
+- Titre : Un style plus épuré, et des paramètres à de nouveaux endroits
+- Le site a un style plus épuré, avec moins de bordures et de cadres.
+- La page Paramètres s'appelle maintenant Paramètres du compte. Apparence se trouve désormais sur la page Moi, ou, sur ordinateur, dans le menu sous ton nom.
+- La page Langue affiche le nom de chaque langue dans cette langue et dans la tienne, et te demande confirmation avant de changer.
+- Sur téléphone, « Retour » te ramène maintenant là où tu étais sur la page.
+
+**2026-11-04**
+- Titre : Lieux de rendez-vous, carte et objets près de toi
+- Chaque annonce a maintenant un lieu de rendez-vous. Déplace la carte sous l'épingle, touche « Choisir cet endroit », puis ajoute le numéro si ça aide. Les autres ne voient qu'un secteur approximatif tant que tu n'as pas approuvé leur demande.
+- La carte montre les objets par secteur approximatif. Si tu autorises la localisation, elle s'ouvre sur ton secteur, et une nouvelle rangée « Près de toi » sur l'accueil te montre les objets proches.
+- L'accueil te demande maintenant ta position à l'ouverture. Si tu refuses, tout le reste marche quand même. Ta position reste sur ton appareil.
+- Quand ta position est connue, les listes de résultats s'ouvrent triées par « Plus proches », et chaque fiche indique à peu près à quelle distance se trouve l'objet.
+- Sur téléphone, proposer un objet se fait maintenant une question à la fois, avec une vérification de tout à la fin. Touche « Retour » ou balaie pour revenir en arrière et changer une réponse.
+- Tu peux annuler ta propre demande tant que l'objet ne t'a pas été remis.
+
+**2026-11-04**
 - Titre : Une nouvelle page Mes prêts et des dates de retour
 - Il y a une nouvelle page Mes prêts. Elle affiche ce qui est à remettre, ce qui est prêté en ce moment et tes annonces.
 - Tu peux maintenant modifier une annonce après l'avoir publiée, y compris ses photos.
@@ -923,7 +970,7 @@ Une page publique qui liste ce qui a changé sur le site, du plus récent au plu
 
 **2026-10-19 (deuxième version)**
 - Titre : Un nouveau nom
-- Le site s'appelle maintenant project-arcade et porte l'étiquette pre-alpha.
+- Le site a reçu un nouveau nom et l'étiquette pre-alpha.
 - Un emprunteur et un prêteur peuvent maintenant s'envoyer des messages.
 - Les mots de passe doivent maintenant contenir au moins 8 caractères.
 - Illustrations redessinées pour la page d'accueil et la page Parcourir.
@@ -1632,7 +1679,7 @@ Les termes ci-dessous sont des choix provisoires de cette traduction et doivent 
 | handoff | remise | échange, passation, rendez-vous de remise | « Remise » (remise en main propre) couvre le moment où l'objet change de mains. |
 | Returned OK | Rendu en bon état | Rendu OK, Retour OK | Plus naturel que « OK » seul ; « Option 1 — En bon état ». |
 | Damaged or lost | Endommagé ou perdu | Abîmé ou perdu | « Endommagé » est le terme standard ; accord au masculin (« objet »). |
-| the arcade (Join the arcade / part of the arcade) | l'arcade (« Rejoins l'arcade », « Merci d'avoir fait partie de l'arcade ») | la salle d'arcade, project-arcade, la communauté | Garde le clin d'œil au jeu vidéo (jeux d'arcade). Si « l'arcade » seule semble ambiguë (sens architectural), utiliser « project-arcade ». |
+| the arcade (retiré le 2026-12-25) | — | — | Avec le changement de nom en Lanaut, « the arcade » n'est plus utilisé : « Join the arcade » devient « Join Lanaut » (Rejoins Lanaut), et Lanaut ne se traduit pas. |
 | Report | Signaler | Signalement (nom), Rapporter un problème | « Signaler » est le standard des plateformes francophones et convient bien maintenant que Signaler sert uniquement aux abus (annonces ou utilisateurs abusifs, dangereux ou faux) ; les bugs et les idées passent par « Envoyer des commentaires » (section 19). |
 | Send feedback | Envoyer des commentaires | Donner ton avis, Faire un retour, Envoyer un avis | Formule usuelle des interfaces francophones, nettement distincte de « Signaler ». « Avis » est écarté car déjà employé pour « notice » (avis pre-alpha, avis de la section 10). Libellé long : à vérifier dans le pied de page et sur le bouton de la boîte de dialogue. |
 | feedback (nom) | commentaires (au pluriel) ; « remarques » dans l'intro de la section 19 | retours, avis | Accord au pluriel : « Tes commentaires ont été envoyés ». Les types sont Bug / Idée / Autre ; « bug » est choisi pour le ton jeu vidéo, « bogue » est la forme recommandée au Québec. |

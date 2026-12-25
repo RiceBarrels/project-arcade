@@ -1,4 +1,4 @@
-# project-arcade — textos em português (rascunho de tradução v1)
+# Lanaut — textos em português (rascunho de tradução v1)
 
 - **Language / Idioma:** Portuguese / Português (pt), Brazilian Portuguese / português do Brasil (pt-BR)
 - **Date / Data:** 2026-10-20
@@ -13,15 +13,15 @@ Tom: estilo de jogo, amigável, direto. Sem exagero e sem prometer o que o site 
 
 ## 1. Nome do site e slogan (DECIDIDO)
 
-**Nome do site:** project-arcade (não se traduz)
+**Nome do site:** Lanaut (não se traduz)
 **Linha pequena abaixo do nome:** alpha (não se traduz)
 **Slogan:** Pegue equipamento emprestado. Devolva. Mais uma partida.
 
-(As opções anteriores Gear Arcade, Lend Quest e The Queue foram descartadas. O nome é escrito em minúsculas e com hífen, como no domínio.)
+(Mudança de nome em 2026-12-25 (owner): Lanaut, uma palavra só, com L maiúsculo e sem å; nunca se traduz. O logotipo traz "Låna ut". O domínio e o endereço do remetente continuam project-arcade.ricebarrel.com. Use o artigo masculino: "o Lanaut", "do Lanaut".)
 
-**Aviso de alpha (rodapé ou banner pequeno):** O project-arcade está em alpha. É uma versão inicial, então as funções e os dados podem mudar ou ser reiniciados.
+**Aviso de alpha (rodapé ou banner pequeno):** O Lanaut está em alpha. É uma versão inicial, então as funções e os dados podem mudar ou ser reiniciados.
 **Versão curta (dica do selo):** Versão inicial. As coisas podem mudar.
-**Versão longa (página "Sobre" ou primeira visita):** Você chegou cedo. O project-arcade é um projeto comunitário em alpha, então espere algumas imperfeições, funções mudando e um reinício de vez em quando. Conte para a gente o que está quebrado ou confuso pela opção Enviar feedback (veja a seção 19).
+**Versão longa (página "Sobre" ou primeira visita):** Você chegou cedo. O Lanaut é um projeto comunitário em alpha, então espere algumas imperfeições, funções mudando e um reinício de vez em quando. Conte para a gente o que está quebrado ou confuso pela opção Enviar feedback (veja a seção 19).
 
 Meta descrição curta (~150 caracteres): Uma biblioteca comunitária de equipamentos, sem fins lucrativos. Explore, entre na fila, pegue emprestado de quem mora perto e passe adiante. Sem anúncios, sem taxas do site.
 
@@ -187,7 +187,7 @@ Nada acontece. O valor por danos só é devido se o emprestador marcar o item co
 
 **Botões:** Enviar denúncia / Cancelar
 
-**Confirmação:** Denúncia enviada. Obrigado por ajudar a manter o fliperama um lugar amigável.
+**Confirmação:** Denúncia enviada. Obrigado por ajudar a manter o Lanaut um lugar amigável.
 
 **Confirmação antes de enviar:** Enviar esta denúncia? Vamos analisá-la, mas talvez não seja possível responder a você pessoalmente.
 
@@ -270,19 +270,19 @@ Exibido ao emprestador quando o tomador devolve o item.
 
 Estilo (atualizado em 2026-11-01): as ilustrações existentes mantêm o desenho descrito abaixo. Sem sombras de nenhum tipo (nem formas deslocadas desenhadas, nem sombras CSS na moldura da ilustração). Elas sempre usam as cores do tema claro, também no modo escuro (a moldura da ilustração tem um escopo .theme-light); as cores vêm apenas dos tokens do tema em app/globals.css (currentColor ou preenchimentos com tokens). Contornos grossos são permitidos nos nossos próprios SVG. Sem degradês e sem brilho. Sem emoji nos textos nem na interface; use ícones do Lucide ou estas ilustrações SVG. No modo escuro, a área que contém uma ilustração usa o fundo do tema claro, então a ilustração fica igual ao modo claro; o resto do cartão continua escuro.
 
-**Destaque da página inicial:** Uma máquina de fliperama robusta no centro, com uma tela larga mostrando uma grade de blocos de equipamentos (uma câmera, uma barraca, uma caixa de ferramentas sem furadeira, um violão). Uma mão aparece pela esquerda segurando uma caixa, e outra mão pela direita pega uma. Algumas estrelinhas ou faíscas em volta.
+**Destaque da página inicial:** Um balcão de empréstimo com uma barraca, uma caixa de ferramentas e uma câmera em cima, prontos para serem emprestados. (Atualizado em 2026-12-25 para corresponder ao desenho de components/illustrations/hero.tsx.)
 
-**Passo 1, Explore:** Uma lupa grande sobre uma grade de cartões de equipamentos, com um cartão destacado por um contorno grosso.
+**Passo 1, Explore:** Uma grade de cartões do catálogo (uma barraca, uma bola, uma caixa, uma caneca e um violão), com uma lupa grande ampliando um jogo (um botão de play). (Atualizado em 2026-12-25 para corresponder a components/illustrations/step-browse.tsx.)
 
-**Passo 2, Entre na fila:** Três bonequinhos em fila atrás de um único item sobre um pedestal; o primeiro tem um pequeno selo com um "1".
+**Passo 2, Entre na fila:** Três bonequinhos, do menor para o maior, fazem fila em direção a uma caixa com tampa. (Atualizado em 2026-12-25 para corresponder a components/illustrations/step-queue.tsx.)
 
-**Passo 3, Pegue emprestado:** Duas mãos passando uma caixa de uma para a outra, com um carimbo simples de visto flutuando acima para indicar a aprovação.
+**Passo 3, Pegue emprestado:** Duas pessoas, frente a frente, passam uma caixa com fita de uma para a outra, com uma seta curva em cima mostrando para que lado ela vai. (Atualizado em 2026-12-25 para corresponder a components/illustrations/step-borrow.tsx.)
 
-**Passo 4, Devolva:** Uma caixa voltando por uma seta curva em direção à primeira pessoa, com um pequeno visto na caixa, e o próximo bonequinho da fila acenando.
+**Passo 4, Devolva:** Uma caixa de encomenda cercada por uma grande seta circular de devolução, com um selo de visto. (Atualizado em 2026-12-25 para corresponder a components/illustrations/step-return.tsx.)
 
-**Catálogo vazio:** Uma prateleira vazia com uma única etiqueta solitária, no estilo de etiqueta de preço, pendurada, e um pequeno botão redondo "+" no fim da prateleira.
+**Catálogo vazio:** Um armário vazio de duas prateleiras e uma lupa mostrando um ponto de interrogação. (Atualizado em 2026-12-25 para corresponder a components/illustrations/empty-search.tsx.)
 
-**Fila vazia:** Uma esteira vazia ou uma faixa de fila vazia com pegadas entrando, e uma bandeirinha no começo da fila.
+**Fila vazia:** Dois postes de fila ligados por uma corda caída, sem ninguém na fila, e uma seta apontando adiante. (Atualizado em 2026-12-25 para corresponder a components/illustrations/empty-queue.tsx.)
 
 ## 15. Política de privacidade (RASCUNHO)
 
@@ -450,7 +450,7 @@ Sem emoji; use ícones do Lucide.
 - **Aviso se houver empréstimos em aberto:** Você tem itens emprestados ou em andamento. Conclua ou cancele esses empréstimos antes de excluir sua conta.
 - **Rótulo do campo de confirmação:** Digite DELETE para confirmar
 - **Botões:** Excluir minha conta / Manter minha conta
-- **Sucesso:** Sua conta foi excluída. Obrigado por fazer parte do fliperama.
+- **Sucesso:** Sua conta foi excluída. Obrigado por fazer parte do Lanaut.
 - **Erro:** Não foi possível excluir sua conta. Tente de novo ou fale com a gente em [contact email].
 
 (Confirmado pelo responsável pelo site: os itens que você publicou são excluídos junto com a sua conta. Veja 17.7 para o texto atual do diálogo.)
@@ -480,7 +480,7 @@ Sem emoji; use ícones do Lucide.
 - **Erro de conta não verificada:** Primeiro verifique seu e-mail. Reenviar e-mail de verificação.
 
 **Criar conta**
-- **Título:** Faça parte do fliperama
+- **Título:** Faça parte do Lanaut
 - **Subtítulo:** Sem fins lucrativos, sem anúncios, sem taxas do site.
 - **Campos:** Nome de exibição / E-mail / Senha / Cidade ou região
 - **Dica de senha:** Pelo menos 8 caracteres.
@@ -515,7 +515,7 @@ Regra: o site nunca mostra o endereço de e-mail de nenhum usuário, nem mesmo o
 
 ### 17.2 /signup
 
-**Título:** Faça parte do fliperama
+**Título:** Faça parte do Lanaut
 **Subtítulo:** Sem fins lucrativos, sem anúncios, sem taxas do site.
 **Rótulos:** Nome de exibição / Cidade (opcional) / E-mail / Senha
 **Dica de senha:** Pelo menos 8 caracteres.
@@ -623,7 +623,7 @@ Regra: o site nunca mostra o endereço de e-mail de nenhum usuário, nem mesmo o
 - **Texto de exemplo do campo:** DELETE
 - **Botões:** Excluir minha conta / Cancelar
 - **Dica se não coincidir:** Digite DELETE exatamente como aparece para continuar.
-- **Sucesso:** Sua conta foi excluída. Obrigado por fazer parte do fliperama.
+- **Sucesso:** Sua conta foi excluída. Obrigado por fazer parte do Lanaut.
 - **Erro:** Não foi possível excluir sua conta. Tente de novo.
 
 ### 17.8 Modo de pré-visualização
@@ -676,22 +676,22 @@ Sem emoji. As ilustrações seguem o estilo da seção 14.
 **Na última tela, o botão final substitui "Próximo":** Começar a explorar
 
 **Tela 1: Boas-vindas**
-- **Título:** Boas-vindas ao project-arcade
+- **Título:** Boas-vindas ao Lanaut
 - **Texto:** Uma biblioteca de equipamentos sem fins lucrativos, mantida por vizinhos. O site em si não cobra nada. Está em alpha, então as coisas podem mudar.
 - **Botão:** Próximo
-- **Ilustração:** A máquina de fliperama do destaque principal, com uma bandeirinha de boas-vindas em cima e uma etiqueta pequenininha de "alpha" na lateral.
+- **Ilustração:** O destaque da página inicial (o balcão de empréstimo), reutilizado sem mudanças. (Atualizado em 2026-12-25 para corresponder a components/mobile/onboarding.tsx.)
 
 **Tela 2: Pegar emprestado e devolver**
 - **Título:** Entre na fila, pegue emprestado, devolva
 - **Texto:** Adicione o que você quer à sua fila. Quando chegar a sua vez, você tem 48 horas para responder; depois é só retirar o item e devolver.
 - **Botão:** Próximo
-- **Ilustração:** Uma fila de três bonequinhos atrás de um item sobre um pedestal; o primeiro segura um reloginho marcando 48.
+- **Ilustração:** Três bonequinhos em fila por um único item sobre um pedestal, com um selo redondo de relógio mostrando 48 acima do primeiro da fila. (Atualizado em 2026-12-25 para corresponder a components/illustrations/onboarding.tsx.)
 
 **Tela 3: Valor por danos**
 - **Título:** O que é o valor por danos?
 - **Texto:** É o que você deveria ao emprestador se um item voltar danificado ou for perdido. Você resolve isso diretamente com essa pessoa; o site nunca recebe dinheiro.
 - **Botão:** Próximo
-- **Ilustração:** Uma caixa com uma pequena etiqueta de preço e uma rachadura, e duas mãos se cumprimentando sobre ela, sem moedas nem cartão à vista.
+- **Ilustração:** Uma caixa com fita, com uma rachadura na frente e uma etiqueta de preço pendurada num barbante, sem moedas nem cartão. (Atualizado em 2026-12-25 para corresponder a components/illustrations/onboarding.tsx.)
 
 **Tela 4: Segurança e 18+**
 - **Título:** Segurança em primeiro lugar
@@ -734,7 +734,7 @@ Separado de Denunciar. Denunciar é só para abusos envolvendo itens e usuários
 **Linha secundária (página Perfil):** Achou um bug ou tem uma ideia?
 
 **Título da caixa de diálogo:** Enviar feedback
-**Introdução:** O project-arcade está em alpha, então suas observações ajudam muito. Conte o que está quebrado, confuso ou faltando.
+**Introdução:** O Lanaut está em alpha, então suas observações ajudam muito. Conte o que está quebrado, confuso ou faltando.
 
 **Tipo (escolha um):** Bug / Ideia / Outro
 **Rótulo da mensagem:** O que você tem em mente?
@@ -837,7 +837,7 @@ Exibida para quem não tem o cookie de acesso enquanto a senha do beta fechado e
 
 **Título da aba do navegador:** Beta fechado
 **Título da página:** Beta fechado
-**Introdução:** O project-arcade está em beta fechado. Digite a senha de acesso para continuar.
+**Introdução:** O Lanaut está em beta fechado. Digite a senha de acesso para continuar.
 
 **Formulário**
 - Rótulo do campo: Senha de acesso
@@ -865,7 +865,7 @@ Uma página pública que lista o que mudou no site, do mais recente para o mais 
 
 **Título da página e h1:** Novidades
 **Título da aba do navegador:** Novidades
-**Introdução (uma linha):** O project-arcade é um projeto sem fins lucrativos e ainda está em alpha. Veja o que mudamos até agora.
+**Introdução (uma linha):** O Lanaut é um projeto sem fins lucrativos e ainda está em alpha. Veja o que mudamos até agora.
 **Estado vazio (nenhum item):** Ainda não há nada para mostrar. Volte em breve.
 **Rótulo do link no rodapé:** Novidades
 **Rótulo da data ao lado de cada grupo de mudanças:** usar a data formatada no idioma de quem visita; sem palavra extra.
@@ -873,7 +873,54 @@ Uma página pública que lista o que mudou no site, do mais recente para o mais 
 
 ### Grupos de mudanças (do mais recente para o mais antigo)
 
-**2026-11-04** (data provisória em content/changelog.ts; definir a data real de publicação no lançamento)
+**2026-12-25** (mudança de nome para Lanaut, seção 43 de docs/copy-en.md; aprovado pelo owner em 2026-12-25; a data é provisória: se a publicação for depois desse dia, ela muda na publicação)
+- Título: Um nome novo: Lanaut
+- O site agora se chama Lanaut e tem um logotipo novo.
+- O endereço do site continua o mesmo, assim como sua conta, suas publicações, suas filas e suas mensagens.
+
+**2026-12-25** (segunda fase do mapa: sai com a segunda fase; a data é provisória e será definida na publicação; ver a seção 42.5 de docs/copy-en.md)
+- Título: Locais de encontro exatos
+- Com o login feito, você agora vê o local de encontro exato de cada item no mapa e na página dele. Quem não fez login continua vendo só uma área aproximada.
+- Está emprestando algo? Membros que fizeram login agora veem o local de encontro exato das suas publicações, inclusive as antigas. Membros que você bloqueou, ou que bloquearam você, veem só a área aproximada.
+- Se preferir não mostrar a sua porta, edite a publicação e mude o local de encontro para um lugar público, como uma biblioteca ou a entrada de um parque.
+
+**2026-12-25**
+- Título: Um mapa maior
+- O mapa agora ocupa a tela inteira. No computador, a lista ao lado mostra os itens visíveis conforme você move o mapa.
+- As cores do mapa agora seguem as do site, e mais ruas e caminhos aparecem quando você aproxima o mapa.
+- Agora, alternar entre "Lista" e "Mapa" tem uma transição deslizante, e o mapa continua onde estava quando você volta para ele.
+
+**2026-11-12**
+- Título: Login passo a passo e um novo botão Perfil
+- O login e o cadastro agora pedem uma coisa por tela. Toque em "Voltar" ou deslize para voltar e mudar uma resposta.
+- No celular, Perfil agora é um botão redondo na barra superior, e a barra inferior tem três abas.
+- No celular, ao trocar de aba, uma página agora esmaece e dá lugar à próxima.
+- Enquanto você estiver na sua conta, as páginas dos itens e suas páginas Perfil, Empréstimos e Minha fila mostram o que você viu da última vez, um pouco esmaecido, até terminarem de carregar. Essa cópia fica no seu dispositivo e é apagada quando você sai da conta.
+
+**2026-11-06**
+- Título: Converse com qualquer membro
+- Agora você pode mandar mensagem para qualquer membro pelo perfil dele. Vocês dois têm um só chat para tudo.
+- Pedidos, aprovações, entregas e devoluções agora aparecem nesse chat como cartões que você responde com um toque.
+- Você pode bloquear um membro pelo perfil dele ou pelo chat de vocês, e denunciar uma mensagem.
+- Um contador em Mensagens mostra quantos chats precisam da sua atenção.
+
+**2026-11-06**
+- Título: Um visual mais limpo e configurações em novos lugares
+- O site ganhou um visual mais limpo, com menos bordas e caixas.
+- A página Configurações agora se chama Configurações da conta. Aparência foi para a página Perfil ou, no computador, para o menu que abre ao clicar no seu nome.
+- A página Idioma mostra o nome de cada idioma na própria língua e na sua, e pergunta antes de mudar.
+- No celular, o botão Voltar agora leva você ao ponto da página em que você estava.
+
+**2026-11-04**
+- Título: Locais de encontro, um mapa e itens perto de você
+- Agora cada anúncio tem um local de encontro. Mova o mapa sob o alfinete, toque em "Usar este ponto" e adicione o número, se ajudar. As outras pessoas só veem uma área aproximada até você aprovar o pedido delas.
+- O mapa mostra os itens por área aproximada. Se você permitir a localização, ele abre na sua área, e uma nova fileira "Perto de você" na página inicial mostra itens próximos.
+- A página inicial agora pede sua localização ao abrir. Se você disser não, todo o resto continua funcionando. Sua localização fica no seu aparelho.
+- Quando sua localização é conhecida, as listas de resultados abrem ordenadas por "Mais próximos", e cada card mostra mais ou menos a que distância o item está.
+- No celular, publicar um item agora vai uma pergunta de cada vez, com uma revisão de tudo no final. Toque em "Voltar" ou deslize para voltar e mudar uma resposta.
+- Você pode cancelar o seu pedido até o item ser entregue a você.
+
+**2026-11-04**
 - Título: Prazos de devolução e uma nova página Empréstimos
 - Há uma nova página Empréstimos. Ela mostra o que está pronto para entregar, o que está emprestado e suas publicações.
 - Agora você pode editar uma publicação depois de colocá-la no ar, inclusive as fotos.
@@ -922,7 +969,7 @@ Uma página pública que lista o que mudou no site, do mais recente para o mais 
 
 **2026-10-19 (segunda publicação)**
 - Título: Um nome novo
-- O site agora se chama project-arcade e tem o selo pre-alpha.
+- O site ganhou um nome novo e o selo pre-alpha.
 - Agora é possível trocar mensagens entre um tomador e um emprestador.
 - As senhas agora precisam ter pelo menos 8 caracteres.
 - Ilustrações redesenhadas na página inicial e na página Explorar.
@@ -1624,7 +1671,7 @@ Estes termos são provisórios e precisam da confirmação do usuário. Depois d
 | handoff | entrega | retirada, encontro, troca | "Entrega" cobre o momento da passagem do item. Para o ato de devolver usa-se "devolução"; para o lado de quem busca, "retirada" (pt-PT: "recolha" ou "levantamento"). |
 | Returned OK | Devolvido em bom estado | Devolvido sem danos, Tudo certo, Devolvido OK | Claro e sem ambiguidade; um pouco mais longo que o inglês. |
 | Damaged or lost | Danificado ou perdido | Com danos ou perdido, Danificado ou extraviado | Masculino porque concorda com "item". |
-| the arcade (Join the arcade, Thanks for being part of the arcade) | o fliperama | o arcade, a comunidade, o project-arcade | "Fliperama" é a palavra brasileira para arcade e mantém o clima de jogo; também nomeia a "máquina de fliperama" da seção 14. Se parecer que o site é um salão de jogos de verdade, "o arcade" é a alternativa. Em pt-PT "fliperama" não se usa ("salão de jogos" ou "arcada"). |
+| the arcade (retirado em 2026-12-25) | — | — | Com a mudança de nome para Lanaut, "the arcade" deixou de ser usado: "Join the arcade" agora é "Join Lanaut" (Faça parte do Lanaut), e Lanaut não se traduz. |
 | Report | Denunciar (substantivo: denúncia) | Reportar, Relatar um problema, Avisar | "Denunciar" é o padrão nas redes e apps no Brasil. Agora que Denunciar serve só para abusos (publicações ou usuários abusivos, inseguros ou falsos) e bugs e ideias foram para Enviar feedback (seção 19), o tom mais forte de "Denunciar" se encaixa bem; mantido. "Reportar" é comum em jogos, mas é anglicismo. Igual em pt-PT. |
 | Send feedback | Enviar feedback | Mandar feedback, Enviar sugestão, Dar sua opinião, Fale com a gente | "Enviar feedback" é o rótulo habitual em apps e sites no Brasil, cobre bugs, ideias e o resto, e fica claramente diferente de "Denunciar" (sem tom de acusação). Usado igual nas seções 1, 8, 9, 15 e 19. "Enviar sugestão" não cobre bugs. Em pt-PT também se usa "Enviar feedback" (ou "Enviar comentários"). |
 | feedback (substantivo) | feedback (o feedback) | opinião, comentários, sugestões, retorno | Anglicismo já corrente no português do Brasil, masculino ("seu feedback foi enviado"). "Retorno" é ambíguo (também significa resposta); "comentários" é vago. |
@@ -1658,6 +1705,6 @@ Estes termos são provisórios e precisam da confirmação do usuário. Depois d
 5. **Data dos termos e da privacidade:** copy-en.md agora diz "Oct 19, 2026", e a tradução usa essa data (19 de outubro de 2026). Uma versão anterior do inglês trazia o ano 2025, que parecia erro de digitação; se o inglês mudar de novo, esta tradução precisa acompanhar. O responsável pelo site deve confirmar. Atualização (2026-10-20): as duas datas em inglês agora são "Oct 20, 2026" e a tradução foi sincronizada; ainda é uma data provisória, que deve ser trocada pela data real de publicação antes do lançamento (ver o TODO nas seções 8 e 15).
 6. **Validade jurídica conforme o idioma:** quando as versões em inglês e em português dos termos coexistirem, qual delas prevalece é uma decisão do advogado. A tradução não acrescenta nenhuma cláusula sobre isso. Atualização (2026-10-20): o usuário decidiu que as páginas traduzidas de termos e privacidade mostrem um aviso de que a tradução não é oficial e de que prevalece a versão em inglês (texto em docs/i18n-legal-notice.md). Se esse aviso tem o efeito jurídico pretendido em cada país continua sendo uma questão para o advogado.
 7. **Gênero gramatical:** "emprestador", "tomador", "usuário" e "conectado" usam o masculino genérico. A interface evita adjetivos com gênero sempre que possível ("Primeira vez aqui?" em vez de "Novo por aqui?", "Boas-vindas" em vez de "Bem-vindo", "Segurança em primeiro lugar" em vez de "Fique seguro"). "Obrigado" foi mantido porque quem fala é o site; "Valeu" é uma alternativa neutra e mais descontraída. Nas notificações com {Lender} e {Name} evitou-se a concordância de gênero ("Entre em contato com essa pessoa"). Se o produto quiser linguagem mais inclusiva, há opções como "quem empresta" e "quem pega emprestado".
-8. **Artigo antes de project-arcade:** em português é natural dizer "O project-arcade está em pre-alpha". Se o código montar frases com o nome do site, o artigo precisa ser previsto.
+8. **Artigo antes de Lanaut:** em português é natural dizer "O Lanaut está em pre-alpha". Se o código montar frases com o nome do site, o artigo precisa ser previsto.
 9. **Tamanho dos textos:** o português costuma ser 20% a 30% mais longo que o inglês. Revisar botões e rótulos curtos (por exemplo, "Devolvido em bom estado", "Enviar link de redefinição", "Começar a explorar", "Passar desta vez") em telas de celular.
 10. **Versão pt-PT:** ainda não existe. Não basta trocar palavras da tabela acima; a forma de tratamento, a ortografia (contacto, eletrónico) e várias construções ("pegar emprestado", gerúndio em "continuar usando") também mudam, então seria preciso uma revisão própria.

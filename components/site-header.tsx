@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { HeaderFold } from "@/components/header/header-fold";
 import { HeaderLink } from "@/components/header/header-link";
 import { HeaderSearch } from "@/components/header/header-search";
+import { LanautLogo } from "@/components/brand/lanaut-logo";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { UserSlot, UserSlotFallback } from "@/components/user-slot";
 import { Link } from "@/i18n/link";
 import { getT } from "@/i18n/server";
-import { SITE_NAME, SITE_STAGE } from "@/lib/site";
+import { SITE_STAGE } from "@/lib/site";
 
 // Desktop and tablet header (md and up); phones get TopBar + BottomNav.
 // The language and theme menus live in the footer (and the Language and Appearance pages).
@@ -36,11 +37,10 @@ export async function SiteHeader() {
       />
       <div data-header-top="" className="pointer-events-auto relative">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 xl:flex-nowrap xl:gap-4">
-          <Link href="/" className="flex shrink-0 items-center">
-            <span className="flex flex-col items-start text-start leading-none">
-              <bdi className="text-xl font-bold">{SITE_NAME}</bdi>
-              <span className="mt-1 text-xs text-foreground">{SITE_STAGE}</span>
-            </span>
+          {/* The logo (36px) with the stage label beside it; py-1.5 keeps the link 48px high, as the name and label were, so the header keeps its height. */}
+          <Link href="/" className="flex shrink-0 items-end gap-2 py-1.5">
+            <LanautLogo className="h-9 w-auto" />
+            <span className="text-xs leading-none text-foreground">{SITE_STAGE}</span>
           </Link>
           <div className="order-last basis-full xl:order-none xl:min-w-64 xl:flex-1 xl:basis-auto">
             <HeaderSearch />

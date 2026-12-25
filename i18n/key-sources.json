@@ -215,16 +215,16 @@
     "components/queue-list.tsx:216"
   ],
   "A badge on Messages shows how many chats need your attention.": [
-    "content/changelog.ts:58"
+    "content/changelog.ts:68"
   ],
   "A bigger map": [
-    "content/changelog.ts:31"
+    "content/changelog.ts:41"
   ],
   "A bottom bar and a back bar make the site easier to use on a phone.": [
-    "content/changelog.ts:140"
+    "content/changelog.ts:150"
   ],
   "A cleaner look, and settings in new places": [
-    "content/changelog.ts:64"
+    "content/changelog.ts:74"
   ],
   "A community lending library for gear. Browse what people near you are willing to lend, add it to your queue, and pick it up when it's your turn.": [
     "app/[locale]/page.tsx:181"
@@ -260,19 +260,22 @@
     "components/settings/shared.ts:51"
   ],
   "A new Lending page and return times": [
-    "content/changelog.ts:87"
+    "content/changelog.ts:97"
   ],
   "A new name": [
-    "content/changelog.ts:150"
+    "content/changelog.ts:160"
+  ],
+  "A new name: Lanaut": [
+    "content/changelog.ts:20"
   ],
   "A non-profit community lending library for gear. Browse, queue up, borrow from people nearby, and pass it on. No ads, no site fees.": [
-    "lib/site.ts:17"
+    "lib/site.ts:19"
   ],
   "A non-profit library for gear, run by neighbours. The site itself charges nothing. It's in alpha, so things may change.": [
     "components/mobile/onboarding.tsx:41"
   ],
   "A Send feedback link lets you report a bug or share an idea.": [
-    "content/changelog.ts:143"
+    "content/changelog.ts:153"
   ],
   "A short buzz when you tap buttons. Saved on this device only.": [
     "components/settings/device-prefs.tsx:45"
@@ -413,7 +416,7 @@
     "components/auth/steps.tsx:201",
     "components/list-form.tsx:969",
     "components/mobile/onboarding.tsx:233",
-    "components/mobile/top-bar.tsx:336",
+    "components/mobile/top-bar.tsx:338",
     "components/queue-list.tsx:430"
   ],
   "Back to home": [
@@ -466,7 +469,7 @@
     "app/[locale]/page.tsx:39"
   ],
   "Borrow gear. Return gear. Repeat.": [
-    "lib/site.ts:16"
+    "lib/site.ts:18"
   ],
   "Borrow it. Use it. Pass it on.": [
     "app/[locale]/page.tsx:179"
@@ -484,7 +487,7 @@
     "components/messages/cards/copy.ts:143"
   ],
   "Browse gear that people in your community are willing to lend.": [
-    "content/changelog.ts:162"
+    "content/changelog.ts:172"
   ],
   "Browse the catalogue": [
     "app/[locale]/welcome/page.tsx:17"
@@ -572,7 +575,7 @@
     "components/messages/message-log.tsx:187"
   ],
   "Chat with any member": [
-    "content/changelog.ts:53"
+    "content/changelog.ts:63"
   ],
   "Chat with anyone on the site. Every step of a loan shows up as a card in your chat.": [
     "app/[locale]/messages/page.tsx:43"
@@ -606,7 +609,7 @@
     "components/signup-form.tsx:74"
   ],
   "Choose a System, Light or Dark theme with the theme button or in your settings.": [
-    "content/changelog.ts:119"
+    "content/changelog.ts:129"
   ],
   "Choose how the site looks on this device.": [
     "app/[locale]/appearance/page.tsx:31"
@@ -624,7 +627,7 @@
     "components/listing/address-copy.ts:21"
   ],
   "Choosing photos for a listing now uses a button in your own language.": [
-    "content/changelog.ts:132"
+    "content/changelog.ts:142"
   ],
   "City": [
     "components/settings/profile-form.tsx:104"
@@ -797,7 +800,7 @@
     "components/theme.tsx:25"
   ],
   "Dark mode and Japanese": [
-    "content/changelog.ts:117"
+    "content/changelog.ts:127"
   ],
   "Data © <osm>OpenStreetMap</osm> contributors, ODbL 1.0. Search by <liq>LocationIQ.com</liq>": [
     "components/place-data-credit.tsx:17"
@@ -874,7 +877,7 @@
     "components/list-form.tsx:981"
   ],
   "During the private beta, visitors enter an access password before they can see the site.": [
-    "content/changelog.ts:111"
+    "content/changelog.ts:121"
   ],
   "e.g. 60": [
     "components/list-form.tsx:801"
@@ -932,16 +935,16 @@
     "components/auth/login-form.tsx:60"
   ],
   "Every listing now has a meeting place. Move the map under the pin, tap Use this spot, then add the house number if it helps. Others see only a rough area until you approve their request.": [
-    "content/changelog.ts:76"
+    "content/changelog.ts:86"
   ],
   "Every loan now has a return time. The lender proposes it when approving, and the borrower accepts it or suggests another. Either of you can propose a new time later.": [
-    "content/changelog.ts:91"
+    "content/changelog.ts:101"
   ],
   "Everything's fine. No damage price is due.": [
     "components/messages/cards/card-dialogs.tsx:266"
   ],
   "Exact meeting spots": [
-    "content/changelog.ts:21"
+    "content/changelog.ts:31"
   ],
   "Expected back {date}": [
     "components/request-form.tsx:378"
@@ -1130,7 +1133,7 @@
     "components/list-form.tsx:786"
   ],
   "If you'd rather not show your door, edit the listing and move its meeting spot to a public place, like a library or a park entrance.": [
-    "content/changelog.ts:25"
+    "content/changelog.ts:35"
   ],
   "If you're lending them something that isn't handed over yet, that loan is cancelled and your meeting address stops showing.": [
     "components/blocks/block-dialog.tsx:21"
@@ -1179,9 +1182,9 @@
     "app/[locale]/page.tsx:77"
   ],
   "Join a queue for an item you would like to borrow.": [
-    "content/changelog.ts:164"
+    "content/changelog.ts:174"
   ],
-  "Join the arcade": [
+  "Join Lanaut": [
     "app/[locale]/signup/page.tsx:14"
   ],
   "Join the queue": [
@@ -1257,10 +1260,10 @@
     "components/last-seen/item-view.tsx:226"
   ],
   "Lenders approve requests, and each loan has its own conversation.": [
-    "content/changelog.ts:165"
+    "content/changelog.ts:175"
   ],
   "Lenders can now approve, decline and hand items over, and take down, relist or delete their listings.": [
-    "content/changelog.ts:101"
+    "content/changelog.ts:111"
   ],
   "Lending": [
     "app/[locale]/lending/page.tsx:17",
@@ -1273,7 +1276,7 @@
     "components/list-form.tsx:770"
   ],
   "Lending something? Signed-in members now see the exact meeting spot of your listings, including the ones you listed before. Members you've blocked, or who blocked you, see only the rough area.": [
-    "content/changelog.ts:24"
+    "content/changelog.ts:34"
   ],
   "Lent out": [
     "components/profile-stats-view.tsx:13"
@@ -1295,10 +1298,10 @@
     "app/[locale]/welcome/page.tsx:18"
   ],
   "List your gear with photos. Location details are removed from photos before they are uploaded.": [
-    "content/changelog.ts:100"
+    "content/changelog.ts:110"
   ],
   "List your own gear for free or for a small fee, with a damage price.": [
-    "content/changelog.ts:163"
+    "content/changelog.ts:173"
   ],
   "Listed": [
     "components/list-form.tsx:879",
@@ -1370,7 +1373,7 @@
     "components/listing/address-copy.ts:13"
   ],
   "Made for phones": [
-    "content/changelog.ts:138"
+    "content/changelog.ts:148"
   ],
   "Main": [
     "components/mobile/bottom-nav.tsx:87",
@@ -1423,7 +1426,7 @@
     "components/messages/cards/copy.ts:276"
   ],
   "Me": [
-    "components/mobile/top-bar.tsx:143"
+    "components/mobile/top-bar.tsx:145"
   ],
   "Medical equipment": [
     "lib/domain.ts:125"
@@ -1453,7 +1456,7 @@
     "components/listing/address-field.tsx:526"
   ],
   "Meeting places, a map and items near you": [
-    "content/changelog.ts:74"
+    "content/changelog.ts:84"
   ],
   "member since {date}": [
     "app/[locale]/profile/[id]/page.tsx:62",
@@ -1479,7 +1482,7 @@
     "lib/nav.ts:18"
   ],
   "Messages between a borrower and a lender can now be sent.": [
-    "content/changelog.ts:153"
+    "content/changelog.ts:163"
   ],
   "Messages can be up to 2,000 characters.": [
     "lib/messages/errors.ts:10"
@@ -1500,7 +1503,7 @@
     "components/messages/message-row.tsx:102"
   ],
   "More languages and legal pages": [
-    "content/changelog.ts:128"
+    "content/changelog.ts:138"
   ],
   "Move the map until the pin is on your meeting place, then tap Use this spot.": [
     "components/listing/address-field.tsx:779"
@@ -1532,7 +1535,7 @@
     "components/auth/login-form.tsx:117"
   ],
   "New icons and a new browser tab icon.": [
-    "content/changelog.ts:142"
+    "content/changelog.ts:152"
   ],
   "New meeting address: {item}": [
     "components/messages/conversation-list.tsx:30"
@@ -1584,7 +1587,7 @@
   "No photos chosen yet": [
     "components/photo-picker.tsx:202"
   ],
-  "Nobody from project-arcade will ask for your password or a payment here. The site takes no payments.": [
+  "Nobody from Lanaut will ask for your password or a payment here. The site takes no payments.": [
     "components/messages/conversation-start.tsx:13"
   ],
   "Nobody in line. Request it and you're first.": [
@@ -1648,7 +1651,7 @@
     "app/[locale]/changelog/page.tsx:29"
   ],
   "Now in alpha: lend and borrow for real": [
-    "content/changelog.ts:97"
+    "content/changelog.ts:107"
   ],
   "Number {position} of {total} in line": [
     "components/queue-list.tsx:182"
@@ -1664,13 +1667,13 @@
     "components/queue-list.tsx:326"
   ],
   "On a phone, Back now takes you to where you were on the page.": [
-    "content/changelog.ts:69"
+    "content/changelog.ts:79"
   ],
   "On a phone, listing an item now goes one question at a time, with a check of everything at the end. Tap Back or swipe back to change an answer.": [
-    "content/changelog.ts:80"
+    "content/changelog.ts:90"
   ],
   "On a phone, Me is now a round button in the top bar, and the bottom bar has three tabs.": [
-    "content/changelog.ts:45"
+    "content/changelog.ts:55"
   ],
   "On iPhone or iPad: open Settings, then Apps, then Safari, then Location, and choose Ask or Allow. Also make sure Location Services (in Privacy & Security) is on for Safari Websites. Then reload this page and try again.": [
     "components/area-map.tsx:681",
@@ -1771,7 +1774,7 @@
     "components/signup-form.tsx:82"
   ],
   "Passwords now need at least 8 characters.": [
-    "content/changelog.ts:154"
+    "content/changelog.ts:164"
   ],
   "People you block can't message you or ask to borrow your things. You can unblock them here.": [
     "components/blocks/blocked-list.tsx:34"
@@ -1925,7 +1928,7 @@
     "app/[locale]/access/page.tsx:38"
   ],
   "Private beta access": [
-    "content/changelog.ts:109"
+    "content/changelog.ts:119"
   ],
   "Profile": [
     "app/[locale]/profile/[id]/page.tsx:23",
@@ -1940,7 +1943,7 @@
     "components/settings/shared.ts:14"
   ],
   "Profiles show a display name and city.": [
-    "content/changelog.ts:166"
+    "content/changelog.ts:176"
   ],
   "Propose a return time": [
     "components/messages/cards/copy.ts:230"
@@ -1995,7 +1998,7 @@
     "components/report-button.tsx:201"
   ],
   "Redrawn home page and browse illustrations.": [
-    "content/changelog.ts:155"
+    "content/changelog.ts:165"
   ],
   "Rejoin": [
     "components/queue-list.tsx:163",
@@ -2033,7 +2036,7 @@
   "Report sent, but we couldn't block {name}. Please try blocking again.": [
     "components/report-button.tsx:154"
   ],
-  "Report sent. Thanks for helping keep the arcade friendly.": [
+  "Report sent. Thanks for helping keep Lanaut friendly.": [
     "components/report-button.tsx:155"
   ],
   "Report this listing": [
@@ -2063,10 +2066,10 @@
     "components/messages/types.ts:6"
   ],
   "Requests now open as a conversation, and you answer them there. Typing opens once the lender approves.": [
-    "content/changelog.ts:92"
+    "content/changelog.ts:102"
   ],
   "Requests, approvals, handoffs and returns now show up in that chat as cards you answer with a tap.": [
-    "content/changelog.ts:56"
+    "content/changelog.ts:66"
   ],
   "Resend email": [
     "app/[locale]/check-email/page.tsx:30"
@@ -2203,7 +2206,7 @@
     "app/[locale]/reset-password/page.tsx:16"
   ],
   "Settings is now called Account settings. Appearance moved to the Me page, or the menu under your name on a computer.": [
-    "content/changelog.ts:67"
+    "content/changelog.ts:77"
   ],
   "Share": [
     "components/messages/cards/card-dialogs.tsx:168",
@@ -2220,7 +2223,7 @@
     "components/messages/cards/copy.ts:228"
   ],
   "Short welcome screens explain how the site works the first time you sign in.": [
-    "content/changelog.ts:144"
+    "content/changelog.ts:154"
   ],
   "Show all areas": [
     "components/area-map.tsx:782"
@@ -2250,7 +2253,7 @@
     "components/user-slot.tsx:23"
   ],
   "Sign in step by step, and a new Me button": [
-    "content/changelog.ts:42"
+    "content/changelog.ts:52"
   ],
   "Sign in to join the queue.": [
     "app/[locale]/item/[id]/page.tsx:234"
@@ -2271,13 +2274,13 @@
     "components/user-slot.tsx:26"
   ],
   "Signed in, you now see each item's exact meeting spot on the map and on its page. Visitors who aren't signed in still see only a rough area.": [
-    "content/changelog.ts:23"
+    "content/changelog.ts:33"
   ],
   "Signed-in members see the exact spot (the pin). Visitors who aren't signed in see only the shaded area.": [
     "components/listing/address-copy.ts:36"
   ],
   "Signing in and signing up now ask one thing per screen. Tap Back or swipe back to change an answer.": [
-    "content/changelog.ts:44"
+    "content/changelog.ts:54"
   ],
   "Signing in as {email}": [
     "components/auth/login-form.tsx:99"
@@ -2366,10 +2369,10 @@
     "app/[locale]/language/page.tsx:71"
   ],
   "Switching between List and Map now slides, and the map keeps its place when you switch back.": [
-    "content/changelog.ts:35"
+    "content/changelog.ts:45"
   ],
   "Switching tabs on a phone now fades from one page to the next.": [
-    "content/changelog.ts:46"
+    "content/changelog.ts:56"
   ],
   "System": [
     "components/theme.tsx:21"
@@ -2446,16 +2449,16 @@
     "components/messages/cards/chat-card.tsx:508"
   ],
   "The check-your-email page now tells you which address our emails come from.": [
-    "content/changelog.ts:122"
+    "content/changelog.ts:132"
   ],
   "The damage price for this item just changed. Please check it again before you send your request.": [
     "components/borrowing/shared.ts:22"
   ],
   "The first version": [
-    "content/changelog.ts:160"
+    "content/changelog.ts:170"
   ],
   "The home page now asks for your location when it opens. Say no and everything else still works. Your location stays on your device.": [
-    "content/changelog.ts:78"
+    "content/changelog.ts:88"
   ],
   "The item came back damaged, or didn't come back. The damage price of {amount} applies.": [
     "components/messages/cards/card-dialogs.tsx:276"
@@ -2464,10 +2467,10 @@
     "components/messages/cards/card-dialogs.tsx:275"
   ],
   "The Language page shows each language in its own name and in yours, and asks before it switches.": [
-    "content/changelog.ts:68"
+    "content/changelog.ts:78"
   ],
   "The language switcher now opens a menu that works the same on every device.": [
-    "content/changelog.ts:103"
+    "content/changelog.ts:113"
   ],
   "The lender already approved it. Cancelling frees the item for the next person.": [
     "components/messages/cards/copy.ts:262"
@@ -2498,13 +2501,13 @@
     "components/area-map-loader.tsx:36"
   ],
   "The map now fills the screen. On a computer, the list beside it shows the items in view as you move the map.": [
-    "content/changelog.ts:33"
+    "content/changelog.ts:43"
   ],
   "The map shows items by rough area. If you allow location, it opens on your area, and a new Near you row on the home page shows items close by.": [
-    "content/changelog.ts:77"
+    "content/changelog.ts:87"
   ],
   "The map's colours now follow the site's, and more streets and paths show when you zoom in.": [
-    "content/changelog.ts:34"
+    "content/changelog.ts:44"
   ],
   "The notes you wrote when requesting items": [
     "components/settings/shared.ts:30"
@@ -2550,35 +2553,41 @@
     "components/queue-list.tsx:403",
     "components/request-form.tsx:116"
   ],
+  "The site got a new name and a pre-alpha tag.": [
+    "content/changelog.ts:162"
+  ],
   "The site has a cleaner look, with fewer borders and boxes.": [
-    "content/changelog.ts:66"
+    "content/changelog.ts:76"
   ],
   "The site is now also in Japanese, so it comes in 12 languages.": [
-    "content/changelog.ts:120"
-  ],
-  "The site is now called project-arcade and carries a pre-alpha tag.": [
-    "content/changelog.ts:152"
-  ],
-  "The site is now in alpha: listing, requests, queues, messages, returns and reports now really work. Expect a few rough edges.": [
-    "content/changelog.ts:99"
-  ],
-  "The site now comes in 11 languages, with a language switcher.": [
     "content/changelog.ts:130"
   ],
+  "The site is now called Lanaut, with a new logo.": [
+    "content/changelog.ts:22"
+  ],
+  "The site is now in alpha: listing, requests, queues, messages, returns and reports now really work. Expect a few rough edges.": [
+    "content/changelog.ts:109"
+  ],
+  "The site now comes in 11 languages, with a language switcher.": [
+    "content/changelog.ts:140"
+  ],
   "The site stays out of search engines while we are in alpha.": [
-    "content/changelog.ts:121"
+    "content/changelog.ts:131"
   ],
   "The site will show in this language on this device.": [
     "app/[locale]/language/page.tsx:72"
   ],
   "The terms and privacy pages are now available in every language, as unofficial translations of the English text.": [
-    "content/changelog.ts:131"
+    "content/changelog.ts:141"
   ],
   "The text of messages you sent (replaced with \"[message removed]\"), except the copy kept with a report about one of them": [
     "components/settings/shared.ts:29"
   ],
   "The verification link is expired or no longer valid. Request a new one and try again.": [
     "app/[locale]/verify-failed/page.tsx:17"
+  ],
+  "The web address stays the same, and so do your account, listings, queues and messages.": [
+    "content/changelog.ts:23"
   ],
   "The wider area (about 5 km) is still on. Untick it if you want a smaller one.": [
     "components/listing/address-copy.ts:29"
@@ -2592,10 +2601,10 @@
     "components/theme.tsx:118"
   ],
   "There is a new Lending page. It shows what is ready to hand over, what is out on loan, and your listings.": [
-    "content/changelog.ts:89"
+    "content/changelog.ts:99"
   ],
   "There's a map of the items, and when you list gear you add a meeting place. Others only see the rough area.": [
-    "content/changelog.ts:102"
+    "content/changelog.ts:112"
   ],
   "They aren't told, but they may notice. They can still read your past messages and report you.": [
     "components/blocks/block-dialog.tsx:23"
@@ -2859,7 +2868,7 @@
     "components/listing/photos.ts:18"
   ],
   "We now count visits in a basic, anonymous way, with no advertising cookies.": [
-    "content/changelog.ts:133"
+    "content/changelog.ts:143"
   ],
   "We review reports as a small non-profit project, so replies may take a while. For emergencies, contact your local emergency services, not us. Found a bug or have an idea instead? Use Send feedback.": [
     "components/report-button.tsx:229"
@@ -2928,10 +2937,10 @@
     "components/last-seen/item-view.tsx:165"
   ],
   "When you delete your account, typing DELETE now also works with full-width letters.": [
-    "content/changelog.ts:123"
+    "content/changelog.ts:133"
   ],
   "When your location is known, lists of results open sorted by Nearest, and each card shows about how far away it is.": [
-    "content/changelog.ts:79"
+    "content/changelog.ts:89"
   ],
   "Where will you hand it over?": [
     "components/list-form.tsx:830"
@@ -2946,7 +2955,7 @@
     "components/signup-form.tsx:112"
   ],
   "While you're signed in, item pages and your Me, Lending and Queue pages show what you saw last time, dimmed, while they load. That copy stays on your device and is cleared when you sign out.": [
-    "content/changelog.ts:47"
+    "content/changelog.ts:57"
   ],
   "Within about 1.5 km": [
     "components/last-seen/item-view.tsx:86"
@@ -2980,16 +2989,16 @@
     "components/listing/address-field.tsx:810"
   ],
   "You can add the site to your home screen like an app.": [
-    "content/changelog.ts:141"
+    "content/changelog.ts:151"
   ],
   "You can add up to 8 photos. Please choose fewer.": [
     "components/listing/shared.ts:75"
   ],
   "You can block a member from their profile or your chat, and report a message.": [
-    "content/changelog.ts:57"
+    "content/changelog.ts:67"
   ],
   "You can cancel your own request until the item is handed over.": [
-    "content/changelog.ts:81"
+    "content/changelog.ts:91"
   ],
   "You can have up to 25 active listings. Take one down first.": [
     "components/borrowing/shared.ts:31",
@@ -3002,20 +3011,20 @@
     "components/blocks/block-dialog.tsx:84"
   ],
   "You can now edit a listing after you publish it, including its photos.": [
-    "content/changelog.ts:90"
+    "content/changelog.ts:100"
   ],
   "You can now message any member from their profile. The two of you share one chat for everything.": [
-    "content/changelog.ts:55"
+    "content/changelog.ts:65"
   ],
   "You can report an item or a person.": [
-    "content/changelog.ts:167"
+    "content/changelog.ts:177"
   ],
   "You can report damage from one hour after the handoff.": [
     "components/borrowing/shared.ts:20",
     "components/messages/cards/copy.ts:89"
   ],
   "You can turn tap vibration on or off in your settings.": [
-    "content/changelog.ts:145"
+    "content/changelog.ts:155"
   ],
   "You can undo the handoff until {date}.": [
     "components/messages/cards/copy.ts:234"
@@ -3079,7 +3088,7 @@
     "lib/auth/rules.ts:20"
   ],
   "You only need to enter it once on each device for a while.": [
-    "content/changelog.ts:112"
+    "content/changelog.ts:122"
   ],
   "You passed on {title}. It moves to the next person in line.": [
     "components/queue-list.tsx:149"

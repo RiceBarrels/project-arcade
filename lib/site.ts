@@ -1,8 +1,10 @@
 import { msg } from "@/i18n/msg";
 
-// Site name chosen by the owner; shown with a small stage label under it in the header.
-// Brand words stay in English in every language.
-export const SITE_NAME = "project-arcade";
+// Site name chosen by the owner (Lanaut since 2026-12-25: one word, capital L, no å; it replaced project-arcade).
+// The headers show it as the logo (components/brand/lanaut-logo.tsx) with a small stage label beside it; page
+// titles, the manifest and the {site} strings use the text. Brand words stay in English in every language.
+// The web address and the sender address keep project-arcade.ricebarrel.com (owner, 2026-12-25).
+export const SITE_NAME = "Lanaut";
 export const SITE_STAGE = "alpha";
 export const SITE_URL = "https://project-arcade.ricebarrel.com";
 /**
