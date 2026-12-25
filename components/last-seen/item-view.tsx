@@ -75,7 +75,15 @@ export type ItemSlots = {
   reportListing: ReactNode;
   /** The request box in the aside. */
   request: ReactNode;
+  /**
+   * In place of the area's size line: the page's, which shows a signed-in member the exact spot instead
+   * (supabase/31); without it (the copy) the size line.
+   */
+  areaDetail?: ReactNode;
 };
+
+/** The public area's size line (a visitor who isn't signed in; the copy). */
+export const areaSize = (t: Translator, wide: boolean) => (wide ? t("Within about 7 km") : t("Within about 1.5 km"));
 
 export function ItemView({ t, item, slots, ids, copy = false }: { t: Translator; item: ItemCopy; slots: ItemSlots; ids: string; copy?: boolean }) {
   const category = getCategory(item.category);
@@ -135,7 +143,7 @@ export function ItemView({ t, item, slots, ids, copy = false }: { t: Translator;
               <h2 id={`${ids}-meeting-area-title`} className="font-bold break-words">
                 {t.rich("Meeting area: {area}", { area: <bdi>{item.area.text}</bdi> })}
               </h2>
-              <p className="text-sm">{item.area.wide ? t("Within about 7 km") : t("Within about 1.5 km")}</p>
+              {slots.areaDetail ?? <p className="text-sm">{areaSize(t, item.area.wide)}</p>}
               <p className="text-sm">{t("The lender shares the exact address after approving your request.")}</p>
               <PlaceDataCredit className="pt-1" />
             </div>

@@ -27,3 +27,10 @@ export const MAP_FAILED = msg("The map could not load. Search for the address, t
 export const SPOT_ADD_NUMBER = msg("Add the house number or door if it helps.");
 // Editing, the spot moved while "wider area" is still ticked (docs/copy-en.md 37.1, M1): never unticked for them.
 export const WIDE_STILL_ON = msg("The wider area (about 5 km) is still on. Untick it if you want a smaller one.");
+
+/**
+ * Who sees what of the meeting place (owner decisions 2026-12-20, supabase/31): members the pin, visitors who
+ * aren't signed in the shaded area. Under the address step's map, which shows the pin (the overview's preview has
+ * its own caption, ./area-preview.tsx).
+ */
+export const WHO_SEES_WHAT = msg("Signed-in members see the exact spot (the pin). Visitors who aren't signed in see only the shaded area.");

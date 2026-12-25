@@ -34,6 +34,7 @@ import {
   SPOT_NEEDED,
   SPOT_NO_ADDRESS,
   SPOT_ZOOM_IN,
+  WHO_SEES_WHAT,
   WIDE_STILL_ON,
 } from "./address-copy";
 import { LazyPickerMap, MAP_FRAME, MapMessage } from "./lazy-map";
@@ -793,7 +794,7 @@ export function AddressField({
           )
         )}
       </div>
-      {area && <p className="text-sm">{t("Others see the shaded area, not the pin.")}</p>}
+      {area && <p className="text-sm">{t(WHO_SEES_WHAT)}</p>}
 
       <Button ref={spotButtonRef} type="button" onClick={takeSpot} aria-describedby={spotLineId}>
         <MapPin aria-hidden />
@@ -845,8 +846,8 @@ export function AddressField({
             setWide(on);
             showArea.current = true;
           }}
-          helper={t("Others can see the areas of all your listings on your profile.")}>
-          {t("Show a wider area instead (about 5 km)")}
+          helper={t("Anyone can see the area names of your listings on your profile.")}>
+          {t("Show visitors who aren't signed in a wider area instead (about 5 km)")}
         </CheckField>
         {/* Editing a listing stored with the wider area, on a new spot, the box untouched: a stored tick can't
             say whether the lender chose it, so it is never unticked for them (that would make the public area
@@ -855,7 +856,7 @@ export function AddressField({
           {wideStill ? t(WIDE_STILL_ON) : null}
         </p>
       </div>
-      {(autoWide || named_?.autoWide) && <p className="text-sm">{t("We couldn't find a neighbourhood name here, so others see a wider area (about 5 km).")}</p>}
+      {(autoWide || named_?.autoWide) && <p className="text-sm">{t("We couldn't find a neighbourhood name here, so visitors who aren't signed in see a wider area (about 5 km).")}</p>}
 
       <p role="status" className="sr-only">
         {said}

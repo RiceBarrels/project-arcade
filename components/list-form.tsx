@@ -830,7 +830,7 @@ function ListFormBody({ edit, nominatim = false, onFinished }: { edit?: ListingE
         <Step id="address" current={flow.step} question={t("Where will you hand it over?")}>
         <FieldBox label={t("Meeting address")} htmlFor="address" field="address" error={errors.address}>
           <p id="address-help" className="text-xs">
-            {t("Where you'll hand it over: a library, a park entrance or your door. Others only see the rough area until you approve a request.")}
+            {t("Where you'll hand it over: a library, a park entrance or your door. Signed-in members see this exact spot. Only the borrower you approve gets the address.")}
           </p>
           <AddressField
             ref={addressRef}

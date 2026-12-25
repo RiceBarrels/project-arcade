@@ -7,8 +7,9 @@ import { cn } from "@/lib/utils";
 import { LazyPickerMap, MAP_FRAME } from "./lazy-map";
 
 /**
- * The overview's meeting area as others will see it: a still map of the
- * shaded public area, no pin (docs/copy-en.md 37.1). `cell` is the one shown
+ * The overview's meeting area as visitors who aren't signed in see it: a
+ * still map of the shaded public area, no pin (docs/copy-en.md 37.1; its
+ * caption 42.6 (C): signed-in members see the exact spot). `cell` is the one shown
  * to others, from the address field's onChange: `wide ? wideCell : cell`.
  * Nothing loads until `active` (the overview on screen); after that it stays.
  * Without a cell, or when the map can't load, nothing is shown.
@@ -19,7 +20,7 @@ export function AreaPreview({ cell, active }: { cell: Cell | null; active: boole
   if (active && !loaded) setLoaded(true);
   const [failed, setFailed] = useState(false);
   if (!cell || failed) return null;
-  const caption = t("Others see the shaded area, not the pin.");
+  const caption = t("This shaded area is what visitors who aren't signed in see. Signed-in members see your exact spot.");
   return (
     <figure className="space-y-2">
       <div className={cn("h-40", MAP_FRAME)}>

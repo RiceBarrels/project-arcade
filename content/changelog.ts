@@ -14,8 +14,19 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
-    // The map batch, phase 1 (the map interface; owner-approved 2026-12-24): dated today; 3号 moves it to the real
-    // ship date at release. Exact meeting spots follow in phase 2.
+    // The map batch, phase 2 (exact meeting spots, with supabase/31; docs/copy-en.md sections 26 and 42.6; heading
+    // owner-approved 2026-12-24, bullets 2026-12-21): dated today; 3号 moves it to the real ship date at release.
+    // Also the notice to existing lenders (second bullet).
+    date: "2026-12-25",
+    heading: msg("Exact meeting spots"),
+    bullets: [
+      msg("Signed in, you now see each item's exact meeting spot on the map and on its page. Visitors who aren't signed in still see only a rough area."),
+      msg("Lending something? Signed-in members now see the exact meeting spot of your listings, including the ones you listed before. Members you've blocked, or who blocked you, see only the rough area."),
+      msg("If you'd rather not show your door, edit the listing and move its meeting spot to a public place, like a library or a park entrance."),
+    ],
+  },
+  {
+    // The map batch, phase 1 (the map interface; owner-approved 2026-12-24), shipped 2026-12-25 in commit 8f07d05.
     date: "2026-12-25",
     heading: msg("A bigger map"),
     bullets: [

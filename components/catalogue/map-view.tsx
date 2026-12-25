@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AreaMapLoader } from "@/components/area-map-loader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale, useT } from "@/i18n/client";
@@ -168,6 +168,8 @@ export function CatalogueMapView({
   filtersOn,
   clearHref,
   areaChosen,
+  exact,
+  signedOut,
 }: {
   /** null: they couldn't be read (the map's error message). */
   points: MapPoint[] | null;
@@ -175,10 +177,16 @@ export function CatalogueMapView({
   filtersOn: boolean;
   clearHref: string;
   areaChosen: boolean;
+  /** The points are exact meeting spots (a signed-in member, supabase/31 applied). */
+  exact: boolean;
+  /** Not signed in: a line says exact spots come with signing in. */
+  signedOut: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
   const desktop = useDesktop();
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
   // The ids in view, newest first; null until the map has shown its first view.
   const [visible, setVisible] = useState<string[] | null>(null);
   const onVisible = useCallback((ids: string[]) => {
@@ -246,12 +254,25 @@ export function CatalogueMapView({
   }, [visible]);
   const loading = desktop && (missing.length > 0 || asking);
 
+  const signIn = signedOut && (
+    <p className="text-sm">
+      {t.rich("<link>Sign in</link> to see each item's exact meeting spot. Until then, each item shows as an approximate area.", {
+        link: (c) => (
+          <Link href={`/login?next=${encodeURIComponent(`${pathname}${search ? `?${search}` : ""}`)}`} className="font-medium underline underline-offset-4">
+            {c}
+          </Link>
+        ),
+      })}
+    </p>
+  );
+
   // Desktop only: a phone builds none of it.
   const list = desktop && (
     <aside aria-labelledby="map-list-title" className={ASIDE}>
       <h2 id="map-list-title" className="font-bold">
         {shown === null ? t("Items in this map area") : t.plural(shown.length, "{count} item in this map area", "{count} items in this map area")}
       </h2>
+      {signIn}
       {shown !== null && shown.length === 0 && (points?.length ?? 0) > 0 && (
         <p className="text-sm">{t("Nothing in this part of the map. Move the map or zoom out.")}</p>
       )}
@@ -295,8 +316,10 @@ export function CatalogueMapView({
         filtersOn={filtersOn}
         clearHref={clearHref}
         areaChosen={areaChosen}
+        exact={exact}
         live={desktop}
         onVisible={onVisible}
+        note={signIn && <div className="max-w-full rounded-lg px-3 py-2 text-center text-foreground shadow-sm glass md:hidden">{signIn}</div>}
       />
       {/* Where the skip link lands, right after the map, named so a screen reader says where it is
           (the map itself carries the credits). */}

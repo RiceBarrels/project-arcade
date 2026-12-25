@@ -7,8 +7,8 @@ import { isLocale } from "@/lib/site";
 // The Map tab's data when it opens on a page that came without it (components/catalogue/map-view.tsx,
 // MapLoader): the same data the page makes for ?view=map (map-view-data.tsx), as JSON for the client view.
 // A Route Handler, not a Server Action: Next runs a page's Server Actions one at a time, and a read here must
-// never hold up the person's navigation (Home, a search) while it is under way. Read-only, and never cached
-// (private, no-store): each opening reads the selection as it is now. Only this site's own pages may read it
+// never hold up the person's navigation (Home, a search) while it is under way. Read-only; a member's exact
+// spots come from their own session, so the answer is never cached. Only this site's own pages may read it
 // (Sec-Fetch-Site; the browser keeps other sites from reading it anyway). Query: the catalogue's own keys (q,
 // category, free, ready, bbox) plus hl, the page's language (search words match category names in it).
 

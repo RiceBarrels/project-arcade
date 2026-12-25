@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import { SaveLastSeen } from "@/components/last-seen/core";
 import { ItemLastSeen } from "@/components/last-seen/item";
-import { ItemView, LenderRow, ReturnRow, itemCopy } from "@/components/last-seen/item-view";
+import { ItemSpotMap } from "@/components/item-spot-map";
+import { ItemView, LenderRow, ReturnRow, areaSize, itemCopy } from "@/components/last-seen/item-view";
 import { ReportButton } from "@/components/report-button";
 import { ExpectedBack, MyRequest, RequestForm } from "@/components/request-form";
 import { HashArrival } from "@/components/hash-arrival";
@@ -14,6 +15,7 @@ import { Link } from "@/i18n/link";
 import { alternates, getT } from "@/i18n/server";
 import { getItem, getProfile, itemReturnTime, profileStatsOrNull } from "@/lib/data/catalogue";
 import { getCurrentUser, getCurrentUserOrUnknown } from "@/lib/data/session";
+import { exactSpot } from "@/lib/data/spots";
 import { damageLabel, type ItemWithQueue } from "@/lib/domain";
 import { withReturnTime } from "@/lib/data/me";
 import { createClient } from "@/lib/supabase/server";
@@ -117,6 +119,11 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
             </LenderRow>
           ),
           reportListing: <ReportButton target="listing" targetId={item.id} />,
+          areaDetail: view.area && (
+            <Suspense fallback={<p className="text-sm">{areaSize(t, view.area.wide)}</p>}>
+              <MeetingSpot itemId={item.id} wide={view.area.wide} />
+            </Suspense>
+          ),
           request: (
             <Suspense fallback={<div className="h-40 animate-pulse rounded-lg bg-muted" aria-hidden />}>
               <RequestArea item={item} lenderName={lender?.display_name ?? null} />
@@ -129,6 +136,23 @@ async function ItemContent({ params }: { params: PageProps<"/[locale]/item/[id]"
         <StickyRequestBar item={item} damage={damage} />
       </Suspense>
     </div>
+  );
+}
+
+/**
+ * The meeting area's detail: for a signed-in member the exact spot on a map (supabase/31, owner
+ * 2026-12-20), else (and before 31, or without a spot) the public area's size.
+ */
+async function MeetingSpot({ itemId, wide }: { itemId: string; wide: boolean }) {
+  const [spot, t] = await Promise.all([exactSpot(itemId).catch(() => null), getT()]);
+  if (!spot) return <p className="text-sm">{areaSize(t, wide)}</p>;
+  return (
+    <ItemSpotMap
+      lat={spot.lat}
+      lng={spot.lng}
+      label={t("Map of the exact meeting spot")}
+      caption={t("The pin is the exact meeting spot. Only signed-in members see it.")}
+    />
   );
 }
 

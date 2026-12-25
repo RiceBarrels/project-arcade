@@ -45,6 +45,7 @@ const AreaMap = dynamic(() => import("./area-map").catch(() => ({ default: Faile
 /** `points`: null when they couldn't be read (the error message instead of the map). The rest: area-map.tsx. */
 export function AreaMapLoader({
   points,
+  exact,
   ...rest
 }: {
   points: MapPoint[] | null;
@@ -52,8 +53,10 @@ export function AreaMapLoader({
   filtersOn: boolean;
   clearHref: string;
   areaChosen: boolean;
+  exact: boolean;
   live: boolean;
   onVisible: (ids: string[]) => void;
+  note?: React.ReactNode;
 }) {
   const t = useT();
   const [failed, setFailed] = useState(false);
@@ -68,9 +71,8 @@ export function AreaMapLoader({
   return (
     // dir="ltr": MapLibre places its controls with left/right, and the map
     // itself has no reading direction. The page around it keeps its own.
-    <div dir="ltr" role="region" aria-label={t("Map of items, approximate areas")} className={FRAME}>
-      {/* Every item as its public area, for everyone (exact spots: a later release, with supabase/31). */}
-      {failed || !points ? <Failed /> : built ? <AreaMap points={points} exact={false} {...rest} onFail={() => setFailed(true)} /> : <Loading />}
+    <div dir="ltr" role="region" aria-label={exact ? t("Map of items, exact meeting spots") : t("Map of items, approximate areas")} className={FRAME}>
+      {failed || !points ? <Failed /> : built ? <AreaMap points={points} exact={exact} {...rest} onFail={() => setFailed(true)} /> : <Loading />}
     </div>
   );
 }
