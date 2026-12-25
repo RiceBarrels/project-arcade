@@ -1,9 +1,11 @@
 import { Badge } from "@/components/ui/badge";
-import { getT } from "@/i18n/server";
+import type { Locale } from "@/lib/site";
+import { getT, getTFor } from "@/i18n/server";
 import type { ItemStatus } from "@/lib/domain";
 
-export async function StatusBadge({ status, inLine, className }: { status: ItemStatus; inLine: number; className?: string }) {
-  const t = await getT();
+/** `locale`: only where the page's locale can't be read (a Server Action: catalogue/map-cards.tsx). */
+export async function StatusBadge({ status, inLine, className, locale }: { status: ItemStatus; inLine: number; className?: string; locale?: Locale }) {
+  const t = locale ? getTFor(locale) : await getT();
   if (status === "available" && inLine === 0) {
     return <Badge className={className}>{t("Ready to borrow")}</Badge>;
   }

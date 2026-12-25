@@ -4,16 +4,14 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { MapPin } from "lucide-react";
 import { Map as MapLibre, NavigationControl, setWorkerUrl, type LayerSpecification, type StyleSpecification } from "maplibre-gl";
-import { AREA_FILL_OPACITY, cellMetres, groundRadius, meLayers, meSource, metresAtZoom0, paint, themeColours, useDark, WORKER_URL, type MapColours } from "@/components/map-kit";
+import { AREA_FILL_OPACITY, baseStyle, cellMetres, groundRadius, meLayers, meSource, metresAtZoom0, paint, themeColours, useDark, WORKER_URL, type MapColours } from "@/components/map-kit";
 import { useMyPosition, type MyPosition } from "@/components/my-position";
 import { useT } from "@/i18n/client";
 import type { Cell } from "@/lib/location";
-import lightStyle from "@/public/map-style-light.json";
-import darkStyle from "@/public/map-style-dark.json";
 
 // The listing form's maps, loaded only when shown (MapLibre, its CSS and the
-// tiles cost nothing before), with the home map's base style and tiles
-// (components/area-map.tsx):
+// tiles cost nothing before), with the home map's base map in the theme's
+// colours and its tiles (components/map-kit.ts, baseStyle):
 // - choosing the meeting place (components/listing/address-field.tsx): a pin
 //   fixed in the middle, and the map moves under it (drag, the zoom buttons,
 //   the arrow keys on the focused map). The field reads the middle when the
@@ -73,8 +71,8 @@ function cellLayers(c: MapColours): LayerSpecification[] {
 }
 
 function styleWith(dark: boolean, cell: Cell | null, me: MyPosition | null): StyleSpecification {
-  const base = (dark ? darkStyle : lightStyle) as unknown as StyleSpecification;
   const colours = themeColours();
+  const base = baseStyle(colours, dark);
   return {
     ...base,
     layers: [...base.layers, ...cellLayers(colours), ...meLayers(colours, MAX_ZOOM)],

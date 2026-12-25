@@ -3,7 +3,8 @@ import { CardLink } from "@/components/catalogue/card-link";
 import { DistanceBadge } from "@/components/catalogue/distance-badge";
 import { ItemPhoto } from "@/components/item-photo";
 import { StatusBadge } from "@/components/status-badge";
-import { getT } from "@/i18n/server";
+import type { Locale } from "@/lib/site";
+import { getT, getTFor } from "@/i18n/server";
 import { CONDITION_LABEL, damageLabel, feeLabel, type ItemWithQueue } from "@/lib/domain";
 
 // Item tile: the photo (or art) block, then the title and terms on the page
@@ -26,12 +27,15 @@ export async function ItemCard({
   item,
   preload,
   sizes = GRID_CARD_SIZES,
+  locale,
 }: {
   item: ItemWithQueue;
   preload?: boolean;
   sizes?: string;
+  /** Only where the page's locale can't be read (a Server Action: catalogue/map-cards.tsx). */
+  locale?: Locale;
 }) {
-  const t = await getT();
+  const t = locale ? getTFor(locale) : await getT();
   return (
     <CardLink
       href={`/item/${item.id}`}
@@ -44,6 +48,7 @@ export async function ItemCard({
           className="absolute top-2 start-2 h-auto min-h-7 max-w-[calc(100%-1rem)] text-start leading-tight whitespace-normal"
           status={item.status}
           inLine={item.queue_length}
+          locale={locale}
         />
         {/* How far its area is, where the cards are ordered by distance: the home list sorted by Nearest, Near you (catalogue/distance-badge.tsx). */}
         <DistanceBadge

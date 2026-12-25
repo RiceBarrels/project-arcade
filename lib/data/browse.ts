@@ -12,7 +12,11 @@ import { createPublicClient } from "@/lib/supabase/server";
 // so whatever refreshes the list refreshes the map. With a map area
 // ("Search this area", lib/location.ts snapBbox) only cells inside it.
 
-export type MapPoint = { id: string; title: string; lat: number; lng: number; step: 0.01 | 0.05 };
+/**
+ * One item on the home map: its public cell (lat, lng, step) from map_points, or, for a signed-in member,
+ * its exact meeting spot in lat and lng with `exact` set (lib/data/spots.ts; components/catalogue/map-panel.tsx).
+ */
+export type MapPoint = { id: string; title: string; lat: number; lng: number; step: 0.01 | 0.05; exact?: true };
 
 /** Points travel in the page; more than this many show the newest ones with a cap notice. */
 export const MAP_POINTS_LIMIT = 1000;

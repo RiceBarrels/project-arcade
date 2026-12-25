@@ -338,6 +338,11 @@ These still carry the old brand red (`#ff3333`) or old values. Derive them from 
 
   To follow the theme, `components/area-map.tsx` would have to read the computed `--primary` / `--foreground` /
   `--background` and set those paint values. The base map colours (water, roads) are OpenFreeMap's.
+
+  **Resolved 2026-12-20:** both style files are gone. `components/map-kit.ts` (`baseStyle`) builds the whole base map
+  from the theme tokens on every style build, light and dark (the land is the background, parks and woods the accent,
+  water chart-4, the main roads the secondary, the streets the card, the labels the text colours). Every tint is a mix
+  of two tokens.
 - `app/globals.css` custom rules outside the theme blocks (line numbers as of this snapshot):
   - `258`: `--bottom-nav-h: calc(4rem + 2px + ...)`. The `2px` is the bottom bar's `border-t-2`, so change both together.
   - `277`: `letter-spacing: -0.03em` on the bottom-bar labels in other languages. It was tuned for the old mono font

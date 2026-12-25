@@ -14,8 +14,20 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
-    // The next batch (docs/copy-en.md sections 26 and 41): null ("Coming soon") until the real ship date.
-    date: null,
+    // The map batch, phase 1 (the map interface; owner-approved 2026-12-24): dated today; 3号 moves it to the real
+    // ship date at release. Exact meeting spots follow in phase 2.
+    date: "2026-12-25",
+    heading: msg("A bigger map"),
+    bullets: [
+      msg("The map now fills the screen. On a computer, the list beside it shows the items in view as you move the map."),
+      msg("The map's colours now follow the site's, and more streets and paths show when you zoom in."),
+      msg("Switching between List and Map now slides, and the map keeps its place when you switch back."),
+    ],
+  },
+  {
+    // The sign-in batch (docs/copy-en.md sections 26 and 41), commit 3a2ea1d, deployed 2026-11-12 (3号's check on
+    // GitHub; 3号 confirms it with the Vercel CLI before the next release).
+    date: "2026-11-12",
     heading: msg("Sign in step by step, and a new Me button"),
     bullets: [
       msg("Signing in and signing up now ask one thing per screen. Tap Back or swipe back to change an answer."),

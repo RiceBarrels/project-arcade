@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { CatalogueTabs } from "@/components/catalogue/catalogue-tabs";
 import { HomeShelves, type HomePlace } from "@/components/catalogue/home-shelves";
 import { CatalogueMap } from "@/components/catalogue/map-panel";
+import { MapPlaceholder } from "@/components/catalogue/map-view";
 import { catalogueHref } from "@/components/catalogue/params";
 import { QuickChips } from "@/components/catalogue/quick-chips";
 import { CatalogueResults } from "@/components/catalogue/results";
@@ -159,7 +160,7 @@ export default async function Home({ searchParams }: PageProps<"/[locale]">) {
           </>
         }
         map={
-          <Suspense fallback={<p className="font-semibold">{t("Loading…")}</p>}>
+          <Suspense fallback={<MapPlaceholder />}>
             <CatalogueMap searchParams={searchParams} />
           </Suspense>
         }

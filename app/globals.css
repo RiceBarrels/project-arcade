@@ -474,6 +474,72 @@ body:has([data-back-bar]:not([style*="display: none"] *)) :is([data-mobile-top],
   padding-right: max(1rem, env(safe-area-inset-right));
 }
 
+/* ---- Home's full-screen map (components/catalogue/catalogue-tabs.tsx) -----
+   While the Map tab is open its panel covers the screen: between the phone
+   bars, or under the desktop header. The page under it doesn't scroll (the
+   content area on phones, the page from md up), so a swipe or the wheel only
+   ever moves the map. Pages Next keeps mounted but hidden are ignored.
+
+   Switching slides the List and the Map sideways as a pair (owner,
+   2026-12-21): the one leaving moves out by a whole screen toward its side
+   (the List toward the start edge, the Map toward the end edge) while the
+   other comes in from its side, on the page-slide spring. Transitions, so a
+   tap mid-way turns both around from where they are. The one coming in starts
+   off screen only when the switch moved it (data-enter: @starting-style
+   applies whenever an element is shown again, and a page Next shows again
+   after Back must not replay the slide). Only the panels move: never an
+   element around them, since the map panel and the floating switch are fixed.
+   Reduce Motion: no shift, a short cross-fade (--motion-panel-shift and
+   --motion-panel-opacity). The page keeps its scrollbar's room while it is
+   locked (desktop classic scrollbars), so nothing shifts sideways. */
+:root {
+  --motion-panel-shift: 100vw;
+  --motion-panel-opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-panel-shift: 0px;
+    --motion-panel-opacity: 0;
+  }
+}
+:root:has([data-catalogue-panel]:not([style*="display: none"] *)) {
+  scrollbar-gutter: stable;
+}
+:root:has([data-map-full]:not([data-present="false"]):not([style*="display: none"] *)) {
+  overflow: hidden;
+  & [data-app-scroll] {
+    overflow: hidden;
+  }
+}
+[data-catalogue-panel] {
+  --panel-side: -1;
+  /* Only while a switch slides them: a view from a page load, Back or Forward is simply shown, never half-slid. */
+  &[data-sliding] {
+    transition:
+      transform var(--motion-duration) var(--motion-spring),
+      opacity var(--motion-duration) var(--motion-spring);
+  }
+  &[data-catalogue-panel="map"] {
+    --panel-side: 1;
+  }
+  &:dir(rtl) {
+    --panel-side: 1;
+  }
+  &[data-catalogue-panel="map"]:dir(rtl) {
+    --panel-side: -1;
+  }
+  &[data-off] {
+    transform: translateX(calc(var(--motion-panel-shift) * var(--panel-side)));
+    opacity: var(--motion-panel-opacity);
+  }
+  &[data-enter] {
+    @starting-style {
+      transform: translateX(calc(var(--motion-panel-shift) * var(--panel-side)));
+      opacity: var(--motion-panel-opacity);
+    }
+  }
+}
+
 /* ==== Motion ===============================================================
    The site's one motion system (Apple's fluid-interface rules, see
    .claude/skills/apple-design). Components never write their own easing or
@@ -941,14 +1007,15 @@ html {
 }
 /* Tabs: the panel that comes in after a tab was pressed or chosen by keyboard
    fades in. Not on page load: only while the tab list is pressed or focused. */
-[data-slot="tabs-content"] {
+[data-slot="tabs-content"]:not([data-catalogue-panel]) {
   transition: opacity var(--motion-duration-fast) var(--motion-spring);
 }
 @starting-style {
-  [data-slot="tabs"]:is(:active, :focus-within) [data-slot="tabs-content"] {
+  [data-slot="tabs"]:is(:active, :focus-within) [data-slot="tabs-content"]:not([data-catalogue-panel]) {
     opacity: 0;
   }
 }
+/* (Home's List and Map panels have their own motion: Home's full-screen map, above.) */
 
 /* ---- Controls (shadcn, by data-slot) ----------------------------------------
    State changes ease on the fast spring and are interruptible (transitions,
