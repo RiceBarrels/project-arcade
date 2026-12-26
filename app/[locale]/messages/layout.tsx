@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { MessagesShell } from "@/components/messages/messages-shell";
+import { WarmConversationSidebar } from "@/components/messages/conversation-list";
 import { MessagesSidebar } from "@/components/messages/messages-sidebar";
 import { getConversationList } from "@/lib/data/conversations";
 import { getCurrentUser } from "@/lib/data/session";
@@ -11,13 +12,15 @@ import { getCurrentUser } from "@/lib/data/session";
 // list is read per visitor inside Suspense (Cache Components) and shared with
 // the list page through React cache(); on /messages/preview the client sidebar
 // shows the sample list instead (MessagesSidebar reads the URL). On phones the
-// sidebar is hidden and /messages is the list itself.
+// sidebar is hidden and /messages is the list itself. While the sidebar's
+// list loads, the list this device read in the background shows in its place
+// (WarmConversationSidebar), for the signed-in member only.
 
 export default function MessagesLayout({ children }: { children: React.ReactNode }) {
   return (
     <MessagesShell
       sidebar={
-        <Suspense fallback={null}>
+        <Suspense fallback={<WarmConversationSidebar />}>
           <Sidebar />
         </Suspense>
       }

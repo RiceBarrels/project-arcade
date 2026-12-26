@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { MemberAvatar } from "@/components/member-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +12,7 @@ import { useT } from "@/i18n/client";
 import { stripLocale } from "@/i18n/config";
 import { Link } from "@/i18n/link";
 import { msg, msgCtx } from "@/i18n/msg";
-import { loadMoreConversations, useConversations } from "@/lib/messages/use-conversations";
+import { loadMoreConversations, useConversations, useWarmConversations } from "@/lib/messages/use-conversations";
 import { outcomeLabel } from "./cards/copy";
 import { daysAgo, shortDate, timeOfDay } from "./format";
 import { MESSAGE_REMOVED } from "./message-row";
@@ -41,16 +42,53 @@ const LOCKED_PREVIEW = msgCtx("chat preview", "{outcome}: {item}");
  * in the browser. `preview`: the sample list (/messages/preview); only its
  * sample chat is a link.
  */
-export function ConversationSidebar({ initial = null, preview = null }: { initial?: ConversationPage | null; preview?: PreviewRole | null }) {
+export function ConversationSidebar({
+  initial = null,
+  preview = null,
+  warm = false,
+}: {
+  initial?: ConversationPage | null;
+  preview?: PreviewRole | null;
+  warm?: boolean;
+}) {
   const t = useT();
   return (
     <>
       <h2 className="shrink-0 px-4 pt-4 pb-2 text-lg font-bold">{t("Messages")}</h2>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
-        <ChatList initial={initial} preview={preview} />
+        <ChatList initial={initial} preview={preview} warm={warm} />
       </div>
     </>
   );
+}
+
+/**
+ * The phone list's fallback while the server's first page loads (app/[locale]/messages/page.tsx): the
+ * list this device already read in the background for the signed-in member ("use more prefetch" 3A,
+ * lib/messages/use-conversations.ts), else `fallback` (the skeleton). The server's page then takes over.
+ */
+export function WarmChatList({ fallback }: { fallback: React.ReactNode }) {
+  const warm = useWarmConversations();
+  return warm ? <ChatList warm /> : fallback;
+}
+
+/**
+ * The desktop sidebar's fallback (app/[locale]/messages/layout.tsx), the same way; nothing otherwise, and
+ * never on the sample chat. The path is read only once there is a list to show, inside its own boundary:
+ * the layout's static frame (where this renders nothing) can't read the URL of a chat page.
+ */
+export function WarmConversationSidebar() {
+  const warm = useWarmConversations();
+  return warm ? (
+    <Suspense fallback={null}>
+      <WarmSidebarBody />
+    </Suspense>
+  ) : null;
+}
+
+function WarmSidebarBody() {
+  const path = stripLocale(usePathname());
+  return path === "/messages/preview" ? null : <ConversationSidebar warm />;
 }
 
 /**
@@ -59,10 +97,19 @@ export function ConversationSidebar({ initial = null, preview = null }: { initia
  * what happened last; "Your move" when a card waits for you; the unread
  * count, the name in bold. "Show more" loads the next page.
  */
-export function ChatList({ initial = null, preview = null }: { initial?: ConversationPage | null; preview?: PreviewRole | null }) {
+export function ChatList({
+  initial = null,
+  preview = null,
+  warm = false,
+}: {
+  initial?: ConversationPage | null;
+  preview?: PreviewRole | null;
+  /** Shown from the store while the server's page loads (WarmChatList). */
+  warm?: boolean;
+}) {
   const t = useT();
   const pathname = stripLocale(usePathname());
-  const { rows, next, loaded } = useConversations(initial, preview);
+  const { rows, next, loaded } = useConversations(initial, preview, warm);
   if (loaded && rows.length === 0) {
     return (
       <Empty>

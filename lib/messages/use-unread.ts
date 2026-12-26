@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { UnreadSummary } from "@/components/messages/types";
 import { POLL_UNREAD_MS } from "@/lib/domain";
 import { onReadMark } from "@/lib/messages/store";
+import { resetConversations, warmConversations } from "@/lib/messages/use-conversations";
 // The session cookies (lib/session-cookie.ts): only to avoid asking when signed out; the API decides.
 import { sessionCookies } from "@/lib/session-cookie";
 
@@ -13,6 +14,9 @@ import { sessionCookies } from "@/lib/session-cookie";
 // new dynamic hole. A read mark you send clears that chat's count at once.
 // Paused while the tab is hidden. Nothing is asked without a session cookie,
 // and nothing more after a 401 until the session changes (signed out, M3).
+// Each set of counts read for a member also warms the chat list in the
+// background (use-conversations.ts, warmConversations); signed out, it is
+// forgotten. Not for the sample numbers of /messages/preview.
 
 let summary: UnreadSummary | null = null;
 const listeners = new Set<() => void>();
@@ -33,6 +37,7 @@ export function refreshUnread(): Promise<void> {
   const cookies = sessionCookies();
   if (!cookies || cookies === refusedFor) {
     if (summary) set(null);
+    resetConversations();
     return Promise.resolve();
   }
   inflight ??= (async () => {
@@ -41,9 +46,14 @@ export function refreshUnread(): Promise<void> {
       if (res.status === 401) {
         refusedFor = cookies;
         set(null);
+        resetConversations();
         return;
       }
-      if (res.ok) set((await res.json()) as UnreadSummary);
+      if (res.ok) {
+        const next = (await res.json()) as UnreadSummary;
+        set(next);
+        if (!previewRole) warmConversations(JSON.stringify([next.total, next.needsYou, Object.entries(next.conversations).sort()]));
+      }
     } catch {
       // Keep the last numbers.
     } finally {

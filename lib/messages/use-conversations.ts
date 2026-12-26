@@ -5,6 +5,7 @@ import type { ConversationPage, ConversationSummary } from "@/components/message
 import { POLL_LIST_MS } from "@/lib/domain";
 import { onReadMark } from "@/lib/messages/store";
 import type { PreviewRole } from "@/lib/mock-messages";
+import { sessionUserId } from "@/lib/session-cookie";
 
 // The chat list (3.11), one store for the desktop sidebar and the phone list:
 // seeded from the server's first page, then a GET of /api/messages every
@@ -15,6 +16,15 @@ import type { PreviewRole } from "@/lib/mock-messages";
 // reloads the page and empties it (D27). The sample list of /messages/preview
 // is kept apart (read once per role, never polled), so its rows never mix with
 // yours when you go between the sample chat and a real one.
+// Warmed in the background ("use more prefetch" 3A, owner 2026-12-21): once a
+// member's unread counts come back (use-unread.ts), the first page is read
+// while the browser is idle and kept current when the counts change, so the
+// Messages page shows the list at once while its own first page loads
+// (WarmChatList, conversation-list.tsx). Read-only: it marks nothing as read.
+// The store remembers whose list it holds (the session cookie's member id,
+// lib/session-cookie.ts): the warm list shows only to that member, and a
+// first page for someone else (another member signed in, in another tab)
+// replaces the list instead of merging into it.
 
 interface ListState {
   rows: ConversationSummary[];
@@ -25,6 +35,8 @@ interface ListState {
 
 const EMPTY: ListState = { rows: [], next: null, loaded: false };
 let state: ListState = EMPTY;
+/** Whose list `state` holds: the session cookie's member id when it was read (not verified; null when unreadable). */
+let owner: string | null = null;
 const listeners = new Set<() => void>();
 /** The sample list and the role it was read for; `wanted`: the role last asked for (a late answer for another role is dropped). */
 let sample: { role: PreviewRole; list: ListState } | null = null;
@@ -49,9 +61,10 @@ function mergePage(page: ConversationPage, first: boolean) {
   set({ rows, next, loaded: true });
 }
 
-/** Seed from the server's first page (the layout or the list page). Never replaces newer rows. */
+/** Seed from the server's first page (the layout or the list page). Never replaces newer rows of the same member. */
 export function seedConversations(page: ConversationPage) {
-  if (state.loaded) {
+  const who = sessionUserId();
+  if (state.loaded && owner === who) {
     // Fresher rows only: a row with a later lastActivityAt or a newer lastSeq wins.
     const byId = new Map(state.rows.map((r) => [r.id, r]));
     let changed = false;
@@ -65,19 +78,79 @@ export function seedConversations(page: ConversationPage) {
     if (changed) set({ ...state, rows: [...byId.values()].sort(order) });
     return;
   }
+  owner = who;
   set({ rows: [...page.rows].sort(order), next: page.next, loaded: true });
+}
+
+/** Read the first page now: "ok", "signed_out" (401), or "failed" (offline, a 5xx, the session changed meanwhile). */
+async function readFirstPage(): Promise<"ok" | "signed_out" | "failed"> {
+  const who = sessionUserId();
+  try {
+    const res = await fetch("/api/messages", { cache: "no-store" });
+    if (res.status === 401) return "signed_out";
+    if (!res.ok) return "failed";
+    const page = (await res.json()) as ConversationPage;
+    // The session changed while it was asked (signed out, or someone else in another tab): not theirs.
+    if (sessionUserId() !== who) return "failed";
+    if (state.loaded && owner !== who) {
+      owner = who;
+      set({ rows: [...page.rows].sort(order), next: page.next, loaded: true });
+    } else {
+      owner = who;
+      mergePage(page, true);
+    }
+    return "ok";
+  } catch {
+    return "failed";
+  }
 }
 
 /** Read the first page again now. false when signed out. */
 export async function refreshConversations(): Promise<boolean> {
-  try {
-    const res = await fetch("/api/messages", { cache: "no-store" });
-    if (res.status === 401) return false;
-    if (res.ok) mergePage((await res.json()) as ConversationPage, true);
-    return true;
-  } catch {
-    return true;
-  }
+  return (await readFirstPage()) !== "signed_out";
+}
+
+/** The counts the list was last warmed for (use-unread.ts's summary, as a string); null before the first. */
+let warmedFor: string | null = null;
+
+/** No background reads on a connection that asks to save data, or a slow one. */
+function saveData() {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return c?.saveData === true || /(^|-)2g$/.test(c?.effectiveType ?? "");
+}
+
+/** Once the browser is idle (Safari has no requestIdleCallback: a short timeout instead). */
+function whenIdle(run: () => void) {
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 1500);
+}
+
+/**
+ * Called with the member's unread counts each time they are read (use-unread.ts): the first time,
+ * read the first page in the background unless the list is already here; afterwards, when the counts
+ * changed, read it again if it is held, so it stays current. Nothing on Save-Data or 2g.
+ */
+export function warmConversations(counts: string) {
+  if (counts === warmedFor) return;
+  const before = warmedFor;
+  const first = before === null;
+  warmedFor = counts;
+  if (first ? state.loaded && owner !== null && owner === sessionUserId() : !state.loaded) return;
+  if (saveData()) return;
+  whenIdle(() => {
+    void readFirstPage().then((result) => {
+      // Not read (offline, an outage): the next counts try again, as if this one never came.
+      if (result === "failed" && warmedFor === counts) warmedFor = before;
+      else if (result === "signed_out") resetConversations();
+    });
+  });
+}
+
+/** Signed out (the counts answered 401, or the session cookie is gone): forget the list. */
+export function resetConversations() {
+  warmedFor = null;
+  owner = null;
+  if (state.loaded) set(EMPTY);
 }
 
 /** "Show more": the next page. false when there is none or it failed. */
@@ -124,18 +197,36 @@ const subscribe = (l: () => void) => {
 };
 
 /**
- * The chat list. `initial`: the server's first page (seeds the store; also what the server and
- * hydration render). `preview`: the fixture list of /messages/preview instead of yours.
+ * The list this device already holds, for the Messages page while its own first page loads
+ * (WarmChatList): only when it is the signed-in member's own, else null. null on the server and
+ * during hydration, as the fallback it stands in for renders there.
  */
-export function useConversations(initial: ConversationPage | null = null, preview: PreviewRole | null = null): ListState {
+export function useWarmConversations(): ListState | null {
+  const snapshot = useSyncExternalStore(subscribe, () => state, () => EMPTY);
+  return snapshot.loaded && owner !== null && owner === sessionUserId() ? snapshot : null;
+}
+
+/**
+ * The chat list. `initial`: the server's first page (seeds the store; also what the server and
+ * hydration render). `preview`: the fixture list of /messages/preview instead of yours. `warm`: shown
+ * from the store while the server's page loads (WarmChatList): no read of its own on mount (the
+ * store was just read), polling as usual.
+ */
+export function useConversations(initial: ConversationPage | null = null, preview: PreviewRole | null = null, warm = false): ListState {
   const mine = preview ? null : initial;
   const serverState = useMemo((): ListState => (mine ? { rows: mine.rows, next: mine.next, loaded: true } : EMPTY), [mine]);
   // The first client read takes the server's page without notifying anyone (nobody else can hold older data yet).
   const getSnapshot = useCallback(() => {
     if (preview) return sample?.role === preview ? sample.list : EMPTY;
-    if (!state.loaded && mine) state = { rows: [...mine.rows].sort(order), next: mine.next, loaded: true };
+    // Someone else's list (another member signed in on this device, in another tab) is never shown:
+    // the server's page stands in until it is seeded below, else nothing.
+    if (state.loaded && owner !== sessionUserId()) return mine ? serverState : EMPTY;
+    if (!state.loaded && mine) {
+      state = { rows: [...mine.rows].sort(order), next: mine.next, loaded: true };
+      owner = sessionUserId();
+    }
     return state;
-  }, [mine, preview]);
+  }, [mine, preview, serverState]);
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, () => serverState);
   // A later server render (a refresh) merges its fresher rows.
   useLayoutEffect(() => {
@@ -166,8 +257,8 @@ export function useConversations(initial: ConversationPage | null = null, previe
       window.removeEventListener("focus", tick);
       document.removeEventListener("visibilitychange", onVisible);
     }
-    if (!mine) tick();
+    if (!mine && !warm) tick();
     return stop;
-  }, [mine, preview]);
+  }, [mine, preview, warm]);
   return snapshot;
 }

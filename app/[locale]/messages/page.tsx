@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { BodyHeader, BodyHeaderDescription, BodyHeaderTitle } from "@/components/body-header";
-import { ChatList } from "@/components/messages/conversation-list";
+import { ChatList, WarmChatList } from "@/components/messages/conversation-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { localePath } from "@/i18n/config";
 import { alternates, getT } from "@/i18n/server";
@@ -42,7 +42,8 @@ export default async function MessagesPage() {
           <BodyHeaderTitle>{t("Messages")}</BodyHeaderTitle>
           <BodyHeaderDescription>{t("Chat with anyone on the site. Every step of a loan shows up as a card in your chat.")}</BodyHeaderDescription>
         </BodyHeader>
-        <Suspense fallback={<ListFallback />}>
+        {/* While the list loads: the list this device read in the background, else the skeleton. */}
+        <Suspense fallback={<WarmChatList fallback={<ListFallback />} />}>
           <List />
         </Suspense>
       </div>
